@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Register your organization, school, church, or creator community on iPerspective. Departments, goal engagement dashboards, and real community insight.">
-    <title>iPerspective for Organizations - Register</title>
+    <meta name="description" content="Bring your gym or studio to iPerspective. Members meet each other through one question, small tables and weekly crews, and you see it working.">
+    <title>iPerspective for gyms and studios: sign up</title>
 
     <!-- Open Graph / Social Preview -->
     <meta property="og:title" content="iPerspective for Organizations - Register">
@@ -104,9 +104,10 @@
 </header>
 
     <main class="org-page">
-        <h1>iPerspective for Organizations</h1>
-        <p class="subtitle">Businesses, schools, churches, and creators — give your community goals
-           to pursue together, and see real engagement without surveys.</p>
+        <h1>iPerspective for gyms and studios</h1>
+        <p class="subtitle">Your members already share a place. iPerspective gets them talking,
+           training together and meeting as regulars, and shows you it's working without
+           showing anyone's conversations.</p>
 
         <div class="steps-indicator">
             <span id="ind-0" class="done"></span>
@@ -120,17 +121,17 @@
         <!-- Step 1: Account -->
         <section class="step active" id="step-0">
             <h2>1 · Your account</h2>
-            <p class="step-hint">This account manages the organization. Use it to sign in on the app too.</p>
+            <p class="step-hint">This account manages your organization. Sign in to the iPerspective app with the same email and password.</p>
             <div id="authForms">
                 <div class="form-row">
                     <label for="authEmail">Email</label>
-                    <input type="email" id="authEmail" placeholder="you@organization.com" autocomplete="email">
+                    <input type="email" id="authEmail" placeholder="you@yourgym.com" autocomplete="email">
                 </div>
                 <div class="form-row">
                     <label for="authPassword">Password</label>
                     <input type="password" id="authPassword" placeholder="8+ characters" autocomplete="new-password">
                 </div>
-                <p class="form-note">Already have an iPerspective account?
+                <p class="form-note">Already use iPerspective?
                    <span class="muted-link" id="modeToggle">Sign in instead</span></p>
             </div>
             <div class="signed-in-as" id="signedInAs" style="display:none"></div>
@@ -140,45 +141,41 @@
             </div>
         </section>
 
-        <!-- Step 2: Organization details -->
+        <!-- Step 2: Details -->
         <section class="step" id="step-1">
-            <h2>2 · Organization details</h2>
-            <p class="step-hint">Creators: pick “Creator / Influencer” — you can skip departments entirely.</p>
+            <h2>2 · About your place</h2>
+            <p class="step-hint">Members find you by searching this name in the app.</p>
             <div class="form-row">
-                <label for="orgName">Organization name</label>
-                <input type="text" id="orgName" placeholder="e.g. Northside Church, FitWithAmy">
+                <label for="orgName">Name</label>
+                <input type="text" id="orgName" placeholder="e.g. Riverside Fitness">
             </div>
             <div class="form-row">
                 <label for="orgType">Type</label>
                 <select id="orgType">
-                    <option value="business">Business</option>
-                    <option value="school">School</option>
-                    <option value="religious">Church / Religious</option>
-                    <option value="creator">Creator / Influencer</option>
-                    <option value="socialclub">Social Club</option>
-                    <option value="sports">Sports</option>
-                    <option value="charity">Charity / Nonprofit</option>
-                    <option value="educational">Educational</option>
-                    <option value="healthcare">Healthcare</option>
-                    <option value="technology">Technology</option>
-                    <option value="cultural">Cultural</option>
-                    <option value="event">Event</option>
-                    <option value="government">Government</option>
-                    <option value="retail">Retail</option>
-                    <option value="media">Media</option>
+                    <option value="gym">Gym</option>
+                    <option value="studio">Fitness studio</option>
+                    <option value="sportsclub">Run club or sports club</option>
                 </select>
             </div>
             <div class="form-row">
-                <label for="orgDescription">Description</label>
-                <textarea id="orgDescription" rows="3" placeholder="What is your community about?"></textarea>
+                <label for="orgCity">City or neighborhood</label>
+                <input type="text" id="orgCity" placeholder="e.g. Astoria, NY">
+            </div>
+            <div class="form-row">
+                <label for="orgAddress">Address</label>
+                <input type="text" id="orgAddress" placeholder="Street address">
+            </div>
+            <div class="form-row">
+                <label for="orgDescription">Short description</label>
+                <textarea id="orgDescription" rows="3" placeholder="What is your community like?"></textarea>
             </div>
             <div class="form-row">
                 <label for="orgEmail">Contact email</label>
-                <input type="email" id="orgEmail" placeholder="contact@organization.com">
+                <input type="email" id="orgEmail" placeholder="contact@yourgym.com">
             </div>
             <div class="form-row">
-                <label for="orgSize">Approximate size (members)</label>
-                <input type="number" id="orgSize" min="1" placeholder="50">
+                <label for="orgSize">Roughly how many members?</label>
+                <input type="number" id="orgSize" min="1" placeholder="300">
             </div>
             <div class="actions">
                 <button class="btn btn-outline" data-back>Back</button>
@@ -186,50 +183,44 @@
             </div>
         </section>
 
-        <!-- Step 3: Departments -->
+        <!-- Step 3: Join question -->
         <section class="step" id="step-2">
-            <h2>3 · Departments <span style="font-weight:400;color:#999">(optional)</span></h2>
-            <p class="step-hint">Group members into departments — e.g. Youth Ministry, Grade 10, Sales.
-               A department can sit inside another to make a sub-department. You can also manage these later.</p>
-            <div class="dept-list" id="deptList"></div>
+            <h2>3 · Your join question</h2>
+            <p class="step-hint">Members join by answering one question. We use the answer to seat
+               people together ("You both train here, mornings"), and you see totals for each answer.
+               Two to five answers.</p>
+            <div class="form-row">
+                <label>When do you train?</label>
+            </div>
+            <div class="dept-list" id="answerList"></div>
             <div class="dept-add-row">
-                <input type="text" id="deptName" placeholder="Department name">
-                <select id="deptParent">
-                    <option value="">Top level</option>
-                </select>
-                <button class="btn btn-secondary" id="deptAdd" type="button">Add</button>
+                <input type="text" id="answerName" placeholder="Add an answer, e.g. Lunchtime">
+                <button class="btn btn-secondary" id="answerAdd" type="button">Add</button>
             </div>
             <div class="actions">
                 <button class="btn btn-outline" data-back>Back</button>
-                <button class="btn btn-primary" id="deptNext">Continue</button>
+                <button class="btn btn-primary" id="answersNext">Continue</button>
             </div>
         </section>
 
-        <!-- Step 4: Payment + create -->
+        <!-- Step 4: Review and submit -->
         <section class="step" id="step-3">
-            <h2>4 · Activate</h2>
-            <p class="step-hint" id="paymentHint">Review and activate your organization.</p>
+            <h2>4 · Review and submit</h2>
+            <p class="step-hint" id="paymentHint"></p>
             <div id="summary" style="font-size:0.92rem; line-height:1.8; margin-bottom:12px;"></div>
             <div class="actions">
                 <button class="btn btn-outline" data-back>Back</button>
-                <button class="btn btn-primary" id="createOrg">Activate organization</button>
+                <button class="btn btn-primary" id="createOrg">Submit</button>
             </div>
         </section>
 
-        <!-- Done -->
+        <!-- Done / existing organization -->
         <section class="step" id="step-done">
             <div class="success-box">
-                <div class="big">🎉</div>
-                <h2 id="doneTitle">Your organization is live</h2>
-                <p style="color:#666; margin:12px 0 20px;">
-                    Open the iPerspective app with this account to see your organization's
-                    community and Engagement Insights. Share a link below to bring members in.
-                </p>
-                <div id="inviteLinks" class="invite-links"></div>
-                <p style="color:#999; font-size:13px; margin:16px 0 20px;">
-                    Members open a link on their phone with iPerspective installed and join with one tap.
-                </p>
-                <a class="btn btn-primary" href="index.html">Back to home</a>
+                <h2 id="doneTitle">Submitted</h2>
+                <p id="doneText" style="color:#666; margin:12px 0 20px;"></p>
+                <div id="doneAction" style="margin-bottom:16px;"></div>
+                <a class="btn btn-primary" href="index.html#get">Get the app</a>
             </div>
         </section>
     </main>
@@ -280,19 +271,24 @@
         const db = firebase.firestore();
 
         // ── Stripe ───────────────────────────────────────────────────────
-        // Paste your Stripe Payment Link here (Stripe Dashboard → Payment
-        // Links). When set, users are sent to Stripe before activation and
-        // return to this page with ?paid=1 (set the link's success URL to
-        // organizations.html?paid=1). Empty = free during launch.
+        // Stripe Dashboard > Payment Links. Set the link's success URL to
+        // https://iperspective.app/organizations.html?paid=1
+        // The org id goes to Stripe as client_reference_id; the stripe_webhook
+        // Cloud Function (checkout.session.completed) marks the org paid.
+        // The page never trusts ?paid=1. Empty = free during the pilot.
         const STRIPE_PAYMENT_LINK = '';
+
+        const JOIN_PROMPT = 'When do you train?';
 
         // ── State ────────────────────────────────────────────────────────
         let step = 0;
-        let signInMode = false; // false = create account
-        const departments = []; // {tempId, name, parentTempId}
-        let deptCounter = 0;
+        let signInMode = false;
+        const answers = ['Mornings', 'Evenings', 'Weekends'];
 
         const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
         const showError = (msg) => {
             const box = $('errorBox');
             box.textContent = msg;
@@ -306,8 +302,7 @@
             $(n === 'done' ? 'step-done' : 'step-' + n).classList.add('active');
             if (n !== 'done') {
                 step = n;
-                for (let i = 0; i < 4; i++)
-                    $('ind-' + i).classList.toggle('done', i <= n);
+                for (let i = 0; i < 4; i++) $('ind-' + i).classList.toggle('done', i <= n);
             } else {
                 for (let i = 0; i < 4; i++) $('ind-' + i).classList.add('done');
             }
@@ -316,27 +311,42 @@
         document.querySelectorAll('[data-back]').forEach(b =>
             b.addEventListener('click', () => goTo(step - 1)));
 
+        function payUrl(orgId, email) {
+            const sep = STRIPE_PAYMENT_LINK.includes('?') ? '&' : '?';
+            return STRIPE_PAYMENT_LINK + sep +
+                'client_reference_id=' + encodeURIComponent(orgId) +
+                (email ? '&prefilled_email=' + encodeURIComponent(email) : '');
+        }
+
         // ── Step 1: account ──────────────────────────────────────────────
         $('modeToggle').addEventListener('click', () => {
             signInMode = !signInMode;
             $('modeToggle').textContent =
                 signInMode ? 'Create a new account instead' : 'Sign in instead';
             $('authPassword').placeholder = signInMode ? 'Your password' : '8+ characters';
+            $('authPassword').autocomplete = signInMode ? 'current-password' : 'new-password';
         });
 
-        auth.onAuthStateChanged(user => {
-            if (user) {
-                $('authForms').style.display = 'none';
-                const s = $('signedInAs');
-                s.style.display = 'block';
-                s.innerHTML = 'Signed in as <b>' + (user.email || user.uid) +
-                    '</b> · <span class="muted-link" id="signOutLink">Sign out</span>';
-                document.getElementById('signOutLink').onclick = () => {
-                    auth.signOut();
-                    $('authForms').style.display = 'block';
-                    s.style.display = 'none';
-                };
+        auth.onAuthStateChanged(async user => {
+            const s = $('signedInAs');
+            if (!user) {
+                $('authForms').style.display = 'block';
+                s.style.display = 'none';
+                return;
             }
+            $('authForms').style.display = 'none';
+            s.style.display = 'block';
+            s.innerHTML = 'Signed in as <b>' + esc(user.email || user.uid) +
+                '</b> · <span class="muted-link" id="signOutLink">Sign out</span>';
+            $('signOutLink').onclick = () => { auth.signOut(); goTo(0); };
+
+            // One organization per owner account for now: show it instead of
+            // starting a second one.
+            try {
+                const snap = await db.collection('organizations')
+                    .where('ownerUID', '==', user.uid).limit(1).get();
+                if (!snap.empty) showExisting(snap.docs[0].id, snap.docs[0].data(), user);
+            } catch (_) { /* not fatal: let them continue the form */ }
         });
 
         $('authNext').addEventListener('click', async () => {
@@ -348,11 +358,8 @@
                 return;
             }
             try {
-                if (signInMode) {
-                    await auth.signInWithEmailAndPassword(email, password);
-                } else {
-                    await auth.createUserWithEmailAndPassword(email, password);
-                }
+                if (signInMode) await auth.signInWithEmailAndPassword(email, password);
+                else await auth.createUserWithEmailAndPassword(email, password);
                 goTo(1);
             } catch (e) {
                 showError(e.message || 'Sign-in failed.');
@@ -361,214 +368,154 @@
 
         // ── Step 2: details ──────────────────────────────────────────────
         $('detailsNext').addEventListener('click', () => {
-            if (!$('orgName').value.trim()) { showError('Organization name is required.'); return; }
-            // Creators skip departments.
-            if ($('orgType').value === 'creator') { buildSummary(); goTo(3); }
-            else goTo(2);
+            if (!$('orgName').value.trim()) { showError('Add your organization\'s name.'); return; }
+            if (!$('orgCity').value.trim()) { showError('Add your city or neighborhood.'); return; }
+            goTo(2);
         });
 
-        // ── Step 3: departments ──────────────────────────────────────────
-        function renderDepts() {
-            const list = $('deptList');
+        // ── Step 3: join question ────────────────────────────────────────
+        function renderAnswers() {
+            const list = $('answerList');
             list.innerHTML = '';
-            const parentSel = $('deptParent');
-            parentSel.innerHTML = '<option value="">Top level</option>';
-            departments.forEach(d => {
-                const parent = departments.find(p => p.tempId === d.parentTempId);
+            answers.forEach((a, i) => {
                 const item = document.createElement('div');
                 item.className = 'dept-item';
-                item.innerHTML = '<span>' + d.name + '</span>' +
-                    (parent ? '<span class="dept-sub">in ' + parent.name + '</span>' : '') +
-                    '<button type="button">Remove</button>';
-                item.querySelector('button').onclick = () => {
-                    // Removing a parent flattens its children to top level.
-                    departments.forEach(c => {
-                        if (c.parentTempId === d.tempId) c.parentTempId = null;
-                    });
-                    departments.splice(departments.indexOf(d), 1);
-                    renderDepts();
-                };
+                item.innerHTML = '<span>' + esc(a) + '</span><button type="button">Remove</button>';
+                item.querySelector('button').onclick = () => { answers.splice(i, 1); renderAnswers(); };
                 list.appendChild(item);
-
-                const opt = document.createElement('option');
-                opt.value = d.tempId;
-                opt.textContent = 'Inside ' + d.name;
-                parentSel.appendChild(opt);
             });
         }
+        renderAnswers();
 
-        $('deptAdd').addEventListener('click', () => {
-            const name = $('deptName').value.trim();
+        $('answerAdd').addEventListener('click', () => {
+            const name = $('answerName').value.trim();
             if (!name) return;
-            departments.push({
-                tempId: 'd' + (++deptCounter),
-                name,
-                parentTempId: $('deptParent').value || null,
-            });
-            $('deptName').value = '';
-            $('deptParent').value = '';
-            renderDepts();
+            if (answers.length >= 5) { showError('Five answers at most.'); return; }
+            if (answers.some(a => a.toLowerCase() === name.toLowerCase())) return;
+            answers.push(name);
+            $('answerName').value = '';
+            renderAnswers();
         });
 
-        $('deptNext').addEventListener('click', () => { buildSummary(); goTo(3); });
+        $('answersNext').addEventListener('click', () => {
+            if (answers.length < 2) { showError('Add at least two answers.'); return; }
+            buildSummary();
+            goTo(3);
+        });
 
-        // ── Step 4: summary + create ─────────────────────────────────────
+        // ── Step 4: review ───────────────────────────────────────────────
         function buildSummary() {
             const type = $('orgType');
             $('summary').innerHTML =
-                '<b>' + $('orgName').value.trim() + '</b> · ' +
-                type.options[type.selectedIndex].text +
-                ($('orgSize').value ? ' · ~' + $('orgSize').value + ' members' : '') +
-                '<br>' +
-                (departments.length
-                    ? departments.length + ' department' + (departments.length === 1 ? '' : 's')
-                    : 'No departments yet') +
-                ' · managed by ' + (auth.currentUser ? auth.currentUser.email : '');
+                '<b>' + esc($('orgName').value.trim()) + '</b> · ' +
+                esc(type.options[type.selectedIndex].text) + ' · ' + esc($('orgCity').value.trim()) +
+                '<br>' + esc(JOIN_PROMPT) + ' ' + answers.map(esc).join(', ') +
+                '<br>Managed by ' + esc(auth.currentUser ? auth.currentUser.email : '');
             $('paymentHint').textContent = STRIPE_PAYMENT_LINK
-                ? 'You\'ll be taken to secure checkout, then your organization goes live.'
-                : 'Free during launch — activate your organization now.';
+                ? 'Next you\'ll pay on secure checkout. We review every new organization before it shows in search, usually within a day.'
+                : 'Free during our pilot. We review every new organization before it shows in search, usually within a day.';
+            $('createOrg').textContent = STRIPE_PAYMENT_LINK ? 'Submit and pay' : 'Submit';
         }
 
         $('createOrg').addEventListener('click', async () => {
             const user = auth.currentUser;
-            if (!user) { showError('You were signed out — go back to step 1.'); goTo(0); return; }
-
-            // Payment gate: redirect to Stripe unless already paid or free.
-            const paid = new URLSearchParams(location.search).get('paid') === '1';
-            if (STRIPE_PAYMENT_LINK && !paid) {
-                sessionStorage.setItem('orgDraft', JSON.stringify(draft()));
-                location.href = STRIPE_PAYMENT_LINK;
-                return;
-            }
-
+            if (!user) { showError('You were signed out. Sign in again.'); goTo(0); return; }
             $('createOrg').disabled = true;
             try {
-                const result = await createOrganization(user);
-                showInviteLinks(result);
-                goTo('done');
+                const orgId = await createOrganization(user);
+                if (STRIPE_PAYMENT_LINK) { location.href = payUrl(orgId, user.email); return; }
+                const snap = await db.collection('organizations').doc(orgId).get();
+                showExisting(orgId, snap.data(), user);
             } catch (e) {
-                showError('Failed to create organization: ' + (e.message || e));
+                showError('Could not submit: ' + (e.message || e));
                 $('createOrg').disabled = false;
             }
         });
 
-        function draft() {
-            return {
-                name: $('orgName').value.trim(),
-                type: $('orgType').value,
-                description: $('orgDescription').value.trim(),
-                contactEmail: $('orgEmail').value.trim(),
-                size: parseInt($('orgSize').value, 10) || 0,
-                departments,
-            };
-        }
-
-        // Restore a draft when returning from Stripe.
-        (function restoreDraft() {
-            if (new URLSearchParams(location.search).get('paid') !== '1') return;
-            const raw = sessionStorage.getItem('orgDraft');
-            if (!raw) return;
-            try {
-                const d = JSON.parse(raw);
-                $('orgName').value = d.name;
-                $('orgType').value = d.type;
-                $('orgDescription').value = d.description;
-                $('orgEmail').value = d.contactEmail;
-                $('orgSize').value = d.size || '';
-                departments.length = 0;
-                (d.departments || []).forEach(x => departments.push(x));
-                deptCounter = departments.length;
-                renderDepts();
-                buildSummary();
-                goTo(3);
-            } catch (_) {}
-        })();
-
-        // Writes exactly the structure in docs/ORG_SCHEMA.md (app repo).
+        // Writes the structure in docs/ORG_SCHEMA.md and docs/org_ready_spec.md
+        // (app repo). Each join answer is also a department, so the app's
+        // per-department dashboard and /join-org/:orgId?dept= keep working.
         async function createOrganization(user) {
-            const d = draft();
             const now = firebase.firestore.FieldValue.serverTimestamp();
+            const name = $('orgName').value.trim();
+            const city = $('orgCity').value.trim();
 
-            // 1. Organization doc
             const orgRef = await db.collection('organizations').add({
-                organizationName: d.name,
-                typeOfOrganization: d.type,
+                organizationName: name,
+                typeOfOrganization: $('orgType').value,
                 photoURL: '',
-                description: d.description,
-                contactEmail: d.contactEmail,
-                populationSize: d.size,
+                description: $('orgDescription').value.trim(),
+                contactEmail: $('orgEmail').value.trim() || user.email || '',
+                populationSize: parseInt($('orgSize').value, 10) || 0,
+                city,
+                address: $('orgAddress').value.trim(),
+                status: 'pending', // Shane approves; only approved orgs show in search
                 createdAt: now,
                 ownerUID: user.uid,
-                subscription: {
-                    plan: STRIPE_PAYMENT_LINK ? 'org_monthly' : 'launch_free',
-                    status: 'active',
-                },
+                subscription: STRIPE_PAYMENT_LINK
+                    ? { plan: 'org_annual', status: 'unpaid' }
+                    : { plan: 'pilot_free', status: 'free' },
             });
 
-            // 2. Root community (the app's dashboard + rooms read this)
             const communityRef = await db.collection('communities').add({
                 kind: 'organization',
                 type: 'organization',
-                CommunityName: d.name,
+                CommunityName: name,
+                city,
                 members: [user.uid],
-                active: true,
+                active: false, // turns on when the org is approved
                 creatorUID: user.uid,
                 orgId: orgRef.id,
                 created_at: now,
             });
-            await orgRef.update({ communityId: communityRef.id });
 
-            // 3. Departments — two passes so parentId maps temp ids → real ids
-            const idMap = {};
-            const topDepts = []; // {id, name} — for per-department invite links
-            for (const dept of d.departments.filter(x => !x.parentTempId)) {
+            const joinAnswers = [];
+            for (const label of answers) {
                 const ref = await orgRef.collection('departments').add({
-                    name: dept.name, parentId: null, memberUIDs: [], createdAt: now,
+                    name: label, parentId: null, memberUIDs: [], fromJoinQuestion: true, createdAt: now,
                 });
-                idMap[dept.tempId] = ref.id;
-                topDepts.push({ id: ref.id, name: dept.name });
-            }
-            for (const dept of d.departments.filter(x => x.parentTempId)) {
-                const parentId = idMap[dept.parentTempId] || null;
-                const ref = await orgRef.collection('departments').add({
-                    name: dept.name, parentId, memberUIDs: [], createdAt: now,
-                });
-                idMap[dept.tempId] = ref.id;
+                joinAnswers.push({ label, deptId: ref.id });
             }
 
-            sessionStorage.removeItem('orgDraft');
-            return { orgId: orgRef.id, topDepts };
-        }
-
-        // The app route that adds a member to the org's community + department
-        // (app repo: /join-org/:orgId?dept=<deptId>, docs/ORG_SCHEMA.md step 4).
-        function joinLink(orgId, deptId) {
-            const base = 'https://iperspective.app/join-org/' + orgId;
-            return deptId ? base + '?dept=' + deptId : base;
-        }
-
-        function showInviteLinks(result) {
-            const wrap = $('inviteLinks');
-            if (!wrap) return;
-            const rows = [{ name: 'Anyone in the organization', url: joinLink(result.orgId) }];
-            for (const d of result.topDepts || []) {
-                rows.push({ name: d.name, url: joinLink(result.orgId, d.id) });
-            }
-            wrap.innerHTML = rows.map((r, i) => (
-                '<div class="invite-row">' +
-                '<div class="invite-name">' + r.name + '</div>' +
-                '<div class="invite-url" id="inv-' + i + '">' + r.url + '</div>' +
-                '<button type="button" class="invite-copy" data-url="' + r.url + '">Copy</button>' +
-                '</div>'
-            )).join('');
-            wrap.querySelectorAll('.invite-copy').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    navigator.clipboard.writeText(btn.dataset.url).then(() => {
-                        btn.textContent = 'Copied';
-                        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
-                    });
-                });
+            await orgRef.update({
+                communityId: communityRef.id,
+                joinQuestion: { prompt: JOIN_PROMPT, answers: joinAnswers },
             });
+            return orgRef.id;
+        }
+
+        // ── Done / existing organization ─────────────────────────────────
+        function showExisting(orgId, d, user) {
+            d = d || {};
+            const name = esc(d.organizationName || 'Your organization');
+            const sub = d.subscription || {};
+            const needsPayment = STRIPE_PAYMENT_LINK && !['active', 'free'].includes(sub.status);
+            const justPaid = new URLSearchParams(location.search).get('paid') === '1';
+            let title, text, action = '';
+
+            if (d.status === 'approved') {
+                title = name + ' is live';
+                text = 'Members can find it by searching ' + name + ' in the Communities tab. ' +
+                    'Sign in to the app with ' + esc(user.email || 'this account') +
+                    ' to see your page, your poster and how members are connecting.';
+            } else if (d.status === 'declined') {
+                title = name + ' wasn\'t approved';
+                text = 'Email swynne@iPerspective.app and we\'ll sort it out.';
+            } else {
+                title = 'Thanks, ' + name + ' is in review';
+                text = (justPaid ? 'Payment received. ' : '') +
+                    'We review new organizations within a day. Once approved, members can find it ' +
+                    'by search in the app. In the meantime, sign in to the app with ' +
+                    esc(user.email || 'this account') + ' to preview your page.';
+            }
+            if (needsPayment && !justPaid) {
+                action = '<a class="btn btn-secondary" href="' + esc(payUrl(orgId, user.email)) +
+                    '">Finish payment</a>';
+            }
+            $('doneTitle').innerHTML = title;
+            $('doneText').innerHTML = text;
+            $('doneAction').innerHTML = action;
+            goTo('done');
         }
     </script>
 <script>

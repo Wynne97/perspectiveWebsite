@@ -1,10 +1,10 @@
-// Firebase configuration for iPerspective web
-// Get these values from Firebase Console > Project Settings > General > Web app
+// Firebase configuration for iPerspective web (organizations, delete account).
+// Must point at the APP's project, iperspective-app, or orgs and accounts made
+// here won't exist in the app. Same values as admin/config.js. Nothing here is
+// secret: a web config only says which project to sign in to.
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBr9kdbp8uiIIuqCt-MpgRwH4mH66SVVmo",
-  authDomain: "judgeme-d6d18.firebaseapp.com",
-  projectId: "judgeme-d6d18",
-  storageBucket: "judgeme-d6d18.appspot.com",
-  messagingSenderId: "927786323194",
-  appId: "1:927786323194:web:988252e3920d00994d0d43",
+  apiKey: "AIzaSyDOGQ4bXqMxmLucsZUG7-XY6JhD7sF51Po",
+  authDomain: "iperspective-app.firebaseapp.com",
+  projectId: "iperspective-app",
+  appId: "1:144447874880:web:96116b6bc17ce4b7e0bca5",
 };
