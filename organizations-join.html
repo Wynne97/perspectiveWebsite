@@ -250,7 +250,7 @@
                     <div id="cardElement" class="card-field"></div>
                 </div>
                 <p class="form-note">Paid securely through Stripe. Renews each year; cancel any time.
-                   Your card is charged now, and we review your organization within a day.</p>
+                   Your organization goes live as soon as your payment goes through.</p>
             </div>
             <div class="actions">
                 <button class="btn btn-outline" data-back id="reviewBack">Back</button>
@@ -582,7 +582,7 @@
             $('payBox').style.display = PAYMENTS_ON ? 'block' : 'none';
             $('priceLabel').textContent = MEMBERSHIP_PRICE;
             $('paymentHint').textContent = PAYMENTS_ON
-                ? 'Check the details, then add a card for your membership.'
+                ? 'Check the details, then add a card. Your organization goes live as soon as you pay.'
                 : 'Free during our pilot. We review every new organization before it shows in search, usually within a day.';
             $('createOrg').textContent = PAYMENTS_ON ? 'Pay and submit' : 'Submit';
         }
@@ -590,7 +590,7 @@
         // From the status screen: pay for an organization made earlier.
         function startFinishPayment(orgId, d) {
             payingOrg = { id: orgId, name: d.organizationName || 'Your organization' };
-            $('summary').innerHTML = '<b>' + esc(payingOrg.name) + '</b> · in review, payment not finished';
+            $('summary').innerHTML = '<b>' + esc(payingOrg.name) + '</b> · not live yet: payment not finished';
             setPayUi('Finish your membership');
             $('reviewBack').style.display = 'none';
             goTo(3);
@@ -652,7 +652,10 @@
                 populationSize: parseInt($('orgSize').value, 10) || 0,
                 city,
                 address: $('orgAddress').value.trim(),
-                status: 'pending', // Shane approves; only approved orgs show in search
+                // Only approved orgs show in search. Paying approves it on the
+                // server (create_subscription_payment / stripe_webhook); with
+                // payments off, Shane approves it.
+                status: 'pending',
                 createdAt: now,
                 ownerUID: user.uid,
                 subscription: PAYMENTS_ON
@@ -666,7 +669,7 @@
                 CommunityName: name,
                 city,
                 members: [user.uid],
-                active: false, // turns on when the org is approved
+                active: false, // turns on when the org is approved (on payment)
                 creatorUID: user.uid,
                 orgId: orgRef.id,
                 created_at: now,
@@ -704,10 +707,17 @@
             } else if (d.status === 'declined') {
                 title = name + ' wasn\'t approved';
                 text = 'Email swynne@iPerspective.app and we\'ll sort it out.';
+            } else if (justPaid) {
+                // Paid after a bank check: the webhook turns it on in a moment.
+                title = 'Payment received';
+                text = name + ' goes live in a minute or two. Sign in to the app with ' +
+                    esc(user.email || 'this account') + ' to see your page and invite your members.';
+            } else if (needsPayment) {
+                title = name + ' isn\'t live yet';
+                text = 'Finish your membership payment and ' + name + ' goes live right away.';
             } else {
                 title = 'Thanks, ' + name + ' is in review';
-                text = (justPaid ? 'Payment received. ' : '') +
-                    'We review new organizations within a day. Once approved, members can find it ' +
+                text = 'We review new organizations within a day. Once approved, members can find it ' +
                     'by search in the app. In the meantime, sign in to the app with ' +
                     esc(user.email || 'this account') + ' to preview your page.';
             }
