@@ -76,6 +76,10 @@
         .row-line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eef1f4; font-size: 0.93rem; }
         .row-line:last-child { border-bottom: none; }
         .row-line span { color: #667; }
+        .pay-panel { border: 2px solid #89CFF0; }
+        .card-field { padding: 13px 14px; border: 1px solid #d7dde5; border-radius: 10px; background: #fff; }
+        .card-field.StripeElement--focus { border-color: var(--primary-color); }
+        .card-field.StripeElement--invalid { border-color: #e74c3c; }
         .card-line { display: flex; align-items: center; gap: 14px; }
         .card-brand { background: #1B2A4E; color: #fff; font-weight: 700; font-size: 0.75rem; letter-spacing: .06em;
                       text-transform: uppercase; padding: 8px 10px; border-radius: 8px; min-width: 58px; text-align: center; }
@@ -165,6 +169,11 @@
                            <span class="muted-link" id="checkVerify">I've confirmed it</span></p>
                     </div>
                     <section class="panel" id="statusPanel"></section>
+                    <section class="panel pay-panel" id="payPrompt" style="display:none">
+                        <h2 id="promptTitle">Start your membership</h2>
+                        <p class="hint" id="promptText"></p>
+                        <a class="btn btn-primary" href="#billing" id="promptBtn">Go to billing</a>
+                    </section>
                     <section class="panel" id="invitePanel" style="display:none">
                         <h2>Invite your members</h2>
                         <p class="hint">Share this link or put it on a poster. Members open it, answer your question and they're in.</p>
@@ -236,6 +245,24 @@
 
                 <!-- Billing -->
                 <div class="sec" id="sec-billing">
+                    <section class="panel pay-panel" id="payPanel" style="display:none">
+                        <h2 id="payTitle">Start your membership</h2>
+                        <p class="hint" id="payHint"></p>
+                        <div id="payForm">
+                            <div class="row-line" style="border:none; padding-top:0"><span>iPerspective for organizations</span><b id="payPrice"></b></div>
+                            <div class="form-row">
+                                <label for="cardElement">Card</label>
+                                <div id="cardElement" class="card-field"></div>
+                            </div>
+                            <div class="actions" style="justify-content:flex-start">
+                                <button class="btn btn-primary" id="payBtn">Pay</button>
+                            </div>
+                            <p class="form-note">Paid securely through Stripe. Renews each year; cancel any time here.
+                               Your card details go to Stripe and are never stored by iPerspective.</p>
+                        </div>
+                        <p class="hint" id="payOff" style="display:none; margin:0">Card payments aren't switched on yet.
+                           Check back soon, or email swynne@iPerspective.app.</p>
+                    </section>
                     <section class="panel">
                         <h2>Membership</h2>
                         <div id="planBox"><p class="hint" style="margin:0">Loading</p></div>
@@ -279,6 +306,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<script src="js/org-payments.js"></script>
 <script>
     // The owner's dashboard (docs/org_ready_spec.md in the app repo). Reads
     // and edits organizations/{id} owned by the signed-in account. Status
@@ -294,7 +323,19 @@
         workplace: 'Workplace', other: 'Organization',
     };
     const MIN_SHOWN = 5;
-    const BILLING_URL = 'https://us-central1-iperspective-app.cloudfunctions.net/org_billing';
+    // Stripe settings: js/org-payments.js (shared with the sign-up page).
+    const PAY = window.ORG_PAYMENTS || {};
+    const BILLING_URL = PAY.billingUrl;
+    const PRICE = PAY.price || '$100 a year';
+    const PAYMENTS_ON = !!PAY.publishableKey && !!window.Stripe;
+    let stripe = null, card = null;
+    if (PAYMENTS_ON) {
+        stripe = Stripe(PAY.publishableKey);
+        card = stripe.elements().create('card', {
+            style: { base: { fontSize: '16px', fontFamily: 'Inter, sans-serif', color: '#1a1a1a' } },
+        });
+        card.mount('#cardElement');
+    }
     const MAX_ANSWERS = 6;
 
     const $ = (id) => document.getElementById(id);
@@ -384,7 +425,7 @@
             ? '<h2>' + name + ' wasn\'t approved</h2><p class="hint" style="margin:0">Email swynne@iPerspective.app and we\'ll sort it out.</p>'
             : needsPayment
             ? '<h2>Finish your membership</h2><p class="hint">' + name + ' goes live as soon as your payment goes through.</p>' +
-              '<a class="btn btn-primary" href="organizations-join.html">Finish payment</a>'
+              '<a class="btn btn-primary" href="#billing">Pay now</a>'
             : '<h2>' + name + ' is being set up</h2><p class="hint" style="margin:0">Members can join once it\'s live.</p>';
 
         $('invitePanel').style.display = live ? 'block' : 'none';
@@ -593,27 +634,54 @@
         return '<div class="row-line"><span>' + esc(label) + '</span><b>' + value + '</b></div>';
     }
 
+    // Shows the card form (Billing) and the prompt (Overview) when the
+    // membership isn't paid: never paid, free pilot, ended or failed.
+    function showPay(reason) {
+        const live = org.status === 'approved';
+        const name = org.organizationName || 'your organization';
+        $('payPanel').style.display = reason ? 'block' : 'none';
+        $('payPrompt').style.display = reason ? 'block' : 'none';
+        if (!reason) return;
+        const copy = {
+            unpaid: ['Pay for your membership', name + ' goes live as soon as your payment goes through.'],
+            pilot: ['Start your membership', name + ' is free during our pilot. You can start your membership any time.'],
+            ended: ['Restart your membership', 'Your membership has ended. Pay to keep ' + name + ' going.'],
+            failed: ['Update your payment', 'Your last payment didn\'t go through. Pay with a card that works to keep ' + name + ' live.'],
+        }[reason];
+        $('payTitle').textContent = copy[0];
+        $('payHint').textContent = copy[1];
+        $('promptTitle').textContent = copy[0];
+        $('promptText').textContent = copy[1];
+        $('promptBtn').textContent = live && reason === 'pilot' ? 'See billing' : 'Pay now';
+        $('payPrice').textContent = PRICE;
+        $('payBtn').textContent = 'Pay ' + PRICE.split(' ')[0];
+        $('payForm').style.display = PAYMENTS_ON ? 'block' : 'none';
+        $('payOff').style.display = PAYMENTS_ON ? 'none' : 'block';
+    }
+
     async function loadBilling() {
         const sub = org.subscription || {};
+        showPay(null);
         const portal = (on) => {
             $('portalActions').style.display = on ? 'flex' : 'none';
             $('portalNote').style.display = on ? 'block' : 'none';
         };
         if (sub.status === 'free') {
-            $('planBox').innerHTML = '<p class="hint" style="margin:0">Free during our pilot. Nothing to pay.</p>';
-            $('cardBox').innerHTML = '<p class="hint" style="margin:0">No card needed during the pilot.</p>';
+            $('planBox').innerHTML = '<p class="hint" style="margin:0">Free during our pilot.</p>';
+            $('cardBox').innerHTML = '<p class="hint" style="margin:0">No card on file.</p>';
             $('receiptBox').innerHTML = '<p class="hint" style="margin:0">No receipts yet.</p>';
             $('gBilling').textContent = 'Free pilot';
             portal(false);
+            if (!org.stripeCustomerId) { showPay('pilot'); return; }
             return;
         }
         if (!org.stripeCustomerId) {
-            $('planBox').innerHTML = '<p class="hint">Your organization goes live as soon as your payment goes through.</p>' +
-                '<a class="btn btn-primary" href="organizations-join.html">Finish payment</a>';
+            $('planBox').innerHTML = '<p class="hint" style="margin:0">Not paid yet. Your organization goes live as soon as your payment goes through.</p>';
             $('cardBox').innerHTML = '<p class="hint" style="margin:0">No card on file yet.</p>';
             $('receiptBox').innerHTML = '<p class="hint" style="margin:0">No receipts yet.</p>';
             $('gBilling').textContent = 'Not paid yet';
             portal(false);
+            showPay('unpaid');
             return;
         }
         try {
@@ -643,9 +711,14 @@
                 $('cancelPanel').style.display = (m.status === 'active' || m.status === 'trialing') && !m.cancelAtPeriodEnd
                     ? 'block' : 'none';
             } else {
-                $('planBox').innerHTML = '<p class="hint" style="margin:0">No membership found.</p>';
-                $('gBilling').textContent = 'No membership';
+                $('planBox').innerHTML = '<p class="hint" style="margin:0">No membership yet.</p>';
+                $('gBilling').textContent = 'Not paid yet';
             }
+            const st = m ? m.status : '';
+            showPay(st === 'active' || st === 'trialing' ? null
+                : st === 'canceled' ? 'ended'
+                : st === 'past_due' || st === 'unpaid' ? 'failed'
+                : 'unpaid');
             const c = b.card;
             $('cardBox').innerHTML = c
                 ? '<div class="card-line"><span class="card-brand">' + esc(BRANDS[c.brand] || c.brand) + '</span>' +
@@ -670,6 +743,45 @@
             portal(false);
         }
     }
+
+    // Pays through create_subscription_payment (the same function as sign-up).
+    $('payBtn').addEventListener('click', async () => {
+        if (!PAYMENTS_ON) return;
+        const btn = $('payBtn'), label = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Paying…';
+        try {
+            const user = auth.currentUser;
+            const pm = await stripe.createPaymentMethod({
+                type: 'card', card,
+                billing_details: { email: user.email || undefined, name: org.organizationName || undefined },
+            });
+            if (pm.error) throw new Error(pm.error.message);
+            const token = await user.getIdToken();
+            const res = await fetch(PAY.subscriptionUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ paymentMethodId: pm.paymentMethod.id, organizationId: org.id,
+                                       organizationName: org.organizationName || '', email: user.email || '' }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.error) throw new Error(data.error || 'Payment could not be completed. Try again.');
+            if (data.requiresAction && data.clientSecret) {
+                const r = await stripe.confirmCardPayment(data.clientSecret);
+                if (r.error) throw new Error(r.error.message);
+            }
+            // Re-read the org: the function marks it paid and live.
+            const snap = await db.collection('organizations').doc(org.id).get();
+            org = Object.assign({ id: org.id }, snap.data());
+            await loadDashboard(user);
+            showOk('Payment received. Thank you. ' + (org.organizationName || 'Your organization') + ' is live.');
+        } catch (e) {
+            showError(e.message || 'Payment could not be completed. Try again.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = label;
+        }
+    });
 
     async function openPortal(btn) {
         const label = btn.textContent;

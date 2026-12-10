@@ -316,6 +316,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
     <script src="https://js.stripe.com/v3/"></script>
+    <script src="js/org-payments.js"></script>
     <script>
         // ⚠️ IMPORTANT: firebase-config.js must point at the APP's Firebase
         // project (iperspective-app). If it still points at the old project,
@@ -332,14 +333,11 @@
         // writes organizations/{orgId}.subscription. stripe_webhook keeps it
         // current after that (renewals, failed payments, 3-D Secure).
         //
-        // Publishable key: Stripe Dashboard > Developers > API keys
-        // (pk_live_... or pk_test_... for testing). It's safe in a web page.
-        // Empty = payments off: free sign-up during the pilot.
-        const STRIPE_PUBLISHABLE_KEY = '';
-        const SUBSCRIPTION_URL =
-            'https://us-central1-iperspective-app.cloudfunctions.net/create_subscription_payment';
-        // Must match the Stripe price behind ANNUAL_PRICE_ID.
-        const MEMBERSHIP_PRICE = '$100 a year';
+        // The key, function URL and price live in js/org-payments.js.
+        const PAY = window.ORG_PAYMENTS || {};
+        const STRIPE_PUBLISHABLE_KEY = PAY.publishableKey || '';
+        const SUBSCRIPTION_URL = PAY.subscriptionUrl;
+        const MEMBERSHIP_PRICE = PAY.price || '$100 a year';
         const PAYMENTS_ON = !!STRIPE_PUBLISHABLE_KEY && !!window.Stripe;
 
         let stripe = null, card = null;
