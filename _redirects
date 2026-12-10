@@ -6,3 +6,6 @@
 # Android beta page retired (app is live on Google Play)
 /trial.html  /  301
 /trial  /  301
+
+# Organizations: leaders page and sign-up
+/organizations/join  /organizations-join.html  200

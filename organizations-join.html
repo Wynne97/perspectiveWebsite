@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Bring your gym or studio to iPerspective. Members meet each other through one question, small tables and weekly crews, and you see it working.">
-    <title>iPerspective for gyms and studios: sign up</title>
+    <meta name="description" content="Bring your school, church, team or gym to iPerspective. Members meet each other through one question, small tables and weekly crews, and you see it working.">
+    <title>Bring iPerspective to your organization: sign up</title>
 
     <!-- Open Graph / Social Preview -->
     <meta property="og:title" content="iPerspective for Organizations - Register">
@@ -12,7 +12,7 @@
     <meta property="og:image" content="https://iperspective.app/og-social.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:url" content="https://iperspective.app/organizations.html">
+    <meta property="og:url" content="https://iperspective.app/organizations/join">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="iPerspective for Organizations - Register">
@@ -80,6 +80,21 @@
             font-size: 12px; padding: 7px 14px; border-radius: 8px; cursor: pointer;
         }
         .muted-link { color: var(--primary-color); cursor: pointer; text-decoration: underline; }
+        .optional { font-weight: 400; color: #999; }
+        .back-link { margin-bottom: 14px; font-size: 0.9rem; }
+        .back-link a { color: var(--primary-color); text-decoration: none; }
+        .price-row { display: flex; justify-content: space-between; align-items: baseline;
+                     padding: 12px 0; border-top: 1px solid #e6e9ee; margin-bottom: 12px; }
+        .card-field { padding: 13px 14px; border: 1px solid #d7dde5; border-radius: 10px; background: #fff; }
+        .card-field.StripeElement--focus { border-color: var(--primary-color); }
+        .card-field.StripeElement--invalid { border-color: #e74c3c; }
+        .choice-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .choice { display: flex; align-items: center; gap: 8px; font-weight: 500 !important;
+                  padding: 10px 14px; border: 1px solid #d7dde5; border-radius: 10px; cursor: pointer; }
+        .choice input { width: auto; margin: 0; }
+        .preview-card { margin-top: 18px; padding: 14px 16px; border-radius: 12px;
+                        background: #f5f9ff; font-size: 0.88rem; color: #444; line-height: 1.6; }
+        .preview-card b { color: #1a1a1a; }
         .signed-in-as { font-size: 0.85rem; color: #666; margin-bottom: 14px; }
     </style>
     <script src="js/track.js"></script>
@@ -104,10 +119,11 @@
 </header>
 
     <main class="org-page">
-        <h1>iPerspective for gyms and studios</h1>
-        <p class="subtitle">Your members already share a place. iPerspective gets them talking,
-           training together and meeting as regulars, and shows you it's working without
-           showing anyone's conversations.</p>
+        <p class="back-link"><a href="organizations.html">&larr; Why iPerspective for organizations</a></p>
+        <h1>Bring iPerspective to your organization</h1>
+        <p class="subtitle">Your members already share something: a campus, a congregation, a team,
+           a gym. iPerspective introduces them to each other in small groups, and shows you
+           it's working without showing anyone's conversations.</p>
 
         <div class="steps-indicator">
             <span id="ind-0" class="done"></span>
@@ -125,7 +141,7 @@
             <div id="authForms">
                 <div class="form-row">
                     <label for="authEmail">Email</label>
-                    <input type="email" id="authEmail" placeholder="you@yourgym.com" autocomplete="email">
+                    <input type="email" id="authEmail" placeholder="you@yourorganization.org" autocomplete="email">
                 </div>
                 <div class="form-row">
                     <label for="authPassword">Password</label>
@@ -143,39 +159,55 @@
 
         <!-- Step 2: Details -->
         <section class="step" id="step-1">
-            <h2>2 · About your place</h2>
+            <h2>2 · About your organization</h2>
             <p class="step-hint">Members find you by searching this name in the app.</p>
             <div class="form-row">
                 <label for="orgName">Name</label>
-                <input type="text" id="orgName" placeholder="e.g. Riverside Fitness">
+                <input type="text" id="orgName" placeholder="e.g. Grace Community Church">
             </div>
             <div class="form-row">
-                <label for="orgType">Type</label>
+                <label for="orgType">What kind of organization is it?</label>
                 <select id="orgType">
-                    <option value="gym">Gym</option>
-                    <option value="studio">Fitness studio</option>
-                    <option value="sportsclub">Run club or sports club</option>
+                    <option value="" disabled selected>Choose one</option>
+                    <option value="college">College or university</option>
+                    <option value="school">School</option>
+                    <option value="church">Church or faith community</option>
+                    <option value="team">Sports team or league</option>
+                    <option value="gym">Gym or fitness studio</option>
+                    <option value="club">Club or nonprofit</option>
+                    <option value="workplace">Workplace</option>
+                    <option value="other">Something else</option>
                 </select>
             </div>
             <div class="form-row">
                 <label for="orgCity">City or neighborhood</label>
-                <input type="text" id="orgCity" placeholder="e.g. Astoria, NY">
+                <input type="text" id="orgCity" placeholder="e.g. Flushing, NY">
             </div>
             <div class="form-row">
-                <label for="orgAddress">Address</label>
+                <label for="orgAddress">Address <span class="optional">(optional)</span></label>
                 <input type="text" id="orgAddress" placeholder="Street address">
             </div>
             <div class="form-row">
                 <label for="orgDescription">Short description</label>
-                <textarea id="orgDescription" rows="3" placeholder="What is your community like?"></textarea>
+                <textarea id="orgDescription" rows="3" placeholder="Who are you, and what brings your members together?"></textarea>
             </div>
             <div class="form-row">
                 <label for="orgEmail">Contact email</label>
-                <input type="email" id="orgEmail" placeholder="contact@yourgym.com">
+                <input type="email" id="orgEmail" placeholder="contact@yourorganization.org">
             </div>
             <div class="form-row">
                 <label for="orgSize">Roughly how many members?</label>
                 <input type="number" id="orgSize" min="1" placeholder="300">
+            </div>
+            <div class="form-row">
+                <label>Who are your members?</label>
+                <div class="choice-row" id="ageChoice">
+                    <label class="choice"><input type="radio" name="memberAge" value="adults"> All 18 or older</label>
+                    <label class="choice"><input type="radio" name="memberAge" value="minors"> Some are under 18</label>
+                </div>
+                <p class="form-note" id="minorsNote" style="display:none">Thanks for telling us. iPerspective
+                   is for adults right now. You can still register, and we'll invite your members under 18
+                   once our teen safety review is done. Adult members (staff, parents, leaders) can join now.</p>
             </div>
             <div class="actions">
                 <button class="btn btn-outline" data-back>Back</button>
@@ -185,18 +217,21 @@
 
         <!-- Step 3: Join question -->
         <section class="step" id="step-2">
-            <h2>3 · Your join question</h2>
-            <p class="step-hint">Members join by answering one question. We use the answer to seat
-               people together ("You both train here, mornings"), and you see totals for each answer.
-               Two to five answers.</p>
+            <h2>3 · Who your members are</h2>
+            <p class="step-hint">Members join by answering one question about who they are in your
+               organization. Each answer is a group you can see totals for, and it's the reason
+               people are introduced. We've started you with common answers; change any of them.
+               Two to six answers.</p>
             <div class="form-row">
-                <label>When do you train?</label>
+                <label for="joinPrompt">The question</label>
+                <input type="text" id="joinPrompt" maxlength="80">
             </div>
             <div class="dept-list" id="answerList"></div>
             <div class="dept-add-row">
-                <input type="text" id="answerName" placeholder="Add an answer, e.g. Lunchtime">
+                <input type="text" id="answerName" maxlength="40" placeholder="Add an answer">
                 <button class="btn btn-secondary" id="answerAdd" type="button">Add</button>
             </div>
+            <div class="preview-card" id="joinPreview"></div>
             <div class="actions">
                 <button class="btn btn-outline" data-back>Back</button>
                 <button class="btn btn-primary" id="answersNext">Continue</button>
@@ -205,11 +240,20 @@
 
         <!-- Step 4: Review and submit -->
         <section class="step" id="step-3">
-            <h2>4 · Review and submit</h2>
+            <h2 id="reviewTitle">4 · Review and submit</h2>
             <p class="step-hint" id="paymentHint"></p>
             <div id="summary" style="font-size:0.92rem; line-height:1.8; margin-bottom:12px;"></div>
+            <div id="payBox" style="display:none">
+                <div class="price-row"><span>Membership</span><b id="priceLabel"></b></div>
+                <div class="form-row">
+                    <label for="cardElement">Card</label>
+                    <div id="cardElement" class="card-field"></div>
+                </div>
+                <p class="form-note">Paid securely through Stripe. Renews each year; cancel any time.
+                   Your card is charged now, and we review your organization within a day.</p>
+            </div>
             <div class="actions">
-                <button class="btn btn-outline" data-back>Back</button>
+                <button class="btn btn-outline" data-back id="reviewBack">Back</button>
                 <button class="btn btn-primary" id="createOrg">Submit</button>
             </div>
         </section>
@@ -262,6 +306,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="firebase-config.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
     <script>
         // ⚠️ IMPORTANT: firebase-config.js must point at the APP's Firebase
         // project (iperspective-app). If it still points at the old project,
@@ -271,19 +316,67 @@
         const db = firebase.firestore();
 
         // ── Stripe ───────────────────────────────────────────────────────
-        // Stripe Dashboard > Payment Links. Set the link's success URL to
-        // https://iperspective.app/organizations.html?paid=1
-        // The org id goes to Stripe as client_reference_id; the stripe_webhook
-        // Cloud Function (checkout.session.completed) marks the org paid.
-        // The page never trusts ?paid=1. Empty = free during the pilot.
-        const STRIPE_PAYMENT_LINK = '';
+        // The card is collected here with Stripe Elements and paid through
+        // the create_subscription_payment Cloud Function (app repo,
+        // functions/payment/subscription.py): it creates the Stripe customer
+        // and the yearly subscription (ANNUAL_PRICE_ID) for the org and
+        // writes organizations/{orgId}.subscription. stripe_webhook keeps it
+        // current after that (renewals, failed payments, 3-D Secure).
+        //
+        // Publishable key: Stripe Dashboard > Developers > API keys
+        // (pk_live_... or pk_test_... for testing). It's safe in a web page.
+        // Empty = payments off: free sign-up during the pilot.
+        const STRIPE_PUBLISHABLE_KEY = '';
+        const SUBSCRIPTION_URL =
+            'https://us-central1-iperspective-app.cloudfunctions.net/create_subscription_payment';
+        // Must match the Stripe price behind ANNUAL_PRICE_ID.
+        const MEMBERSHIP_PRICE = '$100 a year';
+        const PAYMENTS_ON = !!STRIPE_PUBLISHABLE_KEY && !!window.Stripe;
 
-        const JOIN_PROMPT = 'When do you train?';
+        let stripe = null, card = null;
+        if (PAYMENTS_ON) {
+            stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
+            card = stripe.elements().create('card', {
+                hidePostalCode: false,
+                style: { base: { fontSize: '16px', fontFamily: 'Inter, sans-serif', color: '#1a1a1a' } },
+            });
+            card.mount('#cardElement');
+        }
+        // An org already created on this visit (or one coming back to pay):
+        // a retry after a declined card pays for it instead of making another.
+        let payingOrg = null; // { id, name }
+
+        // ── Kinds of organization ────────────────────────────────────────
+        // `appType` is the app's TypeOfOrganization (organization_model.dart);
+        // `kind` keeps the finer choice. The join question is about who a
+        // member is here: the answer is the one visible reason people are
+        // introduced (docs/introductions_spec.md) and a department for totals.
+        const KINDS = {
+            college:   { appType: 'educational', prompt: 'Who are you at {name}?',
+                         answers: ['Student', 'Faculty', 'Staff', 'Alumni'] },
+            school:    { appType: 'school', prompt: 'Who are you at {name}?',
+                         answers: ['Parent', 'Teacher', 'Staff', 'Alumni'] },
+            church:    { appType: 'religious', prompt: 'How are you part of {name}?',
+                         answers: ['Member', 'Volunteer', 'Ministry leader', 'New here'] },
+            team:      { appType: 'sports', prompt: 'How are you part of {name}?',
+                         answers: ['Player', 'Coach', 'Parent', 'Supporter'] },
+            gym:       { appType: 'sports', prompt: 'How are you part of {name}?',
+                         answers: ['Member', 'Coach or trainer', 'Staff'] },
+            club:      { appType: 'socialclub', prompt: 'How are you part of {name}?',
+                         answers: ['Member', 'Volunteer', 'Organizer'] },
+            workplace: { appType: 'business', prompt: 'Which team are you on at {name}?',
+                         answers: ['Leadership', 'Operations', 'Sales', 'Product'] },
+            other:     { appType: 'business', prompt: 'How are you part of {name}?',
+                         answers: ['Member', 'Volunteer', 'Leader'] },
+        };
+        const MAX_ANSWERS = 6;
 
         // ── State ────────────────────────────────────────────────────────
         let step = 0;
         let signInMode = false;
-        const answers = ['Mornings', 'Evenings', 'Weekends'];
+        let answers = [];
+        let questionKind = null;   // kind the current question was filled from
+        let questionEdited = false; // owner changed it: don't overwrite
 
         const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -311,11 +404,29 @@
         document.querySelectorAll('[data-back]').forEach(b =>
             b.addEventListener('click', () => goTo(step - 1)));
 
-        function payUrl(orgId, email) {
-            const sep = STRIPE_PAYMENT_LINK.includes('?') ? '&' : '?';
-            return STRIPE_PAYMENT_LINK + sep +
-                'client_reference_id=' + encodeURIComponent(orgId) +
-                (email ? '&prefilled_email=' + encodeURIComponent(email) : '');
+        // Pays for [orgId] through create_subscription_payment. Throws with
+        // a message to show when the card is declined or the bank says no.
+        async function payForOrg(orgId, name, email, paymentMethodId) {
+            // The function only charges for an org the signed-in caller owns.
+            const token = await auth.currentUser.getIdToken();
+            const res = await fetch(SUBSCRIPTION_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({
+                    paymentMethodId, organizationId: orgId, organizationName: name, email,
+                }),
+            });
+            let data = {};
+            try { data = await res.json(); } catch (_) { /* non-JSON error page */ }
+            if (!res.ok || data.error) {
+                throw new Error(data.error || 'Payment could not be completed. Try again.');
+            }
+            if (data.requiresAction && data.clientSecret) {
+                // 3-D Secure: the bank asks the cardholder to confirm.
+                const r = await stripe.confirmCardPayment(data.clientSecret);
+                if (r.error) throw new Error(r.error.message);
+            }
+            return data;
         }
 
         // ── Step 1: account ──────────────────────────────────────────────
@@ -367,13 +478,40 @@
         });
 
         // ── Step 2: details ──────────────────────────────────────────────
+        const memberAge = () => {
+            const c = document.querySelector('input[name="memberAge"]:checked');
+            return c ? c.value : '';
+        };
+        document.querySelectorAll('input[name="memberAge"]').forEach(r =>
+            r.addEventListener('change', () => {
+                $('minorsNote').style.display = memberAge() === 'minors' ? 'block' : 'none';
+            }));
+
+        const orgName = () => $('orgName').value.trim();
+        const promptText = () => $('joinPrompt').value.trim();
+
+        // Fill the question from the kind, unless the owner already edited it.
+        function fillQuestion() {
+            const kind = $('orgType').value;
+            if (questionEdited && questionKind) return;
+            const k = KINDS[kind] || KINDS.other;
+            questionKind = kind;
+            $('joinPrompt').value = k.prompt.replace('{name}', orgName() || 'here');
+            answers = k.answers.slice();
+            renderAnswers();
+        }
+
         $('detailsNext').addEventListener('click', () => {
-            if (!$('orgName').value.trim()) { showError('Add your organization\'s name.'); return; }
+            if (!orgName()) { showError('Add your organization\'s name.'); return; }
+            if (!$('orgType').value) { showError('Choose what kind of organization it is.'); return; }
             if (!$('orgCity').value.trim()) { showError('Add your city or neighborhood.'); return; }
+            if (!memberAge()) { showError('Tell us whether any members are under 18.'); return; }
+            if (questionKind !== $('orgType').value) questionEdited = false;
+            fillQuestion();
             goTo(2);
         });
 
-        // ── Step 3: join question ────────────────────────────────────────
+        // ── Step 3: who your members are ─────────────────────────────────
         function renderAnswers() {
             const list = $('answerList');
             list.innerHTML = '';
@@ -381,23 +519,46 @@
                 const item = document.createElement('div');
                 item.className = 'dept-item';
                 item.innerHTML = '<span>' + esc(a) + '</span><button type="button">Remove</button>';
-                item.querySelector('button').onclick = () => { answers.splice(i, 1); renderAnswers(); };
+                item.querySelector('button').onclick = () => {
+                    answers.splice(i, 1);
+                    questionEdited = true;
+                    renderAnswers();
+                };
                 list.appendChild(item);
             });
+            renderPreview();
         }
-        renderAnswers();
 
-        $('answerAdd').addEventListener('click', () => {
+        // What a member sees when joining, and the line under an introduction.
+        function renderPreview() {
+            const a = answers[0] || 'your answer';
+            $('joinPreview').innerHTML =
+                'Members see: <b>' + esc(promptText() || 'Your question') + '</b> ' +
+                answers.map(esc).join(' · ') +
+                '<br>When two members are introduced: <b>You both said "' + esc(a) +
+                '" at ' + esc(orgName() || 'your organization') + '</b>';
+        }
+
+        $('joinPrompt').addEventListener('input', () => { questionEdited = true; renderPreview(); });
+
+        function addAnswer() {
             const name = $('answerName').value.trim();
             if (!name) return;
-            if (answers.length >= 5) { showError('Five answers at most.'); return; }
+            if (answers.length >= MAX_ANSWERS) { showError('Six answers at most.'); return; }
             if (answers.some(a => a.toLowerCase() === name.toLowerCase())) return;
+            showError('');
             answers.push(name);
+            questionEdited = true;
             $('answerName').value = '';
             renderAnswers();
+        }
+        $('answerAdd').addEventListener('click', addAnswer);
+        $('answerName').addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); addAnswer(); }
         });
 
         $('answersNext').addEventListener('click', () => {
+            if (!promptText()) { showError('Add the question members answer when they join.'); return; }
             if (answers.length < 2) { showError('Add at least two answers.'); return; }
             buildSummary();
             goTo(3);
@@ -407,28 +568,66 @@
         function buildSummary() {
             const type = $('orgType');
             $('summary').innerHTML =
-                '<b>' + esc($('orgName').value.trim()) + '</b> · ' +
+                '<b>' + esc(orgName()) + '</b> · ' +
                 esc(type.options[type.selectedIndex].text) + ' · ' + esc($('orgCity').value.trim()) +
-                '<br>' + esc(JOIN_PROMPT) + ' ' + answers.map(esc).join(', ') +
+                '<br>' + esc(promptText()) + ' ' + answers.map(esc).join(', ') +
+                '<br>Members: ' + (memberAge() === 'minors'
+                    ? 'some under 18 (adults join now, under-18s later)' : 'all 18 or older') +
                 '<br>Managed by ' + esc(auth.currentUser ? auth.currentUser.email : '');
-            $('paymentHint').textContent = STRIPE_PAYMENT_LINK
-                ? 'Next you\'ll pay on secure checkout. We review every new organization before it shows in search, usually within a day.'
+            setPayUi('4 · Review and pay');
+        }
+
+        function setPayUi(title) {
+            $('reviewTitle').textContent = PAYMENTS_ON ? title : '4 · Review and submit';
+            $('payBox').style.display = PAYMENTS_ON ? 'block' : 'none';
+            $('priceLabel').textContent = MEMBERSHIP_PRICE;
+            $('paymentHint').textContent = PAYMENTS_ON
+                ? 'Check the details, then add a card for your membership.'
                 : 'Free during our pilot. We review every new organization before it shows in search, usually within a day.';
-            $('createOrg').textContent = STRIPE_PAYMENT_LINK ? 'Submit and pay' : 'Submit';
+            $('createOrg').textContent = PAYMENTS_ON ? 'Pay and submit' : 'Submit';
+        }
+
+        // From the status screen: pay for an organization made earlier.
+        function startFinishPayment(orgId, d) {
+            payingOrg = { id: orgId, name: d.organizationName || 'Your organization' };
+            $('summary').innerHTML = '<b>' + esc(payingOrg.name) + '</b> · in review, payment not finished';
+            setPayUi('Finish your membership');
+            $('reviewBack').style.display = 'none';
+            goTo(3);
         }
 
         $('createOrg').addEventListener('click', async () => {
             const user = auth.currentUser;
             if (!user) { showError('You were signed out. Sign in again.'); goTo(0); return; }
-            $('createOrg').disabled = true;
+            const btn = $('createOrg');
+            const label = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = PAYMENTS_ON ? 'Paying…' : 'Submitting…';
             try {
-                const orgId = await createOrganization(user);
-                if (STRIPE_PAYMENT_LINK) { location.href = payUrl(orgId, user.email); return; }
-                const snap = await db.collection('organizations').doc(orgId).get();
-                showExisting(orgId, snap.data(), user);
+                if (!PAYMENTS_ON) {
+                    const orgId = await createOrganization(user);
+                    const snap = await db.collection('organizations').doc(orgId).get();
+                    showExisting(orgId, snap.data(), user);
+                    return;
+                }
+                // Check the card first, so a typo never leaves an unpaid org.
+                const pm = await stripe.createPaymentMethod({
+                    type: 'card', card,
+                    billing_details: { email: user.email || undefined,
+                                       name: payingOrg ? payingOrg.name : orgName() },
+                });
+                if (pm.error) throw new Error(pm.error.message);
+                if (!payingOrg) {
+                    payingOrg = { id: await createOrganization(user), name: orgName() };
+                }
+                await payForOrg(payingOrg.id, payingOrg.name, user.email, pm.paymentMethod.id);
+                const snap = await db.collection('organizations').doc(payingOrg.id).get();
+                showExisting(payingOrg.id, snap.data(), user, true);
             } catch (e) {
-                showError('Could not submit: ' + (e.message || e));
-                $('createOrg').disabled = false;
+                showError(e.message || String(e));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = label;
             }
         });
 
@@ -437,12 +636,16 @@
         // per-department dashboard and /join-org/:orgId?dept= keep working.
         async function createOrganization(user) {
             const now = firebase.firestore.FieldValue.serverTimestamp();
-            const name = $('orgName').value.trim();
+            const name = orgName();
             const city = $('orgCity').value.trim();
+            const kind = $('orgType').value;
+            const prompt = promptText();
 
             const orgRef = await db.collection('organizations').add({
                 organizationName: name,
-                typeOfOrganization: $('orgType').value,
+                typeOfOrganization: (KINDS[kind] || KINDS.other).appType,
+                kind,
+                includesMinors: memberAge() === 'minors',
                 photoURL: '',
                 description: $('orgDescription').value.trim(),
                 contactEmail: $('orgEmail').value.trim() || user.email || '',
@@ -452,7 +655,7 @@
                 status: 'pending', // Shane approves; only approved orgs show in search
                 createdAt: now,
                 ownerUID: user.uid,
-                subscription: STRIPE_PAYMENT_LINK
+                subscription: PAYMENTS_ON
                     ? { plan: 'org_annual', status: 'unpaid' }
                     : { plan: 'pilot_free', status: 'free' },
             });
@@ -479,19 +682,19 @@
 
             await orgRef.update({
                 communityId: communityRef.id,
-                joinQuestion: { prompt: JOIN_PROMPT, answers: joinAnswers },
+                joinQuestion: { prompt, about: 'identity', answers: joinAnswers },
             });
             return orgRef.id;
         }
 
         // ── Done / existing organization ─────────────────────────────────
-        function showExisting(orgId, d, user) {
+        function showExisting(orgId, d, user, justPaid) {
             d = d || {};
             const name = esc(d.organizationName || 'Your organization');
             const sub = d.subscription || {};
-            const needsPayment = STRIPE_PAYMENT_LINK && !['active', 'free'].includes(sub.status);
-            const justPaid = new URLSearchParams(location.search).get('paid') === '1';
-            let title, text, action = '';
+            const needsPayment = PAYMENTS_ON &&
+                !['active', 'trialing', 'free'].includes(sub.status);
+            let title, text;
 
             if (d.status === 'approved') {
                 title = name + ' is live';
@@ -508,13 +711,16 @@
                     'by search in the app. In the meantime, sign in to the app with ' +
                     esc(user.email || 'this account') + ' to preview your page.';
             }
-            if (needsPayment && !justPaid) {
-                action = '<a class="btn btn-secondary" href="' + esc(payUrl(orgId, user.email)) +
-                    '">Finish payment</a>';
-            }
             $('doneTitle').innerHTML = title;
             $('doneText').innerHTML = text;
-            $('doneAction').innerHTML = action;
+            $('doneAction').innerHTML = '';
+            if (needsPayment && !justPaid && d.status !== 'declined') {
+                const b = document.createElement('button');
+                b.className = 'btn btn-secondary';
+                b.textContent = 'Finish payment';
+                b.onclick = () => startFinishPayment(orgId, d);
+                $('doneAction').appendChild(b);
+            }
             goTo('done');
         }
     </script>
