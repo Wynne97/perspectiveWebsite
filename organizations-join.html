@@ -82,7 +82,7 @@
         .muted-link { color: var(--primary-color); cursor: pointer; text-decoration: underline; }
         .optional { font-weight: 400; color: #999; }
         .back-link { margin-bottom: 14px; font-size: 0.9rem; }
-        .verify-box { background: #f5f9ff; border-radius: 12px; padding: 16px 18px; margin-bottom: 8px; }
+        .verify-box { background: #f5f9ff; border-radius: 12px; padding: 16px 18px; margin: 0 0 20px; }
         .verify-box p { margin: 8px 0 0; font-size: 0.9rem; color: #444; }
         .back-link a { color: var(--primary-color); text-decoration: none; }
         .price-row { display: flex; justify-content: space-between; align-items: baseline;
@@ -153,12 +153,6 @@
                    <span class="muted-link" id="modeToggle">Sign in instead</span></p>
             </div>
             <div class="signed-in-as" id="signedInAs" style="display:none"></div>
-            <div class="verify-box" id="verifyBox" style="display:none">
-                <b>Confirm your email</b>
-                <p>We sent a link to <b id="verifyEmail"></b>. Open it, then come back here.
-                   It can take a minute to arrive; check your spam folder too.</p>
-                <p class="form-note"><span class="muted-link" id="resendLink">Send the link again</span></p>
-            </div>
             <div class="actions">
                 <span></span>
                 <button class="btn btn-primary" id="authNext">Continue</button>
@@ -272,6 +266,15 @@
                 <h2 id="doneTitle">Submitted</h2>
                 <p id="doneText" style="color:#666; margin:12px 0 20px;"></p>
                 <div id="doneAction" style="margin-bottom:16px;"></div>
+                <div class="verify-box" id="verifyBox" style="display:none; text-align:left">
+                    <b>One last step: confirm your email</b>
+                    <p id="verifyText">We sent a link to <b id="verifyEmail"></b>. Open it to confirm this is
+                       your email. It's where we send receipts and anything about your account.
+                       Check your spam folder if it doesn't arrive in a minute.</p>
+                    <p class="form-note">
+                        <span class="muted-link" id="resendLink">Send the link again</span> ·
+                        <span class="muted-link" id="checkVerified">I've confirmed it</span></p>
+                </div>
                 <a class="btn btn-primary" href="index.html#get">Get the app</a>
             </div>
         </section>
@@ -446,15 +449,27 @@
             $('authPassword').autocomplete = signInMode ? 'current-password' : 'new-password';
         });
 
-        // Email confirmation: an organization (and its payment) belongs to a
-        // confirmed email, so a typo never ends up owning a paid org. The
-        // rules (email_verified) and create_subscription_payment check it too.
+        // Email confirmation comes after payment (Shane, Dec 10): sign-up and
+        // paying aren't interrupted. Once the org is submitted or paid, we
+        // send a confirmation link and ask for it on the last screen; the
+        // app's "Your organization" screen reminds the owner until it's done.
         const CONTINUE_URL = 'https://iperspective.app/organizations-join.html';
+        let verificationSent = false;
 
-        function showVerify(user) {
-            $('verifyEmail').textContent = user.email || '';
-            $('verifyBox').style.display = user.emailVerified ? 'none' : 'block';
-            $('authNext').textContent = user.emailVerified ? 'Continue' : 'I\'ve confirmed my email';
+        // Shows the confirm-email box on the last screen for an unconfirmed
+        // owner. [send]: send the link now (right after submitting or paying).
+        async function askToVerify(user, send) {
+            if (!user || user.emailVerified) { $('verifyBox').style.display = 'none'; return; }
+            $('verifyEmail').textContent = user.email || 'your email';
+            $('verifyBox').style.display = 'block';
+            if (send && !verificationSent) {
+                try { await sendVerification(user); verificationSent = true; } catch (_) { /* resend link is there */ }
+            }
+            if (!verificationSent) {
+                $('verifyText').textContent = 'Confirm ' + (user.email || 'your email') +
+                    ' is your email. It\'s where we send receipts and anything about your account.';
+                $('resendLink').textContent = 'Send me the link';
+            }
         }
 
         async function sendVerification(user) {
@@ -479,8 +494,19 @@
         $('resendLink').addEventListener('click', async () => {
             try {
                 await sendVerification(auth.currentUser);
+                verificationSent = true;
                 $('resendLink').textContent = 'Sent. Check your inbox.';
             } catch (e) { showError(e.message || 'Could not send the link.'); }
+        });
+
+        $('checkVerified').addEventListener('click', async () => {
+            try {
+                if (await confirmedNow()) {
+                    $('verifyBox').style.display = 'none';
+                } else {
+                    showError('Not confirmed yet. Open the link we sent, then try again.');
+                }
+            } catch (e) { showError(e.message || 'Could not check your email.'); }
         });
 
         auth.onAuthStateChanged(async user => {
@@ -488,11 +514,8 @@
             if (!user) {
                 $('authForms').style.display = 'block';
                 s.style.display = 'none';
-                $('verifyBox').style.display = 'none';
-                $('authNext').textContent = 'Continue';
                 return;
             }
-            showVerify(user);
             $('authForms').style.display = 'none';
             s.style.display = 'block';
             s.innerHTML = 'Signed in as <b>' + esc(user.email || user.uid) +
@@ -504,18 +527,15 @@
             try {
                 const snap = await db.collection('organizations')
                     .where('ownerUID', '==', user.uid).limit(1).get();
-                if (!snap.empty) showExisting(snap.docs[0].id, snap.docs[0].data(), user);
+                if (!snap.empty) {
+                    showExisting(snap.docs[0].id, snap.docs[0].data(), user);
+                    askToVerify(user, false);
+                }
             } catch (_) { /* not fatal: let them continue the form */ }
         });
 
         $('authNext').addEventListener('click', async () => {
-            if (auth.currentUser) {
-                try {
-                    if (await confirmedNow()) { showVerify(auth.currentUser); goTo(1); return; }
-                    showError('Your email isn\'t confirmed yet. Open the link we sent, then try again.');
-                } catch (e) { showError(e.message || 'Could not check your email.'); }
-                return;
-            }
+            if (auth.currentUser) { goTo(1); return; }
             const email = $('authEmail').value.trim();
             const password = $('authPassword').value;
             if (!email || password.length < 8) {
@@ -523,12 +543,9 @@
                 return;
             }
             try {
-                const cred = signInMode
-                    ? await auth.signInWithEmailAndPassword(email, password)
-                    : await auth.createUserWithEmailAndPassword(email, password);
-                if (cred.user.emailVerified) { goTo(1); return; }
-                await sendVerification(cred.user);
-                showVerify(cred.user);
+                if (signInMode) await auth.signInWithEmailAndPassword(email, password);
+                else await auth.createUserWithEmailAndPassword(email, password);
+                goTo(1);
             } catch (e) {
                 showError(e.message || 'Sign-in failed.');
             }
@@ -656,7 +673,6 @@
         $('createOrg').addEventListener('click', async () => {
             const user = auth.currentUser;
             if (!user) { showError('You were signed out. Sign in again.'); goTo(0); return; }
-            if (!user.emailVerified) { showError('Confirm your email first.'); goTo(0); return; }
             const btn = $('createOrg');
             const label = btn.textContent;
             btn.disabled = true;
@@ -666,6 +682,7 @@
                     const orgId = await createOrganization(user);
                     const snap = await db.collection('organizations').doc(orgId).get();
                     showExisting(orgId, snap.data(), user);
+                    await askToVerify(user, true);
                     return;
                 }
                 // Check the card first, so a typo never leaves an unpaid org.
@@ -681,6 +698,7 @@
                 await payForOrg(payingOrg.id, payingOrg.name, user.email, pm.paymentMethod.id);
                 const snap = await db.collection('organizations').doc(payingOrg.id).get();
                 showExisting(payingOrg.id, snap.data(), user, true);
+                await askToVerify(user, true);
             } catch (e) {
                 showError(e.message || String(e));
             } finally {
