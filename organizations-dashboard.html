@@ -60,8 +60,30 @@
         .verify-box p { margin: 6px 0 0; font-size: 0.9rem; color: #444; }
         .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
         .signin { max-width: 440px; margin: 20px auto; }
-        @media (max-width: 640px) {
-            .kpis, .orgs { grid-template-columns: 1fr; }
+        .dash-page { max-width: 1040px; }
+        .dash-grid { display: grid; grid-template-columns: 200px 1fr; gap: 28px; align-items: start; }
+        .side { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 2px; }
+        .side a { padding: 10px 14px; border-radius: 10px; color: #445; text-decoration: none; font-weight: 500; font-size: 0.94rem; }
+        .side a:hover { background: #f2f5f9; }
+        .side a.on { background: #eaf4fb; color: #1B2A4E; font-weight: 700; }
+        .sec { display: none; }
+        .sec.on { display: block; }
+        .glance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .glance a { background: #f5f9ff; border-radius: 12px; padding: 14px 16px; text-decoration: none; color: inherit; }
+        .glance a:hover { background: #eaf4fb; }
+        .glance span { display: block; font-size: 0.82rem; color: #667; margin-bottom: 4px; }
+        .glance b { color: #1B2A4E; font-size: 1.05rem; }
+        .row-line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eef1f4; font-size: 0.93rem; }
+        .row-line:last-child { border-bottom: none; }
+        .row-line span { color: #667; }
+        .card-line { display: flex; align-items: center; gap: 14px; }
+        .card-brand { background: #1B2A4E; color: #fff; font-weight: 700; font-size: 0.75rem; letter-spacing: .06em;
+                      text-transform: uppercase; padding: 8px 10px; border-radius: 8px; min-width: 58px; text-align: center; }
+        @media (max-width: 760px) {
+            .kpis, .orgs, .glance { grid-template-columns: 1fr; }
+            .dash-grid { grid-template-columns: 1fr; gap: 14px; }
+            .side { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+            .side a { white-space: nowrap; padding: 8px 12px; background: #f5f7fa; }
             .bar { grid-template-columns: 100px 1fr 90px; }
         }
     </style>
@@ -110,9 +132,11 @@
         <a class="btn btn-primary" href="organizations-join.html">Bring iPerspective to your organization</a>
     </section>
 
-    <!-- Dashboard -->
+    <!-- Dashboard: a side menu of sections, one shown at a time. The
+         section is in the URL (#members, #billing...), so links and the
+         return from Stripe's billing page land in the right place. -->
     <div id="dashView" style="display:none">
-        <div class="top" style="margin-bottom:20px">
+        <div class="top" style="margin-bottom:24px">
             <div>
                 <h1 id="orgTitle"></h1>
                 <div class="sub" id="orgSub"></div>
@@ -120,68 +144,134 @@
             <span class="chip" id="statusChip"></span>
         </div>
 
-        <div class="verify-box" id="verifyBox" style="display:none">
-            <b>Confirm your email</b>
-            <p>Confirm <b id="verifyEmail"></b> is your email. It's where receipts and anything about
-               your account go.</p>
-            <p class="form-note"><span class="muted-link" id="sendVerify">Send me the link</span> ·
-               <span class="muted-link" id="checkVerify">I've confirmed it</span></p>
+        <div class="dash-grid">
+            <nav class="side" id="sideNav" aria-label="Dashboard sections">
+                <a href="#overview" data-sec="overview">Overview</a>
+                <a href="#members" data-sec="members">Members</a>
+                <a href="#question" data-sec="question">Your question</a>
+                <a href="#details" data-sec="details">Details</a>
+                <a href="#billing" data-sec="billing">Billing</a>
+                <a href="#network" data-sec="network">Other organizations</a>
+            </nav>
+
+            <div class="content">
+                <!-- Overview -->
+                <div class="sec" id="sec-overview">
+                    <div class="verify-box" id="verifyBox" style="display:none">
+                        <b>Confirm your email</b>
+                        <p>Confirm <b id="verifyEmail"></b> is your email. It's where receipts and anything about
+                           your account go.</p>
+                        <p class="form-note"><span class="muted-link" id="sendVerify">Send me the link</span> ·
+                           <span class="muted-link" id="checkVerify">I've confirmed it</span></p>
+                    </div>
+                    <section class="panel" id="statusPanel"></section>
+                    <section class="panel" id="invitePanel" style="display:none">
+                        <h2>Invite your members</h2>
+                        <p class="hint">Share this link or put it on a poster. Members open it, answer your question and they're in.</p>
+                        <div class="link-row">
+                            <code id="inviteLink"></code>
+                            <button class="btn btn-secondary" id="copyInvite">Copy</button>
+                        </div>
+                    </section>
+                    <section class="panel">
+                        <h2>At a glance</h2>
+                        <div class="glance">
+                            <a href="#members"><span>Members</span><b id="gMembers">0</b></a>
+                            <a href="#question"><span>Your question</span><b id="gQuestion"></b></a>
+                            <a href="#billing"><span>Membership</span><b id="gBilling">Loading</b></a>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Members -->
+                <div class="sec" id="sec-members">
+                    <section class="panel">
+                        <h2>Your members</h2>
+                        <p class="hint">Totals only. Groups smaller than 5 aren't shown, so no one can be singled out.</p>
+                        <div class="kpis">
+                            <div class="kpi"><b id="kMembers">0</b><span>Members</span></div>
+                            <div class="kpi"><b id="kAnswered">0</b><span>Answered your question</span></div>
+                            <div class="kpi"><b id="kAnswers">0</b><span>Answers to choose from</span></div>
+                        </div>
+                        <div id="answerBars"></div>
+                        <p class="form-note">Active members and connections formed are in the dashboard in the iPerspective app.</p>
+                    </section>
+                </div>
+
+                <!-- Your question -->
+                <div class="sec" id="sec-question">
+                    <section class="panel">
+                        <h2>Your question</h2>
+                        <p class="hint">Members answer it when they join, and it's why they're introduced. Two to six answers.
+                           An answer people already picked can be renamed but not removed.</p>
+                        <div class="form-row"><label for="ePrompt">The question</label><input id="ePrompt" maxlength="80"></div>
+                        <div id="answerEdit"></div>
+                        <div class="answer-edit">
+                            <input id="newAnswer" maxlength="40" placeholder="Add an answer">
+                            <span class="count"></span>
+                            <button class="btn btn-secondary" id="addAnswer" style="color:inherit">Add</button>
+                        </div>
+                        <div class="actions"><button class="btn btn-primary" id="saveQuestion">Save question</button></div>
+                    </section>
+                </div>
+
+                <!-- Details -->
+                <div class="sec" id="sec-details">
+                    <section class="panel">
+                        <h2>Your details</h2>
+                        <p class="hint">Members see your name, city and description in the app.</p>
+                        <div class="form-row"><label for="eName">Name</label><input id="eName" maxlength="80"></div>
+                        <div class="form-row"><label for="eCity">City or neighborhood</label><input id="eCity" maxlength="80"></div>
+                        <div class="form-row"><label for="eAddress">Address</label><input id="eAddress" maxlength="160"></div>
+                        <div class="form-row"><label for="eDescription">Short description</label><textarea id="eDescription" rows="3" maxlength="600"></textarea></div>
+                        <div class="form-row"><label for="eContact">Contact email</label><input id="eContact" type="email" maxlength="120"></div>
+                        <div class="actions"><button class="btn btn-primary" id="saveDetails">Save details</button></div>
+                    </section>
+                    <section class="panel">
+                        <h2>Your account</h2>
+                        <p class="hint" style="margin:0">Signed in as <b id="accountEmail"></b>. Use the same email and
+                           password in the iPerspective app to see your organization there.</p>
+                    </section>
+                </div>
+
+                <!-- Billing -->
+                <div class="sec" id="sec-billing">
+                    <section class="panel">
+                        <h2>Membership</h2>
+                        <div id="planBox"><p class="hint" style="margin:0">Loading</p></div>
+                    </section>
+                    <section class="panel">
+                        <h2>Payment method</h2>
+                        <div id="cardBox"><p class="hint" style="margin:0">Loading</p></div>
+                        <div class="actions" id="portalActions" style="display:none; justify-content:flex-start">
+                            <button class="btn btn-primary" id="changeCard">Change card</button>
+                        </div>
+                        <p class="form-note" id="portalNote" style="display:none">Opens Stripe's secure billing page.
+                           Your card details are handled by Stripe and never stored by iPerspective.</p>
+                    </section>
+                    <section class="panel">
+                        <h2>Receipts</h2>
+                        <div id="receiptBox"><p class="hint" style="margin:0">Loading</p></div>
+                    </section>
+                    <section class="panel" id="cancelPanel" style="display:none">
+                        <h2>Cancel membership</h2>
+                        <p class="hint">Your organization stays live until the end of the year you paid for. Members keep
+                           their accounts either way.</p>
+                        <span class="muted-link" id="cancelLink">Cancel on Stripe's billing page</span>
+                    </section>
+                </div>
+
+                <!-- Other organizations -->
+                <div class="sec" id="sec-network">
+                    <section class="panel">
+                        <h2>Other organizations <span class="soon">Connecting coming next</span></h2>
+                        <p class="hint">Organizations on iPerspective near you and like you. Soon you'll be able to see how
+                           your members answer next to theirs, and connect your communities.</p>
+                        <div class="orgs" id="otherOrgs"></div>
+                    </section>
+                </div>
+            </div>
         </div>
-
-        <section class="panel" id="statusPanel"></section>
-
-        <section class="panel" id="invitePanel" style="display:none">
-            <h2>Invite your members</h2>
-            <p class="hint">Share this link or put it on a poster. Members open it, answer your question and they're in.</p>
-            <div class="link-row">
-                <code id="inviteLink"></code>
-                <button class="btn btn-secondary" id="copyInvite">Copy</button>
-            </div>
-        </section>
-
-        <section class="panel">
-            <h2>Your members</h2>
-            <p class="hint">Totals only. Groups smaller than 5 aren't shown, so no one can be singled out.</p>
-            <div class="kpis">
-                <div class="kpi"><b id="kMembers">0</b><span>Members</span></div>
-                <div class="kpi"><b id="kAnswered">0</b><span>Answered your question</span></div>
-                <div class="kpi"><b id="kAnswers">0</b><span>Answers to choose from</span></div>
-            </div>
-            <div id="answerBars"></div>
-            <p class="form-note">Active members and connections formed are in the dashboard in the iPerspective app.</p>
-        </section>
-
-        <section class="panel">
-            <h2>Your details</h2>
-            <p class="hint">Members see your name, city and description in the app.</p>
-            <div class="form-row"><label for="eName">Name</label><input id="eName" maxlength="80"></div>
-            <div class="form-row"><label for="eCity">City or neighborhood</label><input id="eCity" maxlength="80"></div>
-            <div class="form-row"><label for="eAddress">Address</label><input id="eAddress" maxlength="160"></div>
-            <div class="form-row"><label for="eDescription">Short description</label><textarea id="eDescription" rows="3" maxlength="600"></textarea></div>
-            <div class="form-row"><label for="eContact">Contact email</label><input id="eContact" type="email" maxlength="120"></div>
-            <div class="actions"><button class="btn btn-primary" id="saveDetails">Save details</button></div>
-        </section>
-
-        <section class="panel">
-            <h2>Your question</h2>
-            <p class="hint">Members answer it when they join, and it's why they're introduced. Two to six answers.
-               An answer people already picked can be renamed but not removed.</p>
-            <div class="form-row"><label for="ePrompt">The question</label><input id="ePrompt" maxlength="80"></div>
-            <div id="answerEdit"></div>
-            <div class="answer-edit">
-                <input id="newAnswer" maxlength="40" placeholder="Add an answer">
-                <span class="count"></span>
-                <button class="btn btn-secondary" id="addAnswer" style="color:inherit">Add</button>
-            </div>
-            <div class="actions"><button class="btn btn-primary" id="saveQuestion">Save question</button></div>
-        </section>
-
-        <section class="panel">
-            <h2>Other organizations <span class="soon">Connecting coming next</span></h2>
-            <p class="hint">Organizations on iPerspective near you and like you. Soon you'll be able to see how
-               your members answer next to theirs, and connect your communities.</p>
-            <div class="orgs" id="otherOrgs"></div>
-        </section>
     </div>
 </main>
 
@@ -204,6 +294,7 @@
         workplace: 'Workplace', other: 'Organization',
     };
     const MIN_SHOWN = 5;
+    const BILLING_URL = 'https://us-central1-iperspective-app.cloudfunctions.net/org_billing';
     const MAX_ANSWERS = 6;
 
     const $ = (id) => document.getElementById(id);
@@ -212,7 +303,7 @@
     const countLabel = (n) => n < MIN_SHOWN ? 'Fewer than ' + MIN_SHOWN : String(n);
     function flash(id, msg) {
         ['errorBox', 'okBox'].forEach(b => { $(b).style.display = 'none'; });
-        if (!msg) return;
+        if (!msg || !id) return;
         $(id).textContent = msg;
         $(id).style.display = 'block';
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -222,6 +313,17 @@
     function show(view) {
         ['signInView', 'noOrgView', 'dashView'].forEach(v => { $(v).style.display = v === view ? 'block' : 'none'; });
     }
+
+    // ── Sections ────────────────────────────────────────────────────
+    const SECTIONS = ['overview', 'members', 'question', 'details', 'billing', 'network'];
+    function showSection() {
+        const name = SECTIONS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+        SECTIONS.forEach(n => $('sec-' + n).classList.toggle('on', n === name));
+        document.querySelectorAll('#sideNav a').forEach(a => a.classList.toggle('on', a.dataset.sec === name));
+        flash('', '');
+    }
+    window.addEventListener('hashchange', () => { showSection(); window.scrollTo({ top: 0 }); });
+    showSection();
 
     let org = null;        // { id, ...data }
     let depts = {};        // deptId -> { name, count }
@@ -257,6 +359,7 @@
             org = Object.assign({ id: snap.docs[0].id }, snap.docs[0].data());
             await loadDashboard(user);
             show('dashView');
+            showSection();
         } catch (e) {
             showError('Your dashboard could not be loaded. Try again in a moment.');
         }
@@ -287,6 +390,7 @@
         $('invitePanel').style.display = live ? 'block' : 'none';
         $('inviteLink').textContent = 'https://iperspective.app/join-org/' + org.id;
 
+        $('accountEmail').textContent = user.email || '';
         $('verifyBox').style.display = user.emailVerified ? 'none' : 'block';
         $('verifyEmail').textContent = user.email || '';
 
@@ -303,7 +407,9 @@
         editAnswers = (jq.answers || []).map(a => ({
             label: a.label, deptId: a.deptId, count: (depts[a.deptId] || {}).count || 0 }));
         renderAnswerEdit();
+        $('gQuestion').textContent = jq.prompt || 'Not set';
         loadOtherOrgs();
+        loadBilling(user);
     }
 
     async function loadNumbers() {
@@ -328,6 +434,7 @@
         $('kAnswered').textContent = shownSum === 0 ? (hidden ? 'Fewer than ' + MIN_SHOWN : '0')
             : shownSum + (hidden ? '+' : '');
         $('kAnswers').textContent = String(answers.length);
+        $('gMembers').textContent = countLabel(members);
         const max = Math.max(1, ...answers.map(a => (depts[a.deptId] || {}).count || 0));
         $('answerBars').innerHTML = answers.map(a => {
             const n = (depts[a.deptId] || {}).count || 0;
@@ -459,6 +566,124 @@
             showError('Could not save the question: ' + (e.message || e));
         }
     });
+
+    // ── Billing ─────────────────────────────────────────────────────
+    // Read live from Stripe through org_billing (functions/payment/org_billing.py).
+    // Changing the card and cancelling happen on Stripe's billing page.
+    const BRANDS = { visa: 'Visa', mastercard: 'Mastercard', amex: 'Amex', discover: 'Discover',
+                     diners: 'Diners', jcb: 'JCB', unionpay: 'UnionPay' };
+    const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-US',
+        { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+    const fmtMoney = (n, cur) => (cur === 'USD' || !cur ? '$' : cur + ' ') +
+        (Number.isInteger(n) ? n : n.toFixed(2));
+
+    async function callBilling(action) {
+        const token = await auth.currentUser.getIdToken();
+        const r = await fetch(BILLING_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ organizationId: org.id, action }),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.error || 'Billing is unavailable right now.');
+        return data;
+    }
+
+    function billingLine(label, value) {
+        return '<div class="row-line"><span>' + esc(label) + '</span><b>' + value + '</b></div>';
+    }
+
+    async function loadBilling() {
+        const sub = org.subscription || {};
+        const portal = (on) => {
+            $('portalActions').style.display = on ? 'flex' : 'none';
+            $('portalNote').style.display = on ? 'block' : 'none';
+        };
+        if (sub.status === 'free') {
+            $('planBox').innerHTML = '<p class="hint" style="margin:0">Free during our pilot. Nothing to pay.</p>';
+            $('cardBox').innerHTML = '<p class="hint" style="margin:0">No card needed during the pilot.</p>';
+            $('receiptBox').innerHTML = '<p class="hint" style="margin:0">No receipts yet.</p>';
+            $('gBilling').textContent = 'Free pilot';
+            portal(false);
+            return;
+        }
+        if (!org.stripeCustomerId) {
+            $('planBox').innerHTML = '<p class="hint">Your organization goes live as soon as your payment goes through.</p>' +
+                '<a class="btn btn-primary" href="organizations-join.html">Finish payment</a>';
+            $('cardBox').innerHTML = '<p class="hint" style="margin:0">No card on file yet.</p>';
+            $('receiptBox').innerHTML = '<p class="hint" style="margin:0">No receipts yet.</p>';
+            $('gBilling').textContent = 'Not paid yet';
+            portal(false);
+            return;
+        }
+        try {
+            const b = await callBilling('summary');
+            const m = b.membership;
+            if (m) {
+                const price = fmtMoney(m.amount, m.currency) + ' a ' + (m.interval || 'year');
+                let status, renew;
+                if (m.status === 'active' || m.status === 'trialing') {
+                    status = m.cancelAtPeriodEnd ? 'Cancelled, still live' : 'Active';
+                    renew = m.cancelAtPeriodEnd ? ['Live until', fmtDate(m.renewsOn)] : ['Renews on', fmtDate(m.renewsOn)];
+                } else if (m.status === 'past_due' || m.status === 'unpaid') {
+                    status = 'Payment didn\'t go through';
+                    renew = ['What to do', 'Update your card below'];
+                } else if (m.status === 'canceled') {
+                    status = 'Ended';
+                    renew = null;
+                } else {
+                    status = 'Payment not finished';
+                    renew = null;
+                }
+                $('planBox').innerHTML = billingLine('Plan', 'iPerspective for organizations') +
+                    billingLine('Price', esc(price)) + billingLine('Status', esc(status)) +
+                    (renew && renew[1] ? billingLine(renew[0], esc(renew[1])) : '');
+                $('gBilling').textContent = renew && m.status === 'active' && !m.cancelAtPeriodEnd
+                    ? 'Renews ' + fmtDate(m.renewsOn) : status;
+                $('cancelPanel').style.display = (m.status === 'active' || m.status === 'trialing') && !m.cancelAtPeriodEnd
+                    ? 'block' : 'none';
+            } else {
+                $('planBox').innerHTML = '<p class="hint" style="margin:0">No membership found.</p>';
+                $('gBilling').textContent = 'No membership';
+            }
+            const c = b.card;
+            $('cardBox').innerHTML = c
+                ? '<div class="card-line"><span class="card-brand">' + esc(BRANDS[c.brand] || c.brand) + '</span>' +
+                  '<div><b>Ending in ' + esc(c.last4) + '</b><div class="form-note" style="margin:2px 0 0">Expires ' +
+                  esc(String(c.expMonth).padStart(2, '0')) + '/' + esc(String(c.expYear).slice(-2)) + '</div></div></div>'
+                : '<p class="hint" style="margin:0">No card on file.</p>';
+            $('changeCard').textContent = c ? 'Change card' : 'Add a card';
+            portal(true);
+            const rs = b.receipts || [];
+            $('receiptBox').innerHTML = rs.length
+                ? rs.map(r => '<div class="row-line"><span>' + esc(fmtDate(r.date)) + '</span><b>' +
+                    esc(fmtMoney(r.amount, r.currency)) + (r.status === 'paid' ? '' : ' · ' + esc(r.status)) +
+                    (r.url ? ' · <a href="' + esc(r.url) + '" target="_blank" rel="noopener">View</a>' : '') +
+                    '</b></div>').join('')
+                : '<p class="hint" style="margin:0">No receipts yet.</p>';
+        } catch (e) {
+            const msg = '<p class="hint" style="margin:0">Billing couldn\'t be loaded. Try again in a moment.</p>';
+            $('planBox').innerHTML = msg;
+            $('cardBox').innerHTML = '';
+            $('receiptBox').innerHTML = '';
+            $('gBilling').textContent = 'See billing';
+            portal(false);
+        }
+    }
+
+    async function openPortal(btn) {
+        const label = btn.textContent;
+        btn.textContent = 'Opening…';
+        try {
+            const { url } = await callBilling('portal');
+            location.href = url;
+        } catch (e) {
+            showError(e.message || 'Billing is unavailable right now.');
+            btn.textContent = label;
+        }
+    }
+    $('changeCard').addEventListener('click', () => openPortal($('changeCard')));
+    $('cancelLink').addEventListener('click', () => openPortal($('cancelLink')));
 
     // ── Other organizations ─────────────────────────────────────────
     async function loadOtherOrgs() {
