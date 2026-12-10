@@ -9,3 +9,4 @@
 
 # Organizations: leaders page and sign-up
 /organizations/join  /organizations-join.html  200
+/organizations/dashboard  /organizations-dashboard.html  200

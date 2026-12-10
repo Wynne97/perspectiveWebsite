@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Your organization: iPerspective dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/images/logo-mark.png">
+    <link rel="stylesheet" href="css/chrome.css">
+    <style>
+        .dash-page { max-width: 880px; margin: 0 auto; padding: 40px 20px 80px; }
+        .panel { background: #fff; border: 1px solid #e6e9ee; border-radius: 14px; padding: 24px; margin-bottom: 18px; }
+        .panel h2 { font-size: 1.1rem; margin: 0 0 4px; }
+        .panel .hint { color: #888; font-size: 0.86rem; margin: 0 0 16px; }
+        .form-row { margin-bottom: 14px; }
+        .form-row label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px; }
+        .form-row input, .form-row textarea {
+            width: 100%; padding: 11px 14px; border: 1px solid #d7dde5; border-radius: 10px;
+            font: inherit; font-size: 0.95rem; box-sizing: border-box; }
+        .form-row input:focus, .form-row textarea:focus { outline: none; border-color: var(--primary-color); }
+        .form-note { font-size: 0.8rem; color: #999; margin-top: 4px; }
+        .muted-link { color: var(--primary-color); cursor: pointer; text-decoration: underline; }
+        .error-box { display: none; background: #fdecea; color: #c0392b; border-radius: 10px;
+                     padding: 12px 16px; margin-bottom: 16px; font-size: 0.88rem; }
+        .ok-box { display: none; background: #eaf7ef; color: #1e7b45; border-radius: 10px;
+                  padding: 12px 16px; margin-bottom: 16px; font-size: 0.88rem; }
+        .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+        .top h1 { margin: 0; font-size: 1.9rem; }
+        .top .sub { color: #777; margin-top: 4px; }
+        .chip { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+        .chip.live { background: #e6f5ec; color: #1e7b45; }
+        .chip.wait { background: #fff3e0; color: #b26a00; }
+        .chip.no { background: #fdecea; color: #c0392b; }
+        .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+        .kpi { background: #f5f9ff; border-radius: 12px; padding: 14px 16px; }
+        .kpi b { display: block; font-size: 1.6rem; color: #1B2A4E; }
+        .kpi span { font-size: 0.82rem; color: #667; }
+        .bar { display: grid; grid-template-columns: 150px 1fr 110px; gap: 12px; align-items: center; font-size: 0.92rem; margin-bottom: 8px; }
+        .bar i { display: block; height: 10px; border-radius: 6px; background: #89CFF0; min-width: 4px; }
+        .bar em { font-style: normal; color: #667; text-align: right; }
+        .link-row { display: flex; gap: 8px; align-items: center; }
+        .link-row code { flex: 1; background: #f5f7fa; padding: 10px 12px; border-radius: 10px; font-size: 0.85rem;
+                         overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .answer-edit { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .answer-edit input { flex: 1; padding: 9px 12px; border: 1px solid #d7dde5; border-radius: 10px; font: inherit; }
+        .answer-edit .count { color: #888; font-size: 0.82rem; min-width: 96px; text-align: right; }
+        .answer-edit button { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 0.85rem; }
+        .answer-edit button:disabled { color: #ccc; cursor: default; }
+        .orgs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .org-card { border: 1px solid #e6e9ee; border-radius: 12px; padding: 12px 14px; }
+        .org-card b { display: block; }
+        .org-card span { color: #777; font-size: 0.85rem; }
+        .soon { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+                background: #1B2A4E; color: #fff; padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+        .verify-box { background: #f5f9ff; border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; }
+        .verify-box p { margin: 6px 0 0; font-size: 0.9rem; color: #444; }
+        .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+        .signin { max-width: 440px; margin: 20px auto; }
+        @media (max-width: 640px) {
+            .kpis, .orgs { grid-template-columns: 1fr; }
+            .bar { grid-template-columns: 100px 1fr 90px; }
+        }
+    </style>
+    <script src="js/track.js"></script>
+</head>
+<body>
+<header class="ipx-nav">
+    <div class="ipx-wrap">
+        <a href="index.html" class="ipx-logo" aria-label="iPerspective home"><img src="assets/images/logo-wordmark.png" alt="iPerspective" width="166" height="26"></a>
+        <button class="ipx-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+        <nav class="ipx-links">
+            <a href="organizations.html">For organizations</a>
+            <a href="index.html">The app</a>
+            <span class="muted-link" id="navSignOut" style="display:none">Sign out</span>
+        </nav>
+    </div>
+</header>
+
+<main class="dash-page">
+    <div class="error-box" id="errorBox"></div>
+    <div class="ok-box" id="okBox"></div>
+
+    <!-- Signed out -->
+    <section id="signInView" class="panel signin" style="display:none">
+        <h2>Sign in to your dashboard</h2>
+        <p class="hint">Use the email and password you chose when you signed up your organization.</p>
+        <div class="form-row">
+            <label for="siEmail">Email</label>
+            <input type="email" id="siEmail" autocomplete="email">
+        </div>
+        <div class="form-row">
+            <label for="siPassword">Password</label>
+            <input type="password" id="siPassword" autocomplete="current-password">
+        </div>
+        <div class="actions" style="justify-content:space-between; align-items:center">
+            <span class="muted-link" id="forgotLink" style="font-size:0.85rem">Forgot your password?</span>
+            <button class="btn btn-primary" id="signInBtn">Sign in</button>
+        </div>
+        <p class="form-note" style="margin-top:18px">New here? <a href="organizations-join.html">Bring iPerspective to your organization</a></p>
+    </section>
+
+    <!-- Signed in, no organization -->
+    <section id="noOrgView" class="panel" style="display:none">
+        <h2>No organization on this account</h2>
+        <p class="hint" id="noOrgText"></p>
+        <a class="btn btn-primary" href="organizations-join.html">Bring iPerspective to your organization</a>
+    </section>
+
+    <!-- Dashboard -->
+    <div id="dashView" style="display:none">
+        <div class="top" style="margin-bottom:20px">
+            <div>
+                <h1 id="orgTitle"></h1>
+                <div class="sub" id="orgSub"></div>
+            </div>
+            <span class="chip" id="statusChip"></span>
+        </div>
+
+        <div class="verify-box" id="verifyBox" style="display:none">
+            <b>Confirm your email</b>
+            <p>Confirm <b id="verifyEmail"></b> is your email. It's where receipts and anything about
+               your account go.</p>
+            <p class="form-note"><span class="muted-link" id="sendVerify">Send me the link</span> ·
+               <span class="muted-link" id="checkVerify">I've confirmed it</span></p>
+        </div>
+
+        <section class="panel" id="statusPanel"></section>
+
+        <section class="panel" id="invitePanel" style="display:none">
+            <h2>Invite your members</h2>
+            <p class="hint">Share this link or put it on a poster. Members open it, answer your question and they're in.</p>
+            <div class="link-row">
+                <code id="inviteLink"></code>
+                <button class="btn btn-secondary" id="copyInvite">Copy</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Your members</h2>
+            <p class="hint">Totals only. Groups smaller than 5 aren't shown, so no one can be singled out.</p>
+            <div class="kpis">
+                <div class="kpi"><b id="kMembers">0</b><span>Members</span></div>
+                <div class="kpi"><b id="kAnswered">0</b><span>Answered your question</span></div>
+                <div class="kpi"><b id="kAnswers">0</b><span>Answers to choose from</span></div>
+            </div>
+            <div id="answerBars"></div>
+            <p class="form-note">Active members and connections formed are in the dashboard in the iPerspective app.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Your details</h2>
+            <p class="hint">Members see your name, city and description in the app.</p>
+            <div class="form-row"><label for="eName">Name</label><input id="eName" maxlength="80"></div>
+            <div class="form-row"><label for="eCity">City or neighborhood</label><input id="eCity" maxlength="80"></div>
+            <div class="form-row"><label for="eAddress">Address</label><input id="eAddress" maxlength="160"></div>
+            <div class="form-row"><label for="eDescription">Short description</label><textarea id="eDescription" rows="3" maxlength="600"></textarea></div>
+            <div class="form-row"><label for="eContact">Contact email</label><input id="eContact" type="email" maxlength="120"></div>
+            <div class="actions"><button class="btn btn-primary" id="saveDetails">Save details</button></div>
+        </section>
+
+        <section class="panel">
+            <h2>Your question</h2>
+            <p class="hint">Members answer it when they join, and it's why they're introduced. Two to six answers.
+               An answer people already picked can be renamed but not removed.</p>
+            <div class="form-row"><label for="ePrompt">The question</label><input id="ePrompt" maxlength="80"></div>
+            <div id="answerEdit"></div>
+            <div class="answer-edit">
+                <input id="newAnswer" maxlength="40" placeholder="Add an answer">
+                <span class="count"></span>
+                <button class="btn btn-secondary" id="addAnswer" style="color:inherit">Add</button>
+            </div>
+            <div class="actions"><button class="btn btn-primary" id="saveQuestion">Save question</button></div>
+        </section>
+
+        <section class="panel">
+            <h2>Other organizations <span class="soon">Connecting coming next</span></h2>
+            <p class="hint">Organizations on iPerspective near you and like you. Soon you'll be able to see how
+               your members answer next to theirs, and connect your communities.</p>
+            <div class="orgs" id="otherOrgs"></div>
+        </section>
+    </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+    // The owner's dashboard (docs/org_ready_spec.md in the app repo). Reads
+    // and edits organizations/{id} owned by the signed-in account. Status
+    // and payment are server only (firestore.rules); this page never writes
+    // them. Member counts come from list lengths; no names are shown.
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const KIND_LABELS = {
+        college: 'College or university', school: 'School', church: 'Church or faith community',
+        team: 'Sports team or league', gym: 'Gym or fitness studio', club: 'Club or nonprofit',
+        workplace: 'Workplace', other: 'Organization',
+    };
+    const MIN_SHOWN = 5;
+    const MAX_ANSWERS = 6;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const countLabel = (n) => n < MIN_SHOWN ? 'Fewer than ' + MIN_SHOWN : String(n);
+    function flash(id, msg) {
+        ['errorBox', 'okBox'].forEach(b => { $(b).style.display = 'none'; });
+        if (!msg) return;
+        $(id).textContent = msg;
+        $(id).style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    const showError = (m) => flash('errorBox', m);
+    const showOk = (m) => flash('okBox', m);
+    function show(view) {
+        ['signInView', 'noOrgView', 'dashView'].forEach(v => { $(v).style.display = v === view ? 'block' : 'none'; });
+    }
+
+    let org = null;        // { id, ...data }
+    let depts = {};        // deptId -> { name, count }
+    let editAnswers = [];  // [{ label, deptId|null, count }]
+
+    // ── Sign in ─────────────────────────────────────────────────────
+    $('signInBtn').addEventListener('click', async () => {
+        const email = $('siEmail').value.trim(), password = $('siPassword').value;
+        if (!email || !password) { showError('Enter your email and password.'); return; }
+        try { await auth.signInWithEmailAndPassword(email, password); showError(''); }
+        catch (e) { showError('That email and password don\'t match. Try again, or reset your password.'); }
+    });
+    $('siPassword').addEventListener('keydown', e => { if (e.key === 'Enter') $('signInBtn').click(); });
+    $('forgotLink').addEventListener('click', async () => {
+        const email = $('siEmail').value.trim();
+        if (!email) { showError('Enter your email first, then tap Forgot your password.'); return; }
+        try { await auth.sendPasswordResetEmail(email); showOk('If ' + email + ' has an account, a reset link is on its way.'); }
+        catch (_) { showOk('If ' + email + ' has an account, a reset link is on its way.'); }
+    });
+    $('navSignOut').addEventListener('click', () => auth.signOut());
+
+    auth.onAuthStateChanged(async user => {
+        $('navSignOut').style.display = user ? 'inline' : 'none';
+        if (!user) { org = null; show('signInView'); return; }
+        try {
+            const snap = await db.collection('organizations').where('ownerUID', '==', user.uid).limit(1).get();
+            if (snap.empty) {
+                $('noOrgText').textContent = (user.email || 'This account') +
+                    ' doesn\'t manage an organization yet.';
+                show('noOrgView');
+                return;
+            }
+            org = Object.assign({ id: snap.docs[0].id }, snap.docs[0].data());
+            await loadDashboard(user);
+            show('dashView');
+        } catch (e) {
+            showError('Your dashboard could not be loaded. Try again in a moment.');
+        }
+    });
+
+    // ── Dashboard ───────────────────────────────────────────────────
+    async function loadDashboard(user) {
+        const live = org.status === 'approved', declined = org.status === 'declined';
+        const sub = (org.subscription || {}).status || '';
+        const needsPayment = !live && !declined && !['active', 'trialing', 'free'].includes(sub);
+
+        $('orgTitle').textContent = org.organizationName || 'Your organization';
+        $('orgSub').textContent = [KIND_LABELS[org.kind] || '', org.city || ''].filter(Boolean).join(' · ');
+        const chip = $('statusChip');
+        chip.className = 'chip ' + (live ? 'live' : declined ? 'no' : 'wait');
+        chip.textContent = live ? 'Live' : declined ? 'Not approved' : needsPayment ? 'Waiting for payment' : 'Being set up';
+
+        const name = esc(org.organizationName || 'Your organization');
+        $('statusPanel').innerHTML = live
+            ? '<h2>' + name + ' is live</h2><p class="hint" style="margin:0">Members can find it by searching ' + name + ' in Communities.</p>'
+            : declined
+            ? '<h2>' + name + ' wasn\'t approved</h2><p class="hint" style="margin:0">Email swynne@iPerspective.app and we\'ll sort it out.</p>'
+            : needsPayment
+            ? '<h2>Finish your membership</h2><p class="hint">' + name + ' goes live as soon as your payment goes through.</p>' +
+              '<a class="btn btn-primary" href="organizations-join.html">Finish payment</a>'
+            : '<h2>' + name + ' is being set up</h2><p class="hint" style="margin:0">Members can join once it\'s live.</p>';
+
+        $('invitePanel').style.display = live ? 'block' : 'none';
+        $('inviteLink').textContent = 'https://iperspective.app/join-org/' + org.id;
+
+        $('verifyBox').style.display = user.emailVerified ? 'none' : 'block';
+        $('verifyEmail').textContent = user.email || '';
+
+        // Details form
+        $('eName').value = org.organizationName || '';
+        $('eCity').value = org.city || '';
+        $('eAddress').value = org.address || '';
+        $('eDescription').value = org.description || '';
+        $('eContact').value = org.contactEmail || '';
+
+        await loadNumbers();
+        const jq = org.joinQuestion || {};
+        $('ePrompt').value = jq.prompt || '';
+        editAnswers = (jq.answers || []).map(a => ({
+            label: a.label, deptId: a.deptId, count: (depts[a.deptId] || {}).count || 0 }));
+        renderAnswerEdit();
+        loadOtherOrgs();
+    }
+
+    async function loadNumbers() {
+        depts = {};
+        const ds = await db.collection('organizations').doc(org.id).collection('departments').get();
+        ds.forEach(d => {
+            depts[d.id] = { name: d.data().name || '', count: (d.data().memberUIDs || []).length };
+        });
+        let members = 0;
+        if (org.communityId) {
+            const c = await db.collection('communities').doc(org.communityId).get();
+            // The owner is in the list from sign-up; count members, not them.
+            members = Math.max(0, ((c.data() || {}).members || []).filter(u => u !== org.ownerUID).length);
+        }
+        const answers = ((org.joinQuestion || {}).answers || []);
+        // Sum only the answers big enough to show, so the total can't be
+        // used to work out a hidden small group ("12+" when one is hidden).
+        const counts = answers.map(a => (depts[a.deptId] || {}).count || 0);
+        const shownSum = counts.filter(n => n >= MIN_SHOWN).reduce((x, n) => x + n, 0);
+        const hidden = counts.some(n => n > 0 && n < MIN_SHOWN);
+        $('kMembers').textContent = countLabel(members);
+        $('kAnswered').textContent = shownSum === 0 ? (hidden ? 'Fewer than ' + MIN_SHOWN : '0')
+            : shownSum + (hidden ? '+' : '');
+        $('kAnswers').textContent = String(answers.length);
+        const max = Math.max(1, ...answers.map(a => (depts[a.deptId] || {}).count || 0));
+        $('answerBars').innerHTML = answers.map(a => {
+            const n = (depts[a.deptId] || {}).count || 0;
+            const w = n < MIN_SHOWN ? 0 : Math.round(100 * n / max);
+            return '<div class="bar"><span>' + esc(a.label) + '</span><i style="width:' + w + '%"></i><em>' +
+                countLabel(n) + '</em></div>';
+        }).join('');
+    }
+
+    $('copyInvite').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('inviteLink').textContent); showOk('Invite link copied.'); }
+        catch (_) { showError('Copy the link by selecting it.'); }
+    });
+
+    // ── Email confirmation (after payment) ──────────────────────────
+    $('sendVerify').addEventListener('click', async () => {
+        try {
+            await auth.currentUser.sendEmailVerification({ url: 'https://iperspective.app/organizations-dashboard.html' });
+            $('sendVerify').textContent = 'Sent. Check your inbox.';
+        } catch (e) {
+            if (e.code === 'auth/too-many-requests') $('sendVerify').textContent = 'Sent. Check your inbox.';
+            else showError(e.message || 'Could not send the link.');
+        }
+    });
+    $('checkVerify').addEventListener('click', async () => {
+        await auth.currentUser.reload();
+        if (auth.currentUser.emailVerified) {
+            await auth.currentUser.getIdToken(true);
+            $('verifyBox').style.display = 'none';
+            showOk('Email confirmed.');
+        } else {
+            showError('Not confirmed yet. Open the link we sent, then try again.');
+        }
+    });
+
+    // ── Edit details ────────────────────────────────────────────────
+    $('saveDetails').addEventListener('click', async () => {
+        const name = $('eName').value.trim();
+        if (!name) { showError('Your organization needs a name.'); return; }
+        if (!$('eCity').value.trim()) { showError('Add your city or neighborhood.'); return; }
+        const changes = {
+            organizationName: name,
+            city: $('eCity').value.trim(),
+            address: $('eAddress').value.trim(),
+            description: $('eDescription').value.trim(),
+            contactEmail: $('eContact').value.trim(),
+        };
+        try {
+            await db.collection('organizations').doc(org.id).update(changes);
+            if (org.communityId && name !== org.organizationName) {
+                await db.collection('communities').doc(org.communityId).update({ CommunityName: name, city: changes.city });
+            }
+            Object.assign(org, changes);
+            $('orgTitle').textContent = name;
+            showOk('Saved.');
+        } catch (e) {
+            showError('Could not save: ' + (e.message || e));
+        }
+    });
+
+    // ── Edit the question ───────────────────────────────────────────
+    function renderAnswerEdit() {
+        $('answerEdit').innerHTML = '';
+        editAnswers.forEach((a, i) => {
+            const row = document.createElement('div');
+            row.className = 'answer-edit';
+            row.innerHTML = '<input maxlength="40"><span class="count"></span><button type="button">Remove</button>';
+            const input = row.querySelector('input');
+            input.value = a.label;
+            input.addEventListener('input', () => { a.label = input.value; });
+            row.querySelector('.count').textContent = a.deptId ? countLabel(a.count) + ' picked' : 'New';
+            const rm = row.querySelector('button');
+            rm.disabled = a.count > 0;
+            rm.title = a.count > 0 ? 'People picked this answer, so it can be renamed but not removed.' : '';
+            rm.addEventListener('click', () => { editAnswers.splice(i, 1); renderAnswerEdit(); });
+            $('answerEdit').appendChild(row);
+        });
+    }
+    $('addAnswer').addEventListener('click', () => {
+        const label = $('newAnswer').value.trim();
+        if (!label) return;
+        if (editAnswers.length >= MAX_ANSWERS) { showError('Six answers at most.'); return; }
+        if (editAnswers.some(a => a.label.trim().toLowerCase() === label.toLowerCase())) return;
+        editAnswers.push({ label, deptId: null, count: 0 });
+        $('newAnswer').value = '';
+        renderAnswerEdit();
+    });
+    $('newAnswer').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('addAnswer').click(); } });
+
+    $('saveQuestion').addEventListener('click', async () => {
+        const prompt = $('ePrompt').value.trim();
+        const list = editAnswers.map(a => Object.assign(a, { label: a.label.trim() }));
+        if (!prompt) { showError('Add the question members answer when they join.'); return; }
+        if (list.some(a => !a.label)) { showError('An answer is empty. Fill it in or remove it.'); return; }
+        if (list.length < 2) { showError('Add at least two answers.'); return; }
+        const labels = list.map(a => a.label.toLowerCase());
+        if (new Set(labels).size !== labels.length) { showError('Two answers are the same.'); return; }
+        try {
+            const orgRef = db.collection('organizations').doc(org.id);
+            const now = firebase.firestore.FieldValue.serverTimestamp();
+            const kept = new Set();
+            for (const a of list) {
+                if (a.deptId) {
+                    kept.add(a.deptId);
+                    if ((depts[a.deptId] || {}).name !== a.label) {
+                        await orgRef.collection('departments').doc(a.deptId).update({ name: a.label });
+                    }
+                } else {
+                    const ref = await orgRef.collection('departments').add({
+                        name: a.label, parentId: null, memberUIDs: [], fromJoinQuestion: true, createdAt: now });
+                    a.deptId = ref.id;
+                    kept.add(ref.id);
+                }
+            }
+            // Removed answers nobody picked: drop their department too.
+            for (const old of ((org.joinQuestion || {}).answers || [])) {
+                if (!kept.has(old.deptId) && ((depts[old.deptId] || {}).count || 0) === 0) {
+                    await orgRef.collection('departments').doc(old.deptId).delete();
+                }
+            }
+            const joinQuestion = Object.assign({}, org.joinQuestion || {}, {
+                prompt, answers: list.map(a => ({ label: a.label, deptId: a.deptId })) });
+            await orgRef.update({ joinQuestion });
+            org.joinQuestion = joinQuestion;
+            await loadNumbers();
+            renderAnswerEdit();
+            showOk('Question saved.');
+        } catch (e) {
+            showError('Could not save the question: ' + (e.message || e));
+        }
+    });
+
+    // ── Other organizations ─────────────────────────────────────────
+    async function loadOtherOrgs() {
+        try {
+            const snap = await db.collection('organizations').where('status', '==', 'approved').limit(100).get();
+            const city = (org.city || '').toLowerCase();
+            const others = snap.docs.filter(d => d.id !== org.id).map(d => d.data())
+                .map(d => ({ name: d.organizationName || '', kind: d.kind || '', city: d.city || '',
+                    score: ((d.city || '').toLowerCase() === city ? 2 : 0) + (d.kind === org.kind ? 1 : 0) }))
+                .filter(o => o.name)
+                .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
+                .slice(0, 12);
+            $('otherOrgs').innerHTML = others.length
+                ? others.map(o => '<div class="org-card"><b>' + esc(o.name) + '</b><span>' +
+                    esc([KIND_LABELS[o.kind] || 'Organization', o.city].filter(Boolean).join(' · ')) + '</span></div>').join('')
+                : '<p class="hint" style="margin:0">You\'re one of the first organizations here. Others will show up as they join.</p>';
+        } catch (_) {
+            $('otherOrgs').innerHTML = '<p class="hint" style="margin:0">Other organizations could not be loaded.</p>';
+        }
+    }
+</script>
+<script>
+    (function () {
+        var t = document.querySelector('.ipx-toggle'), l = document.querySelector('.ipx-links');
+        if (!t || !l) return;
+        t.addEventListener('click', function () { var o = l.classList.toggle('ipx-open'); t.setAttribute('aria-expanded', o); });
+    })();
+</script>
+</body>
+</html>

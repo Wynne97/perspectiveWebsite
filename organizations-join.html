@@ -126,42 +126,20 @@
         <p class="subtitle">Your members already share something: a campus, a congregation, a team,
            a gym. iPerspective introduces them to each other in small groups, and shows you
            it's working without showing anyone's conversations.</p>
+        <p class="form-note" style="margin:-18px 0 24px">Already have an organization?
+           <a href="organizations-dashboard.html">Sign in to your dashboard</a></p>
 
         <div class="steps-indicator">
             <span id="ind-0" class="done"></span>
             <span id="ind-1"></span>
             <span id="ind-2"></span>
-            <span id="ind-3"></span>
         </div>
 
         <div class="error-box" id="errorBox"></div>
 
-        <!-- Step 1: Account -->
+        <!-- Step 1: About your organization -->
         <section class="step active" id="step-0">
-            <h2>1 · Your account</h2>
-            <p class="step-hint">This account manages your organization. Sign in to the iPerspective app with the same email and password.</p>
-            <div id="authForms">
-                <div class="form-row">
-                    <label for="authEmail">Email</label>
-                    <input type="email" id="authEmail" placeholder="you@yourorganization.org" autocomplete="email">
-                </div>
-                <div class="form-row">
-                    <label for="authPassword">Password</label>
-                    <input type="password" id="authPassword" placeholder="8+ characters" autocomplete="new-password">
-                </div>
-                <p class="form-note">Already use iPerspective?
-                   <span class="muted-link" id="modeToggle">Sign in instead</span></p>
-            </div>
-            <div class="signed-in-as" id="signedInAs" style="display:none"></div>
-            <div class="actions">
-                <span></span>
-                <button class="btn btn-primary" id="authNext">Continue</button>
-            </div>
-        </section>
-
-        <!-- Step 2: Details -->
-        <section class="step" id="step-1">
-            <h2>2 · About your organization</h2>
+            <h2>1 · About your organization</h2>
             <p class="step-hint">Members find you by searching this name in the app.</p>
             <div class="form-row">
                 <label for="orgName">Name</label>
@@ -212,14 +190,14 @@
                    once our teen safety review is done. Adult members (staff, parents, leaders) can join now.</p>
             </div>
             <div class="actions">
-                <button class="btn btn-outline" data-back>Back</button>
+                <span></span>
                 <button class="btn btn-primary" id="detailsNext">Continue</button>
             </div>
         </section>
 
-        <!-- Step 3: Join question -->
-        <section class="step" id="step-2">
-            <h2>3 · Who your members are</h2>
+        <!-- Step 2: Join question -->
+        <section class="step" id="step-1">
+            <h2>2 · Who your members are</h2>
             <p class="step-hint">Members join by answering one question about who they are in your
                organization. Each answer is a group you can see totals for, and it's the reason
                people are introduced. We've started you with common answers; change any of them.
@@ -240,11 +218,29 @@
             </div>
         </section>
 
-        <!-- Step 4: Review and submit -->
-        <section class="step" id="step-3">
-            <h2 id="reviewTitle">4 · Review and submit</h2>
+        <!-- Step 3: Your details and payment. The owner's account is made
+             here, at checkout, not as a login up front. -->
+        <section class="step" id="step-2">
+            <h2 id="reviewTitle">3 · Your details and payment</h2>
             <p class="step-hint" id="paymentHint"></p>
-            <div id="summary" style="font-size:0.92rem; line-height:1.8; margin-bottom:12px;"></div>
+            <div id="summary" style="font-size:0.92rem; line-height:1.8; margin-bottom:16px;"></div>
+            <div id="accountBox">
+                <div class="form-row">
+                    <label for="ownerName">Your name</label>
+                    <input type="text" id="ownerName" autocomplete="name" placeholder="First and last name">
+                </div>
+                <div class="form-row">
+                    <label for="authEmail">Your email</label>
+                    <input type="email" id="authEmail" autocomplete="email" placeholder="you@yourorganization.org">
+                </div>
+                <div class="form-row">
+                    <label for="authPassword">Create a password</label>
+                    <input type="password" id="authPassword" autocomplete="new-password" placeholder="8+ characters">
+                    <p class="form-note">You'll use this email and password for your dashboard, here and in the
+                       iPerspective app. Already use the app? Enter the same email and password.</p>
+                </div>
+            </div>
+            <div class="signed-in-as" id="signedInAs" style="display:none"></div>
             <div id="payBox" style="display:none">
                 <div class="price-row"><span>Membership</span><b id="priceLabel"></b></div>
                 <div class="form-row">
@@ -275,7 +271,9 @@
                         <span class="muted-link" id="resendLink">Send the link again</span> ·
                         <span class="muted-link" id="checkVerified">I've confirmed it</span></p>
                 </div>
-                <a class="btn btn-primary" href="index.html#get">Get the app</a>
+                <a class="btn btn-primary" href="organizations-dashboard.html">Open your dashboard</a>
+                <p class="form-note" style="margin-top:14px"><a href="index.html#get">Get the app</a> and sign in
+                   with the same email to see your organization there too.</p>
             </div>
         </section>
     </main>
@@ -384,7 +382,6 @@
 
         // ── State ────────────────────────────────────────────────────────
         let step = 0;
-        let signInMode = false;
         let answers = [];
         let questionKind = null;   // kind the current question was filled from
         let questionEdited = false; // owner changed it: don't overwrite
@@ -406,9 +403,9 @@
             $(n === 'done' ? 'step-done' : 'step-' + n).classList.add('active');
             if (n !== 'done') {
                 step = n;
-                for (let i = 0; i < 4; i++) $('ind-' + i).classList.toggle('done', i <= n);
+                for (let i = 0; i < 3; i++) $('ind-' + i).classList.toggle('done', i <= n);
             } else {
-                for (let i = 0; i < 4; i++) $('ind-' + i).classList.add('done');
+                for (let i = 0; i < 3; i++) $('ind-' + i).classList.add('done');
             }
         }
 
@@ -440,14 +437,38 @@
             return data;
         }
 
-        // ── Step 1: account ──────────────────────────────────────────────
-        $('modeToggle').addEventListener('click', () => {
-            signInMode = !signInMode;
-            $('modeToggle').textContent =
-                signInMode ? 'Create a new account instead' : 'Sign in instead';
-            $('authPassword').placeholder = signInMode ? 'Your password' : '8+ characters';
-            $('authPassword').autocomplete = signInMode ? 'current-password' : 'new-password';
-        });
+        // ── The owner's account (made at checkout) ────────────────────────
+        // Creates the account, or signs in when the email already has one
+        // (someone who uses the app). Returns the signed-in user.
+        async function ensureAccount() {
+            if (auth.currentUser) return auth.currentUser;
+            const name = $('ownerName').value.trim();
+            const email = $('authEmail').value.trim();
+            const password = $('authPassword').value;
+            let cred;
+            try {
+                cred = await auth.createUserWithEmailAndPassword(email, password);
+                if (name) { try { await cred.user.updateProfile({ displayName: name }); } catch (_) {} }
+            } catch (e) {
+                if (e.code !== 'auth/email-already-in-use') throw e;
+                try {
+                    cred = await auth.signInWithEmailAndPassword(email, password);
+                } catch (_) {
+                    throw new Error(email + ' already has an iPerspective account. Enter its ' +
+                        'password, or reset it from the app\'s sign-in screen.');
+                }
+            }
+            return cred.user;
+        }
+
+        // Fields for a new account; empty string when they're fine.
+        function accountProblem() {
+            if (auth.currentUser) return '';
+            if (!$('ownerName').value.trim()) return 'Add your name.';
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('authEmail').value.trim())) return 'Add a valid email.';
+            if ($('authPassword').value.length < 8) return 'Choose a password of at least 8 characters.';
+            return '';
+        }
 
         // Email confirmation comes after payment (Shane, Dec 10): sign-up and
         // paying aren't interrupted. Once the org is submitted or paid, we
@@ -509,18 +530,22 @@
             } catch (e) { showError(e.message || 'Could not check your email.'); }
         });
 
+        // Mid-checkout account creation fires this too; checkingOut keeps it
+        // from jumping to the status screen while the payment runs.
+        let checkingOut = false;
         auth.onAuthStateChanged(async user => {
             const s = $('signedInAs');
             if (!user) {
-                $('authForms').style.display = 'block';
+                $('accountBox').style.display = 'block';
                 s.style.display = 'none';
                 return;
             }
-            $('authForms').style.display = 'none';
+            $('accountBox').style.display = 'none';
             s.style.display = 'block';
             s.innerHTML = 'Signed in as <b>' + esc(user.email || user.uid) +
                 '</b> · <span class="muted-link" id="signOutLink">Sign out</span>';
             $('signOutLink').onclick = () => { auth.signOut(); goTo(0); };
+            if (checkingOut) return;
 
             // One organization per owner account for now: show it instead of
             // starting a second one.
@@ -532,23 +557,6 @@
                     askToVerify(user, false);
                 }
             } catch (_) { /* not fatal: let them continue the form */ }
-        });
-
-        $('authNext').addEventListener('click', async () => {
-            if (auth.currentUser) { goTo(1); return; }
-            const email = $('authEmail').value.trim();
-            const password = $('authPassword').value;
-            if (!email || password.length < 8) {
-                showError('Enter an email and a password of at least 8 characters.');
-                return;
-            }
-            try {
-                if (signInMode) await auth.signInWithEmailAndPassword(email, password);
-                else await auth.createUserWithEmailAndPassword(email, password);
-                goTo(1);
-            } catch (e) {
-                showError(e.message || 'Sign-in failed.');
-            }
         });
 
         // ── Step 2: details ──────────────────────────────────────────────
@@ -582,7 +590,7 @@
             if (!memberAge()) { showError('Tell us whether any members are under 18.'); return; }
             if (questionKind !== $('orgType').value) questionEdited = false;
             fillQuestion();
-            goTo(2);
+            goTo(1);
         });
 
         // ── Step 3: who your members are ─────────────────────────────────
@@ -635,7 +643,7 @@
             if (!promptText()) { showError('Add the question members answer when they join.'); return; }
             if (answers.length < 2) { showError('Add at least two answers.'); return; }
             buildSummary();
-            goTo(3);
+            goTo(2);
         });
 
         // ── Step 4: review ───────────────────────────────────────────────
@@ -646,19 +654,18 @@
                 esc(type.options[type.selectedIndex].text) + ' · ' + esc($('orgCity').value.trim()) +
                 '<br>' + esc(promptText()) + ' ' + answers.map(esc).join(', ') +
                 '<br>Members: ' + (memberAge() === 'minors'
-                    ? 'some under 18 (adults join now, under-18s later)' : 'all 18 or older') +
-                '<br>Managed by ' + esc(auth.currentUser ? auth.currentUser.email : '');
-            setPayUi('4 · Review and pay');
+                    ? 'some under 18 (adults join now, under-18s later)' : 'all 18 or older');
+            setPayUi('3 · Your details and payment');
         }
 
         function setPayUi(title) {
-            $('reviewTitle').textContent = PAYMENTS_ON ? title : '4 · Review and submit';
+            $('reviewTitle').textContent = PAYMENTS_ON ? title : '3 · Your details';
             $('payBox').style.display = PAYMENTS_ON ? 'block' : 'none';
             $('priceLabel').textContent = MEMBERSHIP_PRICE;
             $('paymentHint').textContent = PAYMENTS_ON
-                ? 'Check the details, then add a card. Your organization goes live as soon as you pay.'
+                ? 'Last step. Your organization goes live as soon as you pay.'
                 : 'Free during our pilot. We review every new organization before it shows in search, usually within a day.';
-            $('createOrg').textContent = PAYMENTS_ON ? 'Pay and submit' : 'Submit';
+            $('createOrg').textContent = PAYMENTS_ON ? 'Pay ' + MEMBERSHIP_PRICE.split(' ')[0] + ' and go live' : 'Submit';
         }
 
         // From the status screen: pay for an organization made earlier.
@@ -667,17 +674,42 @@
             $('summary').innerHTML = '<b>' + esc(payingOrg.name) + '</b> · not live yet: payment not finished';
             setPayUi('Finish your membership');
             $('reviewBack').style.display = 'none';
-            goTo(3);
+            goTo(2);
         }
 
         $('createOrg').addEventListener('click', async () => {
-            const user = auth.currentUser;
-            if (!user) { showError('You were signed out. Sign in again.'); goTo(0); return; }
+            const problem = accountProblem();
+            if (problem) { showError(problem); return; }
             const btn = $('createOrg');
             const label = btn.textContent;
             btn.disabled = true;
             btn.textContent = PAYMENTS_ON ? 'Paying…' : 'Submitting…';
+            checkingOut = true;
             try {
+                // Check the card before making anything, so a typo never
+                // leaves an account or an unpaid org behind.
+                let pm = null;
+                if (PAYMENTS_ON) {
+                    pm = await stripe.createPaymentMethod({
+                        type: 'card', card,
+                        billing_details: {
+                            email: (auth.currentUser ? auth.currentUser.email : $('authEmail').value.trim()) || undefined,
+                            name: $('ownerName').value.trim() || (payingOrg ? payingOrg.name : orgName()),
+                        },
+                    });
+                    if (pm.error) throw new Error(pm.error.message);
+                }
+                const user = await ensureAccount();
+                // One organization per owner: someone who already has one
+                // sees it instead of making a second.
+                if (!payingOrg) {
+                    const mine = await db.collection('organizations')
+                        .where('ownerUID', '==', user.uid).limit(1).get();
+                    if (!mine.empty) {
+                        showExisting(mine.docs[0].id, mine.docs[0].data(), user);
+                        return;
+                    }
+                }
                 if (!PAYMENTS_ON) {
                     const orgId = await createOrganization(user);
                     const snap = await db.collection('organizations').doc(orgId).get();
@@ -685,13 +717,6 @@
                     await askToVerify(user, true);
                     return;
                 }
-                // Check the card first, so a typo never leaves an unpaid org.
-                const pm = await stripe.createPaymentMethod({
-                    type: 'card', card,
-                    billing_details: { email: user.email || undefined,
-                                       name: payingOrg ? payingOrg.name : orgName() },
-                });
-                if (pm.error) throw new Error(pm.error.message);
                 if (!payingOrg) {
                     payingOrg = { id: await createOrganization(user), name: orgName() };
                 }
@@ -702,6 +727,7 @@
             } catch (e) {
                 showError(e.message || String(e));
             } finally {
+                checkingOut = false;
                 btn.disabled = false;
                 btn.textContent = label;
             }
@@ -725,6 +751,7 @@
                 photoURL: '',
                 description: $('orgDescription').value.trim(),
                 contactEmail: $('orgEmail').value.trim() || user.email || '',
+                ownerName: $('ownerName').value.trim() || user.displayName || '',
                 populationSize: parseInt($('orgSize').value, 10) || 0,
                 city,
                 address: $('orgAddress').value.trim(),
