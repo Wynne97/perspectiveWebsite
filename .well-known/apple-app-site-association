@@ -4,7 +4,7 @@
     "details": [
       {
         "appID": "KNNAKVG6YY.com.wynne.iPerspective",
-        "paths": ["/i/*", "/invite"]
+        "paths": ["/i/*", "/invite", "/join-org/*"]
       }
     ]
   }
