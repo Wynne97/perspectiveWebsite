@@ -11,5 +11,5 @@ window.ORG_PAYMENTS = {
     subscriptionUrl: 'https://us-central1-iperspective-app.cloudfunctions.net/create_subscription_payment',
     billingUrl: 'https://us-central1-iperspective-app.cloudfunctions.net/org_billing',
     // Must match the Stripe price behind ANNUAL_PRICE_ID.
-    price: '$100 a year',
+    price: '$99.99 a year',
 };

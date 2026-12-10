@@ -337,7 +337,7 @@
         const PAY = window.ORG_PAYMENTS || {};
         const STRIPE_PUBLISHABLE_KEY = PAY.publishableKey || '';
         const SUBSCRIPTION_URL = PAY.subscriptionUrl;
-        const MEMBERSHIP_PRICE = PAY.price || '$100 a year';
+        const MEMBERSHIP_PRICE = PAY.price || '$99.99 a year';
         const PAYMENTS_ON = !!STRIPE_PUBLISHABLE_KEY && !!window.Stripe;
 
         let stripe = null, card = null;
