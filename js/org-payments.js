@@ -10,6 +10,7 @@ window.ORG_PAYMENTS = {
     publishableKey: 'pk_test_51QrNtnFRKLw5ArzF32My4O9uLi4oAN0cBvDsKQr6eLNGpgPH3HovBv5w28PPhQzBhrC1i7PWonSdDlHXPIGCsNxI00QGwQmJfl',
     subscriptionUrl: 'https://us-central1-iperspective-app.cloudfunctions.net/create_subscription_payment',
     billingUrl: 'https://us-central1-iperspective-app.cloudfunctions.net/org_billing',
+    decideMemberUrl: 'https://us-central1-iperspective-app.cloudfunctions.net/decide_member',
     // Must match the Stripe price behind ANNUAL_PRICE_ID.
     price: '$99.99 a year',
 };

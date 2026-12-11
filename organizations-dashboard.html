@@ -83,7 +83,30 @@
         .card-line { display: flex; align-items: center; gap: 14px; }
         .card-brand { background: #1B2A4E; color: #fff; font-weight: 700; font-size: 0.75rem; letter-spacing: .06em;
                       text-transform: uppercase; padding: 8px 10px; border-radius: 8px; min-width: 58px; text-align: center; }
+        .req { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+               padding: 12px 0; border-bottom: 1px solid #eef1f4; }
+        .req:last-child { border-bottom: none; }
+        .req .who b { display: block; }
+        .req .who span { color: #667; font-size: 0.86rem; }
+        .req .acts { display: flex; gap: 8px; }
+        .req .acts .btn { padding: 8px 16px; font-size: 0.88rem; }
+        .tag { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.76rem;
+               font-weight: 600; background: #fff4e0; color: #8a5a00; }
+        .seg { display: flex; flex-direction: column; gap: 8px; }
+        .seg button { text-align: left; padding: 12px 14px; border: 1px solid #d7dde5; border-radius: 10px; background: #fff;
+                      font: inherit; cursor: pointer; color: #1a1a1a; }
+        .seg button b { display: block; }
+        .seg button span { color: #667; font-size: 0.84rem; }
+        .seg button.on { border-color: #1B2A4E; background: #f5f9ff; box-shadow: 0 0 0 1px #1B2A4E; }
+        .level-block { margin-bottom: 20px; }
+        .level-block h3 { font-size: 0.98rem; margin: 0 0 8px; }
+        .item-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f5f9ff;
+                    border-radius: 8px; margin-bottom: 6px; font-size: 0.9rem; }
+        .item-row.is-hidden span { color: #999; text-decoration: line-through; }
+        .item-row button { margin-left: auto; background: none; border: none; color: #1B2A4E; cursor: pointer;
+                           font-size: 0.85rem; font-weight: 600; }
         @media (max-width: 760px) {
+            .req .acts { width: 100%; }
             .kpis, .orgs, .glance { grid-template-columns: 1fr; }
             .dash-grid { grid-template-columns: 1fr; gap: 14px; }
             .side { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
@@ -205,6 +228,45 @@
                         <div id="answerBars"></div>
                         <p class="form-note">Active members and connections formed are in the dashboard in the iPerspective app.</p>
                     </section>
+
+                    <section class="panel" id="requestPanel">
+                        <h2>Requests</h2>
+                        <p class="hint">People asking to join. Approve to let them in, or decline.</p>
+                        <div id="requestList"><p class="hint" style="margin:0">Loading</p></div>
+                    </section>
+
+                    <section class="panel">
+                        <h2>How members are approved</h2>
+                        <p class="hint">This applies to new requests. Requests already waiting stay as they are.</p>
+                        <div class="seg" id="approvalSwitch">
+                            <button type="button" data-approval="open"><b>Open</b>
+                                <span>Anyone who picks their place is in right away.</span></button>
+                            <button type="button" data-approval="conversation"><b>A conversation with a member</b>
+                                <span>A member who is already in chats with each new person before approving. Adults only.</span></button>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <h2>Work domains</h2>
+                        <p class="hint">The email domains your people use at work, for example stmarys.org. Separate them with commas.</p>
+                        <div class="form-row"><label for="workDomains">Domains</label>
+                            <input id="workDomains" maxlength="300" placeholder="stmarys.org, stmarys.edu"></div>
+                        <div class="actions"><button class="btn btn-primary" id="saveDomains">Save domains</button></div>
+                    </section>
+
+                    <section class="panel" id="approverPanel" style="display:none">
+                        <h2>Approvals by member</h2>
+                        <p class="hint">How many people each member has approved. Counts under 5 aren't shown.</p>
+                        <div id="approverList"></div>
+                    </section>
+
+                    <section class="panel">
+                        <h2>Remove a member</h2>
+                        <p class="hint">Search by name. A removed member loses access to your organization.</p>
+                        <div class="form-row"><label for="memberSearch">Name</label>
+                            <input id="memberSearch" maxlength="60" placeholder="Start typing a name"></div>
+                        <div id="memberResults"></div>
+                    </section>
                 </div>
 
                 <!-- Your question -->
@@ -235,6 +297,11 @@
                         <div class="form-row"><label for="eDescription">Short description</label><textarea id="eDescription" rows="3" maxlength="600"></textarea></div>
                         <div class="form-row"><label for="eContact">Contact email</label><input id="eContact" type="email" maxlength="120"></div>
                         <div class="actions"><button class="btn btn-primary" id="saveDetails">Save details</button></div>
+                    </section>
+                    <section class="panel" id="itemsPanel" style="display:none">
+                        <h2>What members choose from</h2>
+                        <p class="hint">Hide choices that don't fit, or add your own. People already placed stay where they are.</p>
+                        <div id="itemsList"></div>
                     </section>
                     <section class="panel">
                         <h2>Your account</h2>
@@ -308,6 +375,7 @@
 <script src="firebase-config.js"></script>
 <script src="https://js.stripe.com/v3/"></script>
 <script src="js/org-payments.js"></script>
+<script src="js/org-templates.js"></script>
 <script>
     // The owner's dashboard (docs/org_ready_spec.md in the app repo). Reads
     // and edits organizations/{id} owned by the signed-in account. Status
@@ -318,7 +386,7 @@
     const db = firebase.firestore();
 
     const KIND_LABELS = {
-        college: 'College or university', school: 'School', church: 'Church or faith community',
+        hospital: 'Hospital or health system', college: 'College or university', school: 'School', church: 'Church or faith community',
         team: 'Sports team or league', gym: 'Gym or fitness studio', club: 'Club or nonprofit',
         workplace: 'Workplace', other: 'Organization',
     };
@@ -337,6 +405,10 @@
         card.mount('#cardElement');
     }
     const MAX_ANSWERS = 6;
+    // decide_member (functions/organizations/member_decisions.py), called with the callable protocol.
+    const DECIDE_URL = PAY.decideMemberUrl || 'https://us-central1-iperspective-app.cloudfunctions.net/decide_member';
+    const CATALOG = window.ORG_TEMPLATES || { templates: [], lists: {} };
+    const WAIT_MS = 48 * 3600 * 1000;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -451,6 +523,7 @@
         $('gQuestion').textContent = jq.prompt || 'Not set';
         loadOtherOrgs();
         loadBilling(user);
+        renderOwnerTools();
     }
 
     async function loadNumbers() {
@@ -606,6 +679,256 @@
         } catch (e) {
             showError('Could not save the question: ' + (e.message || e));
         }
+    });
+
+    // ── Owner tools: requests, approval, work domains, choices, removal ─
+    // The org's template (js/org-templates.js). Mirrors templates.py in the
+    // app repo: the org's template, else its kind's, else "other".
+    function template() {
+        const by = (k) => CATALOG.templates.find(t => t.key === k);
+        return by(org.template) || by(org.kind) || by('other') || { levels: [], approval: 'open' };
+    }
+    const isMulti = () => template().levels.length > 1;
+    const itemsOf = (lv) => CATALOG.lists[lv.list] || [];
+    const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+
+    // A place ({sector: id, role: id} or {answer: deptId}) as words.
+    function placeLabel(place) {
+        place = place || {};
+        const parts = template().levels.map(lv => {
+            const id = place[lv.key];
+            if (id == null) return '';
+            const hit = itemsOf(lv).concat((org.ownItems || {})[lv.key] || []).find(i => i.id === id) ||
+                ((org.joinQuestion || {}).answers || []).map(a => ({ id: a.deptId, label: a.label })).find(i => i.id === id);
+            return hit ? hit.label : '';
+        });
+        return parts.filter(Boolean).join(', ');
+    }
+
+    const nameCache = {};
+    async function ensureNames(uids) {
+        const need = uids.filter(u => u && !(u in nameCache));
+        await Promise.all(need.map(async u => {
+            try {
+                const d = (await db.collection('users').doc(u).get()).data() || {};
+                nameCache[u] = d.username || d.displayName || d.name || 'Member';
+            } catch (_) { nameCache[u] = 'Member'; }
+        }));
+    }
+    const nameOf = (u) => u === org.ownerUID ? 'You' : (nameCache[u] || 'Member');
+
+    let people = {};   // uid -> member record
+    const millis = (t) => t && t.toMillis ? t.toMillis() : (t && t.toDate ? t.toDate().getTime() : 0);
+
+    function renderOwnerTools() {
+        $('gQuestion').textContent = isMulti() ? 'Where members work and their role' : $('gQuestion').textContent;
+        document.querySelector('#sideNav a[data-sec="question"]').style.display = isMulti() ? 'none' : '';
+        $('kAnswered').parentNode.style.display = isMulti() ? 'none' : '';
+        $('kAnswers').parentNode.style.display = isMulti() ? 'none' : '';
+        renderApproval();
+        $('workDomains').value = (org.workDomains || []).join(', ');
+        renderItems();
+        loadRequests().catch(() => {
+            $('requestList').innerHTML = '<p class="hint" style="margin:0">Requests could not be loaded. Try again in a moment.</p>';
+        });
+    }
+
+    // Requests: sent-to-you first, then oldest first.
+    async function loadRequests() {
+        const base = db.collection('organizations').doc(org.id);
+        const [rs, ms] = await Promise.all([base.collection('requests').get(), base.collection('members').get()]);
+        people = {};
+        ms.forEach(m => { people[m.id] = m.data(); });
+        const reqs = [];
+        rs.forEach(r => reqs.push(Object.assign({ uid: r.id }, r.data())));
+        reqs.sort((a, b) => (b.toOwner ? 1 : 0) - (a.toOwner ? 1 : 0) || millis(a.createdAt) - millis(b.createdAt));
+        const approvers = {};
+        Object.values(people).forEach(m => {
+            const by = m.status === 'approved' && m.checks && m.checks.approvedBy;
+            if (by) approvers[by] = (approvers[by] || 0) + 1;
+        });
+        await ensureNames(reqs.map(r => r.uid).concat(Object.keys(approvers)));
+        const now = Date.now();
+        $('requestList').innerHTML = reqs.length ? reqs.map(r => {
+            const age = r.createdAt ? now - millis(r.createdAt) : 0;
+            const place = placeLabel((people[r.uid] || {}).place);
+            return '<div class="req"><div class="who"><b>' + esc(nameOf(r.uid)) + '</b>' +
+                (place ? '<span>' + esc(place) + '</span>' : '') +
+                (age > WAIT_MS ? '<div><span class="tag">Waiting over 2 days</span></div>' : '') + '</div>' +
+                '<div class="acts"><button class="btn btn-primary" data-act="owner_approve" data-uid="' + esc(r.uid) + '">Approve</button>' +
+                '<button class="btn btn-secondary" data-act="owner_decline" data-uid="' + esc(r.uid) + '">Decline</button></div></div>';
+        }).join('') : '<p class="hint" style="margin:0">No requests waiting.</p>';
+
+        const rows = Object.entries(approvers).sort((a, b) => b[1] - a[1]);
+        $('approverPanel').style.display = rows.length ? 'block' : 'none';
+        $('approverList').innerHTML = rows.map(([u, n]) =>
+            '<div class="row-line"><span>' + esc(nameOf(u)) + '</span><b>' + countLabel(n) + '</b></div>').join('');
+    }
+
+    // Calls decide_member as a callable over HTTPS: {"data": {...}} with the ID token.
+    async function decideMember(uid, decision) {
+        const token = await auth.currentUser.getIdToken();
+        const res = await fetch(DECIDE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ data: { orgId: org.id, uid, decision } }),
+        });
+        let data = {};
+        try { data = await res.json(); } catch (_) { /* non-JSON error page */ }
+        if (!res.ok || data.error) {
+            throw new Error((data.error && data.error.message) || 'That did not go through. Try again.');
+        }
+        return data.result || {};
+    }
+    const DONE_COPY = { owner_approve: 'Approved.', owner_decline: 'Declined.', remove: 'Removed.' };
+    async function act(uid, decision, btn) {
+        if (btn) btn.disabled = true;
+        try {
+            await decideMember(uid, decision);
+            showOk(DONE_COPY[decision] || 'Done.');
+            await loadRequests();
+            if (decision !== 'owner_decline') loadNumbers().catch(() => {});
+        } catch (e) {
+            if (btn) btn.disabled = false;
+            showError(e.message || String(e));
+        }
+    }
+    $('requestList').addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('button[data-act]');
+        if (b) return act(b.dataset.uid, b.dataset.act, b);
+    });
+
+    // Approval: applies to new requests only, so the list is left alone.
+    function renderApproval() {
+        const cur = org.approval === 'conversation' ? 'conversation' : 'open';
+        document.querySelectorAll('#approvalSwitch button').forEach(b =>
+            b.classList.toggle('on', b.dataset.approval === cur));
+    }
+    async function setApproval(value) {
+        if (!['open', 'conversation'].includes(value)) return;
+        try {
+            await db.collection('organizations').doc(org.id).update({ approval: value });
+            org.approval = value;
+            renderApproval();
+            showOk('Saved. New requests follow this. Requests already waiting stay as they are.');
+        } catch (e) { showError('Could not save: ' + (e.message || e)); }
+    }
+    $('approvalSwitch').addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('button[data-approval]');
+        if (b) setApproval(b.dataset.approval);
+    });
+
+    // Work domains: lower case, no @, no repeats.
+    async function saveWorkDomains(text) {
+        const list = [];
+        for (let d of String(text || '').split(/[\s,;]+/)) {
+            d = d.trim().replace(/^@/, '').toLowerCase();
+            if (!d) continue;
+            if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) { showError(d + ' doesn\'t look like a domain. Try something like stmarys.org.'); return; }
+            if (!list.includes(d)) list.push(d);
+        }
+        try {
+            await db.collection('organizations').doc(org.id).update({ workDomains: list });
+            org.workDomains = list;
+            $('workDomains').value = list.join(', ');
+            showOk('Saved.');
+        } catch (e) { showError('Could not save: ' + (e.message || e)); }
+    }
+    $('saveDomains').addEventListener('click', () => saveWorkDomains($('workDomains').value));
+
+    // Choices members see (hospital): hide, show, add your own.
+    function renderItems() {
+        $('itemsPanel').style.display = isMulti() ? 'block' : 'none';
+        if (!isMulti()) return;
+        let html = '';
+        template().levels.forEach(lv => {
+            const gone = (org.hidden || {})[lv.key] || [];
+            html += '<div class="level-block"><h3>' + esc(lv.prompt.replace('{name}', org.organizationName || 'here')) + '</h3>';
+            itemsOf(lv).forEach(i => {
+                const off = gone.includes(i.id);
+                html += '<div class="item-row' + (off ? ' is-hidden' : '') + '"><span>' + esc(i.label) +
+                    '</span><button type="button" data-act="hide" data-level="' + esc(lv.key) + '" data-id="' + esc(i.id) + '">' +
+                    (off ? 'Show' : 'Hide') + '</button></div>';
+            });
+            ((org.ownItems || {})[lv.key] || []).forEach(i => {
+                html += '<div class="item-row"><span>' + esc(i.label) + '</span><button type="button" data-act="unown" data-level="' +
+                    esc(lv.key) + '" data-id="' + esc(i.id) + '">Remove</button></div>';
+            });
+            html += '<div class="answer-edit"><input maxlength="40" id="own-' + esc(lv.key) + '" placeholder="Add your own">' +
+                '<button class="btn btn-secondary" type="button" style="color:inherit" data-act="own" data-level="' + esc(lv.key) +
+                '">Add your own</button></div></div>';
+        });
+        $('itemsList').innerHTML = html;
+    }
+    async function saveItems(hidden, ownItems) {
+        const clean = {};
+        Object.keys(hidden).forEach(k => { if (hidden[k].length) clean[k] = hidden[k]; });
+        const changes = {};
+        if (JSON.stringify(clean) !== JSON.stringify(org.hidden || {})) changes.hidden = clean;
+        if (JSON.stringify(ownItems) !== JSON.stringify(org.ownItems || {})) changes.ownItems = ownItems;
+        if (!Object.keys(changes).length) return;
+        try {
+            await db.collection('organizations').doc(org.id).update(changes);
+            Object.assign(org, changes);
+            renderItems();
+            showOk('Saved.');
+        } catch (e) { showError('Could not save: ' + (e.message || e)); }
+    }
+    async function toggleHidden(levelKey, id) {
+        const hidden = JSON.parse(JSON.stringify(org.hidden || {}));
+        const cur = hidden[levelKey] || [];
+        hidden[levelKey] = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id);
+        await saveItems(hidden, org.ownItems || {});
+    }
+    async function addOwnItem(levelKey, label) {
+        label = String(label || '').trim();
+        const lv = template().levels.find(l => l.key === levelKey);
+        if (!label || !lv) return;
+        const own = JSON.parse(JSON.stringify(org.ownItems || {}));
+        const mine = own[levelKey] || [];
+        if (itemsOf(lv).concat(mine).some(i => i.label.toLowerCase() === label.toLowerCase())) { showError('That one is already there.'); return; }
+        if (mine.length >= 30) { showError('That is the most you can add here.'); return; }
+        own[levelKey] = mine.concat({ id: 'own_' + slug(label), label });
+        await saveItems(org.hidden || {}, own);
+    }
+    async function removeOwnItem(levelKey, id) {
+        const own = JSON.parse(JSON.stringify(org.ownItems || {}));
+        own[levelKey] = (own[levelKey] || []).filter(i => i.id !== id);
+        if (!own[levelKey].length) delete own[levelKey];
+        await saveItems(org.hidden || {}, own);
+    }
+    $('itemsList').addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('button[data-act]');
+        if (!b) return;
+        const lk = b.dataset.level;
+        if (b.dataset.act === 'hide') toggleHidden(lk, b.dataset.id);
+        else if (b.dataset.act === 'unown') removeOwnItem(lk, b.dataset.id);
+        else if (b.dataset.act === 'own') addOwnItem(lk, ($('own-' + lk) || {}).value);
+    });
+
+    // Remove a member, found by name.
+    async function searchMembers(q) {
+        q = String(q || '').trim().toLowerCase();
+        const box = $('memberResults');
+        if (q.length < 2) { box.innerHTML = ''; return; }
+        const approved = Object.entries(people).filter(([, m]) => m.status === 'approved').slice(0, 300);
+        await ensureNames(approved.map(([u]) => u));
+        const hits = approved.filter(([u]) => nameOf(u).toLowerCase().includes(q)).slice(0, 8);
+        box.innerHTML = hits.length ? hits.map(([u, m]) =>
+            '<div class="req"><div class="who"><b>' + esc(nameOf(u)) + '</b><span>' + esc(placeLabel(m.place)) + '</span></div>' +
+            '<div class="acts"><button class="btn btn-secondary" data-act="remove" data-uid="' + esc(u) + '">Remove</button></div></div>'
+        ).join('') : '<p class="hint" style="margin:0">No member by that name.</p>';
+    }
+    async function removeMember(uid) {
+        if (!confirm('Remove ' + nameOf(uid) + '? They lose access to ' + (org.organizationName || 'your organization') + '.')) return;
+        await act(uid, 'remove', null);
+        $('memberResults').innerHTML = '';
+        $('memberSearch').value = '';
+    }
+    $('memberSearch').addEventListener('input', () => searchMembers($('memberSearch').value));
+    $('memberResults').addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('button[data-act="remove"]');
+        if (b) removeMember(b.dataset.uid);
     });
 
     // ── Billing ─────────────────────────────────────────────────────
