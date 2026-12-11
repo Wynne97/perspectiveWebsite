@@ -430,7 +430,9 @@
     // ── Sections ────────────────────────────────────────────────────
     const SECTIONS = ['overview', 'members', 'question', 'details', 'billing', 'network'];
     function showSection() {
-        const name = SECTIONS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+        let name = SECTIONS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+        // A hospital has no single question to edit.
+        if (name === 'question' && org && isMulti()) name = 'overview';
         SECTIONS.forEach(n => $('sec-' + n).classList.toggle('on', n === name));
         document.querySelectorAll('#sideNav a').forEach(a => a.classList.toggle('on', a.dataset.sec === name));
         flash('', '');
@@ -706,15 +708,19 @@
     }
 
     const nameCache = {};
+    // Each name is read once, 25 at a time, and kept.
     async function ensureNames(uids) {
-        const need = uids.filter(u => u && !(u in nameCache));
-        await Promise.all(need.map(async u => {
-            try {
-                const d = (await db.collection('users').doc(u).get()).data() || {};
-                nameCache[u] = d.username || d.displayName || d.name || 'Member';
-            } catch (_) { nameCache[u] = 'Member'; }
-        }));
+        const need = uids.filter((u, i) => u && !(u in nameCache) && uids.indexOf(u) === i);
+        for (let i = 0; i < need.length; i += 25) {
+            await Promise.all(need.slice(i, i + 25).map(async u => {
+                try {
+                    const d = (await db.collection('users').doc(u).get()).data() || {};
+                    nameCache[u] = d.username || d.displayName || d.name || 'Member';
+                } catch (_) { nameCache[u] = 'Member'; }
+            }));
+        }
     }
+    let namesReady = Promise.resolve();   // every approved member's name, once loaded
     const nameOf = (u) => u === org.ownerUID ? 'You' : (nameCache[u] || 'Member');
 
     let people = {};   // uid -> member record
@@ -748,6 +754,8 @@
             if (by) approvers[by] = (approvers[by] || 0) + 1;
         });
         await ensureNames(reqs.map(r => r.uid).concat(Object.keys(approvers)));
+        // Everyone approved, for the remove search: loaded once, searched locally.
+        namesReady = ensureNames(Object.keys(people).filter(u => people[u].status === 'approved'));
         const now = Date.now();
         $('requestList').innerHTML = reqs.length ? reqs.map(r => {
             const age = r.createdAt ? now - millis(r.createdAt) : 0;
@@ -874,10 +882,15 @@
             showOk('Saved.');
         } catch (e) { showError('Could not save: ' + (e.message || e)); }
     }
+    const KEEP_ONE = 'Keep at least one choice in each list.';
+    const visibleCount = (lv, hidden, own) =>
+        itemsOf(lv).filter(i => !(hidden[lv.key] || []).includes(i.id)).length + (own[lv.key] || []).length;
     async function toggleHidden(levelKey, id) {
         const hidden = JSON.parse(JSON.stringify(org.hidden || {}));
         const cur = hidden[levelKey] || [];
         hidden[levelKey] = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id);
+        const lv = template().levels.find(l => l.key === levelKey);
+        if (lv && visibleCount(lv, hidden, org.ownItems || {}) < 1) { showError(KEEP_ONE); return; }
         await saveItems(hidden, org.ownItems || {});
     }
     async function addOwnItem(levelKey, label) {
@@ -886,15 +899,20 @@
         if (!label || !lv) return;
         const own = JSON.parse(JSON.stringify(org.ownItems || {}));
         const mine = own[levelKey] || [];
+        const taken = itemsOf(lv).concat(mine).map(i => i.id);
+        let newId = 'own_' + (slug(label) || 'item'), n = 2;
+        while (taken.includes(newId)) newId = 'own_' + (slug(label) || 'item') + '_' + n++;
         if (itemsOf(lv).concat(mine).some(i => i.label.toLowerCase() === label.toLowerCase())) { showError('That one is already there.'); return; }
         if (mine.length >= 30) { showError('That is the most you can add here.'); return; }
-        own[levelKey] = mine.concat({ id: 'own_' + slug(label), label });
+        own[levelKey] = mine.concat({ id: newId, label });
         await saveItems(org.hidden || {}, own);
     }
     async function removeOwnItem(levelKey, id) {
         const own = JSON.parse(JSON.stringify(org.ownItems || {}));
         own[levelKey] = (own[levelKey] || []).filter(i => i.id !== id);
         if (!own[levelKey].length) delete own[levelKey];
+        const lv = template().levels.find(l => l.key === levelKey);
+        if (lv && visibleCount(lv, org.hidden || {}, own) < 1) { showError(KEEP_ONE); return; }
         await saveItems(org.hidden || {}, own);
     }
     $('itemsList').addEventListener('click', (e) => {
@@ -907,12 +925,15 @@
     });
 
     // Remove a member, found by name.
+    let searchSeq = 0;
     async function searchMembers(q) {
         q = String(q || '').trim().toLowerCase();
         const box = $('memberResults');
+        const seq = ++searchSeq;
         if (q.length < 2) { box.innerHTML = ''; return; }
-        const approved = Object.entries(people).filter(([, m]) => m.status === 'approved').slice(0, 300);
-        await ensureNames(approved.map(([u]) => u));
+        await namesReady;
+        if (seq !== searchSeq) return;   // a newer keystroke is the one to show
+        const approved = Object.entries(people).filter(([, m]) => m.status === 'approved');
         const hits = approved.filter(([u]) => nameOf(u).toLowerCase().includes(q)).slice(0, 8);
         box.innerHTML = hits.length ? hits.map(([u, m]) =>
             '<div class="req"><div class="who"><b>' + esc(nameOf(u)) + '</b><span>' + esc(placeLabel(m.place)) + '</span></div>' +

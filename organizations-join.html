@@ -626,9 +626,34 @@
             });
             $('multiLevelPreview').innerHTML = html;
         }
+        const KEEP_ONE = 'Keep at least one choice in each list.';
+        // How many choices members would still see in a level.
+        function visibleCount(lv, hidden, own) {
+            return (CATALOG.lists[lv.list] || []).filter(i => !(hidden[lv.key] || []).includes(i.id)).length +
+                (own[lv.key] || []).length;
+        }
+        function levelsProblem() {
+            const t = templateFor($('orgType').value);
+            const bad = t && t.levels.some(lv => visibleCount(lv, hiddenSel, ownSel) < 1);
+            return bad ? KEEP_ONE : '';
+        }
+        function uniqueOwnId(lv, label, own) {
+            const taken = (CATALOG.lists[lv.list] || []).concat(own).map(i => i.id);
+            const base = 'own_' + (slug(label) || 'item');
+            let id = base, n = 2;
+            while (taken.includes(id)) id = base + '_' + n++;
+            return id;
+        }
         function toggleHideItem(levelKey, id) {
             const cur = hiddenSel[levelKey] || [];
-            hiddenSel[levelKey] = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id);
+            const next = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id);
+            const t = templateFor($('orgType').value);
+            const lv = t && t.levels.find(l => l.key === levelKey);
+            if (lv && visibleCount(lv, Object.assign({}, hiddenSel, { [levelKey]: next }), ownSel) < 1) {
+                showError(KEEP_ONE); return;
+            }
+            showError('');
+            hiddenSel[levelKey] = next;
             renderMulti();
         }
         function addOwnItem(levelKey, label) {
@@ -641,7 +666,7 @@
             if (taken.includes(label.toLowerCase())) return;
             if (own.length >= MAX_OWN) { showError('That is the most you can add here.'); return; }
             showError('');
-            ownSel[levelKey] = own.concat({ id: 'own_' + slug(label), label });
+            ownSel[levelKey] = own.concat({ id: uniqueOwnId(lv, label, own), label });
             renderMulti();
         }
         $('multiLevelPreview').addEventListener('click', (e) => {
@@ -649,7 +674,12 @@
             if (!b) return;
             const lk = b.dataset.level, act = b.dataset.act;
             if (act === 'hide') toggleHideItem(lk, b.dataset.id);
-            else if (act === 'unown') { ownSel[lk] = (ownSel[lk] || []).filter(i => i.id !== b.dataset.id); renderMulti(); }
+            else if (act === 'unown') {
+                const keep = Object.assign({}, ownSel, { [lk]: (ownSel[lk] || []).filter(i => i.id !== b.dataset.id) });
+                const t = templateFor($('orgType').value), lv = t && t.levels.find(l => l.key === lk);
+                if (lv && visibleCount(lv, hiddenSel, keep) < 1) { showError(KEEP_ONE); return; }
+                ownSel = keep; renderMulti();
+            }
             else if (act === 'own') { const inp = $('own-' + lk); addOwnItem(lk, inp ? inp.value : ''); }
         });
 
@@ -733,7 +763,11 @@
         });
 
         $('answersNext').addEventListener('click', () => {
-            if (isMulti($('orgType').value)) { buildSummary(); goTo(2); return; }
+            if (isMulti($('orgType').value)) {
+                const problem = levelsProblem();
+                if (problem) { showError(problem); return; }
+                buildSummary(); goTo(2); return;
+            }
             if (!promptText()) { showError('Add the question members answer when they join.'); return; }
             if (answers.length < 2) { showError('Add at least two answers.'); return; }
             buildSummary();
@@ -838,6 +872,7 @@
             const city = $('orgCity').value.trim();
             const kind = $('orgType').value;
             const multi = isMulti(kind);
+            if (multi && levelsProblem()) throw new Error(levelsProblem());
             const prompt = multi ? '' : promptText();
             // Template and approval are set here once; the dashboard changes
             // approval, hidden and ownItems later (firestore.rules).
