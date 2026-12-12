@@ -65,7 +65,7 @@
             return Object.assign({ id: orgId }, snap.data());
         },
         // organizations/{orgId} update. Owner-editable fields only: details,
-        // joinQuestion, approval, workDomains, hidden, ownItems.
+        // joinQuestion, approval, workDomains, hidden, ownItems, laterQuestions.
         updateOrg: (orgId, changes) => orgRef(orgId).update(changes),
         // Details, and the community's name and city when the name changes.
         async saveDetails(org, changes) {
@@ -97,6 +97,16 @@
             const d = (await orgRef(orgId).collection('stats').doc('places').get()).data() || {};
             return { counts: d.counts || {}, total: d.total || 0 };
         },
+        // organizations/{orgId}/stats/later: how many members answered each
+        // later question. -> { counts: { [questionId]: n } }
+        async getLaterStats(orgId) {
+            const d = (await orgRef(orgId).collection('stats').doc('later').get()).data() || {};
+            return { counts: d.counts || {} };
+        },
+
+        // ── Questions members answer later ───────────────────────────
+        // organizations/{orgId}.laterQuestions = ids (catalog question ids, at most 20).
+        saveLaterQuestions: (orgId, ids) => orgRef(orgId).update({ laterQuestions: ids }),
 
         // ── Join question (one-level organizations) ──────────────────
         // Renames, adds and drops departments to match the answers, then saves

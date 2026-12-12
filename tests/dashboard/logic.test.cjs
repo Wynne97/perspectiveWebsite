@@ -111,3 +111,19 @@ test('childrenOf filters by parent', () => {
   eq(childrenOf({ key: 'unit' }, null, items), []);
   eq(childrenOf({ key: 'unit' }, undefined, items), []);
 });
+test('laterFor keeps questions for any kind or this template, in catalog order', () => {
+  const { laterFor } = require('../../js/dashboard/logic.js');
+  const qs = [{ id: 'shift', orgKinds: ['hospital'] }, { id: 'tenure', orgKinds: ['any'] },
+              { id: 'belay', orgKinds: ['gym', 'club'] }, { id: 'none' }];
+  eq(laterFor(qs, 'hospital').map(q => q.id), ['shift', 'tenure']);
+  eq(laterFor(qs, 'gym').map(q => q.id), ['tenure', 'belay']);
+  eq(laterFor(undefined, 'gym'), []);
+});
+test('childGroups gives each parent its visible children, parents in order', () => {
+  const { childGroups } = require('../../js/dashboard/logic.js');
+  const parents = [{ id: 'card', label: 'Cardiology' }, { id: 'own_sleep', label: 'Sleep lab' }];
+  const kids = [{ id: 'cath', parent: 'card' }, { id: 'stray', parent: 'gone' }, { id: 'echo', parent: 'card' }];
+  eq(childGroups(parents, kids).map(g => [g.parent.id, g.children.map(c => c.id)]),
+     [['card', ['cath', 'echo']], ['own_sleep', []]]);
+  eq(childGroups([], kids), []);
+});

@@ -42,6 +42,7 @@
             ctx.invalidateDepartments();
             fillAnswers(ctx, await ctx.departments());
             renderAnswerEdit(ctx);
+            renderChildren(ctx);
             ctx.reload('overview');
             Dash.showOk('Question saved.');
         } catch (e) {
@@ -119,6 +120,7 @@
             await ctx.data.updateOrg(org.id, changes);
             Object.assign(org, changes);
             renderItems(ctx);
+            renderChildren(ctx);
             ctx.reload('overview');
             Dash.showOk('Saved.');
         } catch (e) { Dash.showError('Could not save: ' + (e.message || e)); }
@@ -130,10 +132,11 @@
         const cur = hidden[levelKey] || [];
         hidden[levelKey] = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id);
         const lv = ctx.template().levels.find(l => l.key === levelKey);
-        if (lv && visibleCount(ctx, lv, hidden, ctx.org.ownItems || {}) < 1) { Dash.showError(KEEP_ONE); return; }
+        if (lv && !lv.parent && visibleCount(ctx, lv, hidden, ctx.org.ownItems || {}) < 1) { Dash.showError(KEEP_ONE); return; }
         await saveItems(ctx, hidden, ctx.org.ownItems || {});
     }
-    async function addOwnItem(ctx, levelKey, label) {
+    // parent: the top-level item a child item sits under (child levels only).
+    async function addOwnItem(ctx, levelKey, label, parent) {
         label = String(label || '').trim();
         const lv = ctx.template().levels.find(l => l.key === levelKey);
         if (!label || !lv) return;
@@ -142,9 +145,12 @@
         const taken = ctx.itemsOf(lv).concat(mine).map(i => i.id);
         let newId = 'own_' + (slug(label) || 'item'), n = 2;
         while (taken.includes(newId)) newId = 'own_' + (slug(label) || 'item') + '_' + n++;
-        if (ctx.itemsOf(lv).concat(mine).some(i => i.label.toLowerCase() === label.toLowerCase())) { Dash.showError('That one is already there.'); return; }
-        if (mine.length >= 30) { Dash.showError('That is the most you can add here.'); return; }
-        own[levelKey] = mine.concat({ id: newId, label });
+        // A child level is checked per parent: the same name can sit under two departments.
+        const near = (i) => !lv.parent || i.parent === parent;
+        if (lv.parent && parent == null) return;
+        if (ctx.itemsOf(lv).concat(mine).filter(near).some(i => i.label.toLowerCase() === label.toLowerCase())) { Dash.showError('That one is already there.'); return; }
+        if (mine.filter(near).length >= 30) { Dash.showError('That is the most you can add here.'); return; }
+        own[levelKey] = mine.concat(lv.parent ? { id: newId, label, parent } : { id: newId, label });
         await saveItems(ctx, ctx.org.hidden || {}, own);
     }
     async function removeOwnItem(ctx, levelKey, id) {
@@ -152,8 +158,102 @@
         own[levelKey] = (own[levelKey] || []).filter(i => i.id !== id);
         if (!own[levelKey].length) delete own[levelKey];
         const lv = ctx.template().levels.find(l => l.key === levelKey);
-        if (lv && visibleCount(ctx, lv, ctx.org.hidden || {}, own) < 1) { Dash.showError(KEEP_ONE); return; }
+        if (lv && !lv.parent && visibleCount(ctx, lv, ctx.org.hidden || {}, own) < 1) { Dash.showError(KEEP_ONE); return; }
         await saveItems(ctx, ctx.org.hidden || {}, own);
+    }
+
+    // ── Sub-departments (hospital units) or teams (one-level answers) ─
+    // The owner picks a visible top-level item and sees its children with
+    // Hide or Remove, and a box to add their own under it.
+    let childPick = null;
+    const childLevel = (ctx) => ctx.template().levels.find(l => l.parent);
+    function parentItems(ctx, child) {
+        const org = ctx.org;
+        if (child.parent === 'answer') {
+            return (((org.joinQuestion || {}).answers) || []).filter(a => a.deptId).map(a => ({ id: a.deptId, label: a.label }));
+        }
+        const lv = ctx.template().levels.find(l => l.key === child.parent);
+        if (!lv) return [];
+        const gone = (org.hidden || {})[lv.key] || [];
+        return ctx.itemsOf(lv).filter(i => !gone.includes(i.id)).concat((org.ownItems || {})[lv.key] || []);
+    }
+    function renderChildren(ctx) {
+        const org = ctx.org, child = childLevel(ctx);
+        const parents = child ? parentItems(ctx, child) : [];
+        $('childPanel').style.display = parents.length ? 'block' : 'none';
+        if (!parents.length) return;
+        const teams = child.parent === 'answer';
+        $('childTitle').textContent = teams ? 'Teams' : 'Sub-departments';
+        const parentLv = ctx.template().levels.find(l => l.key === child.parent) || {};
+        const ask = teams ? ((org.joinQuestion || {}).prompt || parentLv.prompt || '') : (parentLv.prompt || '');
+        $('childPickLabel').textContent = ask.replace('{name}', org.organizationName || 'here');
+        if (!parents.some(p => p.id === childPick)) childPick = parents[0].id;
+        $('childPick').innerHTML = parents.map(p => '<option value="' + esc(p.id) + '"' +
+            (p.id === childPick ? ' selected' : '') + '>' + esc(p.label) + '</option>').join('');
+        const addText = teams ? 'Add a team' : 'Add a sub-department';
+        const gone = (org.hidden || {})[child.key] || [];
+        const own = (org.ownItems || {})[child.key] || [];
+        const ownIds = own.map(i => i.id);
+        const lk = esc(child.key);
+        let html = '';
+        ctx.logic.childGroups(parents, ctx.itemsOf(child).concat(own)).filter(g => g.parent.id === childPick).forEach(g => {
+            html += '<div class="level-block">';
+            g.children.forEach(i => {
+                if (ownIds.includes(i.id)) {
+                    html += '<div class="item-row"><span>' + esc(i.label) + '</span><button type="button" data-act="unown" data-level="' +
+                        lk + '" data-id="' + esc(i.id) + '">Remove</button></div>';
+                    return;
+                }
+                const off = gone.includes(i.id);
+                html += '<div class="item-row' + (off ? ' is-hidden' : '') + '"><span>' + esc(i.label) +
+                    '</span><button type="button" data-act="hide" data-level="' + lk + '" data-id="' + esc(i.id) + '">' +
+                    (off ? 'Show' : 'Hide') + '</button></div>';
+            });
+            html += '<div class="answer-edit"><input maxlength="40" placeholder="' + addText + '" aria-label="' + addText +
+                ' under ' + esc(g.parent.label) + '"><button class="btn btn-secondary" type="button" style="color:inherit" data-act="own" data-level="' +
+                lk + '" data-parent="' + esc(g.parent.id) + '">' + addText + '</button></div></div>';
+        });
+        $('childList').innerHTML = html;
+    }
+
+    // ── Questions members answer later: on/off, saved at once ──────
+    let laterStats = { counts: {} }, approvedCount = 0;
+    function renderLater(ctx) {
+        const org = ctx.org;
+        const qs = ctx.logic.laterFor(ctx.catalog.laterQuestions, ctx.template().key);
+        $('laterPanel').style.display = qs.length ? 'block' : 'none';
+        const on = org.laterQuestions || [];
+        const name = org.organizationName || 'here';
+        $('laterList').innerHTML = qs.map(q => {
+            const yes = on.includes(q.id);
+            const label = ctx.logic.laterLabel(laterStats.counts[q.id] || 0, approvedCount);
+            const prompt = esc(String(q.prompt || '').replace('{community}', name));
+            return '<div class="later-row"><div class="q"><span>' + prompt + '</span><small>' + esc(label) + '</small></div>' +
+                '<button type="button" class="switch" role="switch" aria-checked="' + yes + '" aria-label="' + prompt +
+                '" data-q="' + esc(q.id) + '"></button></div>';
+        }).join('');
+    }
+    async function toggleLater(ctx, id, btn) {
+        const cur = ctx.org.laterQuestions || [];
+        const ids = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id);
+        if (ids.length > 20) { Dash.showError('That is the most you can add here.'); return; }
+        btn.disabled = true;
+        try {
+            await ctx.data.saveLaterQuestions(ctx.org.id, ids);
+            ctx.org.laterQuestions = ids;
+            renderLater(ctx);
+            Dash.showOk('Saved.');
+        } catch (e) {
+            btn.disabled = false;
+            Dash.showError('Could not save: ' + (e.message || e));
+        }
+    }
+    async function loadLater(ctx) {
+        const [stats, count] = await Promise.all([
+            ctx.data.getLaterStats(ctx.org.id).catch(() => ({ counts: {} })),
+            ctx.data.getCommunityMemberCount(ctx.org).catch(() => 0)]);
+        laterStats = stats; approvedCount = count;
+        renderLater(ctx);
     }
 
     Dash.section({
@@ -182,6 +282,24 @@
                 if (b.dataset.act === 'hide') toggleHidden(ctx, lk, b.dataset.id);
                 else if (b.dataset.act === 'unown') removeOwnItem(ctx, lk, b.dataset.id);
                 else if (b.dataset.act === 'own') addOwnItem(ctx, lk, ($('own-' + lk) || {}).value);
+            });
+            $('childList').addEventListener('click', (e) => {
+                const b = e.target.closest && e.target.closest('button[data-act]');
+                if (!b) return;
+                const lk = b.dataset.level;
+                if (b.dataset.act === 'hide') toggleHidden(ctx, lk, b.dataset.id);
+                else if (b.dataset.act === 'unown') removeOwnItem(ctx, lk, b.dataset.id);
+                else if (b.dataset.act === 'own') addOwnItem(ctx, lk, b.parentNode.querySelector('input').value, b.dataset.parent);
+            });
+            $('childPick').addEventListener('change', () => { childPick = $('childPick').value; renderChildren(ctx); });
+            $('childList').addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+                e.preventDefault();
+                e.target.parentNode.querySelector('button').click();
+            });
+            $('laterList').addEventListener('click', (e) => {
+                const b = e.target.closest && e.target.closest('button[data-q]');
+                if (b && !b.disabled) toggleLater(ctx, b.dataset.q, b);
             });
             // Email confirmation (after payment).
             $('sendVerify').addEventListener('click', async () => {
@@ -212,11 +330,14 @@
             renderApproval(ctx);
             $('workDomains').value = (org.workDomains || []).join(', ');
             renderItems(ctx);
+            renderChildren(ctx);
+            renderLater(ctx);
             $('accountEmail').textContent = user.email || '';
             $('verifyBox').style.display = user.emailVerified ? 'none' : 'block';
             $('verifyEmail').textContent = user.email || '';
             fillAnswers(ctx, await ctx.departments());
             renderAnswerEdit(ctx);
+            await loadLater(ctx);
         },
     });
 })();

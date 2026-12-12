@@ -119,7 +119,17 @@
         return Math.min(100, Math.round(100 * answered / approvedMembers)) + '% answered';
     }
 
-    const api = { topLevels, childrenOf, laterLabel, MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS,
+    // Each parent item (visible top-level items, own ones included) with the
+    // visible children under it, so a parent with none still gets a group.
+    const childGroups = (parents, children) => (parents || []).map(parent =>
+        ({ parent, children: childrenOf(null, parent.id, children) }));
+
+    // The later questions offered to this organization: those for any kind,
+    // and those for its template. Catalog order.
+    const laterFor = (questions, templateKey) => (questions || []).filter(q =>
+        (q.orgKinds || []).includes('any') || (q.orgKinds || []).includes(templateKey));
+
+    const api = { topLevels, childrenOf, childGroups, laterFor, laterLabel, MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS,
         greeting, weekLine, setupSteps };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof window !== 'undefined') { window.Dash = window.Dash || {}; window.Dash.logic = api; }

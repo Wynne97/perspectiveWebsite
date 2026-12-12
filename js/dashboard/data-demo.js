@@ -14,7 +14,7 @@
     const requests = [];
     const person = (uid, name, rec) => { names[uid] = name; members.push(Object.assign({ uid, checks: {} }, rec)); };
 
-    let org, depts = {}, places = { counts: {}, total: 0 };
+    let org, depts = {}, places = { counts: {}, total: 0 }, later = { counts: {} };
     if (kind === 'gym') {
         org = { id: 'demo-gym', organizationName: 'Northside Climbing', kind: 'gym', template: 'gym', city: 'Portland',
             status: 'approved', approval: 'open', ownerUID: 'owner1', communityId: 'c-gym', subscription: { status: 'active' },
@@ -30,13 +30,16 @@
         org = { id: 'demo-hospital', organizationName: "St. Mary's Hospital", kind: 'hospital', template: 'hospital',
             city: 'Boston', status: 'approved', approval: 'conversation', ownerUID: 'owner1', communityId: 'c-hosp',
             subscription: { status: 'active' }, stripeCustomerId: 'cus_demo', workDomains: ['stmarys.org'],
-            hidden: { sector: ['pediatrics'] }, ownItems: { sector: [{ id: 'own_sleep_lab', label: 'Sleep lab' }] } };
+            hidden: { sector: ['pediatrics'] }, ownItems: { sector: [{ id: 'own_sleep_lab', label: 'Sleep lab' }] },
+            laterQuestions: ['identity__org_tenure'] };
+        // 13 of 21 approved members is 62%; 3 answers stay vague.
+        later = { counts: { identity__org_tenure: 13, identity__org_campus: 3 } };
         places = { counts: {
             'sector:cardiology|role:nurse': 30, 'sector:cardiology|role:physician': 11,
             'sector:emergency|role:nurse': 23, 'sector:own_sleep_lab|role:nurse': 6,
             'sector:oncology|role:resident': 3, 'sector:retired_unit|role:nurse': 2 }, total: 75 };
         const sectors = ['cardiology', 'emergency', 'oncology'];
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < 21; i++) {
             person('h' + i, ['Ana', 'Ben', 'Cho', 'Dev', 'Eli'][i % 5] + ' ' + (i + 1), {
                 status: 'approved', place: { sector: sectors[i % 3], role: 'nurse' },
                 decidedAt: now - (i < 3 ? i + 1 : 20) * DAY, checks: { approvedBy: i % 2 ? 'h0' : 'h1' } });
@@ -67,6 +70,8 @@
         getDepartments: () => wait(JSON.parse(JSON.stringify(depts))),
         getCommunityMemberCount: (o) => wait(o.communityId ? members.filter(m => m.status === 'approved').length : 0),
         getPlaceCounts: () => wait(JSON.parse(JSON.stringify(places))),
+        getLaterStats: () => wait(JSON.parse(JSON.stringify(later))),
+        saveLaterQuestions: (id, ids) => { org.laterQuestions = ids.slice(); return wait(); },
         saveJoinQuestion(o, d, prompt, list) {
             const answers = list.map((a, i) => {
                 const deptId = a.deptId || 'd' + Date.now() + i;
