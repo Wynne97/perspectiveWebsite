@@ -104,6 +104,7 @@
         const sub = (org.subscription || {}).status || '';
         const needsPayment = !live && !declined && !['active', 'trialing', 'free'].includes(sub);
         $('orgTitle').textContent = org.organizationName || 'Your organization';
+        $('orgAvatar').textContent = (org.organizationName || 'O').trim().charAt(0).toUpperCase();
         $('orgSub').textContent = [Dash.KIND_LABELS[org.kind] || '', org.city || ''].filter(Boolean).join(' · ');
         const chip = $('statusChip');
         chip.className = 'chip ' + (live ? 'live' : declined ? 'no' : 'wait');

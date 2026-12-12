@@ -118,3 +118,37 @@
               background: none; border-radius: 10px; }
     .side a.on { background: #eaf4fb; }
 }
+
+/* Organization header */
+.head { display: flex; align-items: center; gap: 14px; }
+.avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #1B2A4E; color: #fff;
+          display: flex; align-items: center; justify-content: center; font-family: 'Poppins', sans-serif;
+          font-size: 1.4rem; font-weight: 600; }
+
+/* Overview: needs you and number tiles */
+.needs { border: 2px solid #89CFF0; background: #f7fbff; }
+.need { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 0;
+        border-bottom: 1px solid #e3edf6; font-size: 0.93rem; }
+.need:last-child { border-bottom: none; padding-bottom: 0; }
+.need a { flex: none; font-weight: 700; color: #1B2A4E; text-decoration: none; background: #eaf4fb;
+          padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; }
+.need a:hover { background: #d9ecf8; }
+a.kpi { text-decoration: none; color: inherit; background: #fff; border: 1px solid #e6e9ee; padding: 16px 18px; }
+a.kpi:hover { border-color: #89CFF0; }
+a.kpi b { font-family: 'Poppins', sans-serif; font-size: 1.9rem; }
+#sec-overview .kpis { margin-bottom: 18px; }
+@media (max-width: 760px) {
+    #sec-overview .kpis { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    a.kpi { padding: 12px; }
+    a.kpi b { font-size: 1.3rem; }
+    a.kpi span { font-size: 0.74rem; }
+    .avatar { width: 44px; height: 44px; font-size: 1.15rem; }
+    .need { flex-wrap: wrap; }
+}
+
+/* Let grid columns shrink on narrow screens instead of pushing the page wide. */
+.dash-grid > *, .kpi, .need span { min-width: 0; }
+a.kpi b { overflow-wrap: anywhere; line-height: 1.15; }
+@media (max-width: 420px) {
+    a.kpi b { font-size: 1.05rem; }
+}

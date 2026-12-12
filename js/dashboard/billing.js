@@ -18,14 +18,13 @@
         return '<div class="row-line"><span>' + esc(label) + '</span><b>' + value + '</b></div>';
     }
 
-    // Shows the card form (Billing) and the prompt (Overview) when the
-    // membership isn't paid: never paid, free pilot, ended or failed.
-    function showPay(org, reason) {
-        const live = org.status === 'approved';
-        const name = org.organizationName || 'your organization';
+    // Shows the card form when the membership isn't paid: never paid, free
+    // pilot, ended or failed. Overview's "Needs you" shows the same reason.
+    function showPay(ctx, reason) {
+        const name = ctx.org.organizationName || 'your organization';
         $('payPanel').style.display = reason ? 'block' : 'none';
-        $('payPrompt').style.display = reason ? 'block' : 'none';
-        Dash.payReason = reason;
+        ctx.payReason = reason;
+        if (ctx.renderNeeds) ctx.renderNeeds();
         if (!reason) return;
         const copy = {
             unpaid: ['Pay for your membership', name + ' goes live as soon as your payment goes through.'],
@@ -35,9 +34,6 @@
         }[reason];
         $('payTitle').textContent = copy[0];
         $('payHint').textContent = copy[1];
-        $('promptTitle').textContent = copy[0];
-        $('promptText').textContent = copy[1];
-        $('promptBtn').textContent = live && reason === 'pilot' ? 'See billing' : 'Pay now';
         $('payPrice').textContent = PRICE;
         $('payBtn').textContent = 'Pay ' + PRICE.split(' ')[0];
         $('payForm').style.display = PAYMENTS_ON ? 'block' : 'none';
@@ -52,23 +48,21 @@
     async function loadBilling(ctx) {
         const org = ctx.org;
         const sub = org.subscription || {};
-        showPay(org, null);
+        showPay(ctx, null);
         if (sub.status === 'free') {
             $('planBox').innerHTML = '<p class="hint" style="margin:0">Free during our pilot.</p>';
             $('cardBox').innerHTML = '<p class="hint" style="margin:0">No card on file.</p>';
             $('receiptBox').innerHTML = '<p class="hint" style="margin:0">No receipts yet.</p>';
-            $('gBilling').textContent = 'Free pilot';
             portal(false);
-            if (!org.stripeCustomerId) showPay(org, 'pilot');
+            if (!org.stripeCustomerId) showPay(ctx, 'pilot');
             return;
         }
         if (!org.stripeCustomerId) {
             $('planBox').innerHTML = '<p class="hint" style="margin:0">Not paid yet. Your organization goes live as soon as your payment goes through.</p>';
             $('cardBox').innerHTML = '<p class="hint" style="margin:0">No card on file yet.</p>';
             $('receiptBox').innerHTML = '<p class="hint" style="margin:0">No receipts yet.</p>';
-            $('gBilling').textContent = 'Not paid yet';
             portal(false);
-            showPay(org, 'unpaid');
+            showPay(ctx, 'unpaid');
             return;
         }
         try {
@@ -93,16 +87,13 @@
                 $('planBox').innerHTML = billingLine('Plan', 'iPerspective for organizations') +
                     billingLine('Price', esc(price)) + billingLine('Status', esc(status)) +
                     (renew && renew[1] ? billingLine(renew[0], esc(renew[1])) : '');
-                $('gBilling').textContent = renew && m.status === 'active' && !m.cancelAtPeriodEnd
-                    ? 'Renews ' + fmtDate(m.renewsOn) : status;
                 $('cancelPanel').style.display = (m.status === 'active' || m.status === 'trialing') && !m.cancelAtPeriodEnd
                     ? 'block' : 'none';
             } else {
                 $('planBox').innerHTML = '<p class="hint" style="margin:0">No membership yet.</p>';
-                $('gBilling').textContent = 'Not paid yet';
             }
             const st = m ? m.status : '';
-            showPay(org, st === 'active' || st === 'trialing' ? null
+            showPay(ctx, st === 'active' || st === 'trialing' ? null
                 : st === 'canceled' ? 'ended'
                 : st === 'past_due' || st === 'unpaid' ? 'failed'
                 : 'unpaid');
@@ -125,7 +116,6 @@
             $('planBox').innerHTML = '<p class="hint" style="margin:0">Billing couldn\'t be loaded. Try again in a moment.</p>';
             $('cardBox').innerHTML = '';
             $('receiptBox').innerHTML = '';
-            $('gBilling').textContent = 'See billing';
             portal(false);
         }
     }

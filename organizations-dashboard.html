@@ -62,9 +62,12 @@
          return from Stripe's billing page land in the right place. -->
     <div id="dashView" style="display:none">
         <div class="top" style="margin-bottom:24px">
-            <div>
+            <div class="head">
+                <span class="avatar" id="orgAvatar" aria-hidden="true"></span>
+                <div>
                 <h1 id="orgTitle"></h1>
                 <div class="sub" id="orgSub"></div>
+                </div>
             </div>
             <span class="chip" id="statusChip"></span>
         </div>
@@ -81,38 +84,29 @@
             <div class="content">
                 <!-- Overview -->
                 <div class="sec" id="sec-overview">
-                    <section class="panel" id="statusPanel"></section>
-                    <section class="panel pay-panel" id="payPrompt" style="display:none">
-                        <h2 id="promptTitle">Start your membership</h2>
-                        <p class="hint" id="promptText"></p>
-                        <a class="btn btn-primary" href="#billing" id="promptBtn">Go to billing</a>
+                    <section class="panel needs" id="needsPanel" style="display:none">
+                        <h2>Needs you</h2>
+                        <div id="needsList"></div>
+                    </section>
+                    <section class="panel" id="statusPanel" style="display:none"></section>
+                    <div class="kpis">
+                        <a class="kpi" href="#members"><b id="tMembers">0</b><span>Members</span></a>
+                        <a class="kpi" href="#members"><b id="tNew">0</b><span>New this week</span></a>
+                        <a class="kpi" href="#members"><b id="tWaiting">0</b><span>Waiting to join</span></a>
+                    </div>
+                    <section class="panel">
+                        <h2>Members by place</h2>
+                        <p class="hint">Groups smaller than 5 aren't shown, so no one can be singled out.</p>
+                        <div id="placeBars"></div>
+                        <p class="form-note" id="placeTotal"></p>
                     </section>
                     <section class="panel" id="invitePanel" style="display:none">
                         <h2>Invite your members</h2>
-                        <p class="hint">Share this link or put it on a poster. Members open it, answer your question and they're in.</p>
+                        <p class="hint" id="inviteHint">Share this link or put it on a poster. Members open it, answer your question and they're in.</p>
                         <div class="link-row">
                             <code id="inviteLink"></code>
                             <button class="btn btn-secondary" id="copyInvite">Copy</button>
                         </div>
-                    </section>
-                    <section class="panel">
-                        <h2>At a glance</h2>
-                        <div class="glance">
-                            <a href="#members"><span>Members</span><b id="gMembers">0</b></a>
-                            <a href="#question"><span>Your question</span><b id="gQuestion"></b></a>
-                            <a href="#billing"><span>Membership</span><b id="gBilling">Loading</b></a>
-                        </div>
-                    </section>
-                    <section class="panel">
-                        <h2>Your members</h2>
-                        <p class="hint">Totals only. Groups smaller than 5 aren't shown, so no one can be singled out.</p>
-                        <div class="kpis">
-                            <div class="kpi"><b id="kMembers">0</b><span>Members</span></div>
-                            <div class="kpi"><b id="kAnswered">0</b><span>Answered your question</span></div>
-                            <div class="kpi"><b id="kAnswers">0</b><span>Answers to choose from</span></div>
-                        </div>
-                        <div id="answerBars"></div>
-                        <p class="form-note">Active members and connections formed are in the dashboard in the iPerspective app.</p>
                     </section>
                     <section class="panel">
                         <h2>Other organizations <span class="soon">Connecting coming next</span></h2>

@@ -1,43 +1,96 @@
 // Overview: is the organization working, and does anything need the owner.
+// Top to bottom: "Needs you" (only when something waits), status for an
+// organization that isn't live, number tiles, members by place, the invite
+// link, other organizations.
 (function () {
     const { $, esc } = Dash;
+    const WAIT_MS = 48 * 3600 * 1000;
+    const PAY_COPY = {
+        unpaid: 'Pay for your membership.',
+        pilot: 'Start your membership.',
+        ended: 'Your membership has ended.',
+        failed: 'Your last payment didn\'t go through.',
+    };
+    let waiting = { count: 0, slow: 0 };
 
-    function renderStatus(org) {
+    // The strip lists only what waits; hidden when nothing does.
+    function renderNeeds(ctx) {
+        const org = ctx.org, lines = [];
+        if (waiting.count) {
+            let t = waiting.count === 1 ? '1 person is waiting to join.' : waiting.count + ' people are waiting to join.';
+            if (waiting.slow) t += waiting.slow === 1 && waiting.count === 1 ? ' They have waited over 2 days.'
+                : waiting.slow === 1 ? ' One has waited over 2 days.' : ' Some have waited over 2 days.';
+            lines.push([t, '#members', 'Review']);
+        }
+        const reason = ctx.payReason;
+        if (reason) {
+            const pilotLive = reason === 'pilot' && org.status === 'approved';
+            lines.push([PAY_COPY[reason] || PAY_COPY.unpaid, '#billing', pilotLive ? 'See billing' : 'Pay now']);
+        }
+        if (ctx.user && !ctx.user.emailVerified) {
+            lines.push(['Confirm your email so receipts and account notes reach you.', '#settings/account', 'Confirm']);
+        }
+        $('needsPanel').style.display = lines.length ? 'block' : 'none';
+        $('needsList').innerHTML = lines.map(([text, href, label]) =>
+            '<div class="need"><span>' + esc(text) + '</span><a href="' + href + '">' + esc(label) + '</a></div>').join('');
+    }
+
+    function renderStatus(ctx) {
+        const org = ctx.org;
         const live = org.status === 'approved', declined = org.status === 'declined';
-        const sub = (org.subscription || {}).status || '';
-        const needsPayment = !live && !declined && !['active', 'trialing', 'free'].includes(sub);
         const name = esc(org.organizationName || 'Your organization');
-        $('statusPanel').innerHTML = live
-            ? '<h2>' + name + ' is live</h2><p class="hint" style="margin:0">Members can find it by searching ' + name + ' in Communities.</p>'
-            : declined
+        // Live: the chip says so. Payment owed: the strip says so.
+        $('statusPanel').style.display = live ? 'none' : 'block';
+        $('statusPanel').innerHTML = declined
             ? '<h2>' + name + ' wasn\'t approved</h2><p class="hint" style="margin:0">Email swynne@iPerspective.app and we\'ll sort it out.</p>'
-            : needsPayment
-            ? '<h2>Finish your membership</h2><p class="hint">' + name + ' goes live as soon as your payment goes through.</p>' +
-              '<a class="btn btn-primary" href="#billing">Pay now</a>'
             : '<h2>' + name + ' is being set up</h2><p class="hint" style="margin:0">Members can join once it\'s live.</p>';
         $('invitePanel').style.display = live ? 'block' : 'none';
         $('inviteLink').textContent = 'https://iperspective.app/join-org/' + org.id;
+        $('inviteHint').textContent = ctx.isMulti()
+            ? 'Share this link or put it on a poster. Members open it and pick where they work.'
+            : 'Share this link or put it on a poster. Members open it, answer your question and they\'re in.';
     }
 
-    async function loadNumbers(ctx) {
+    async function loadTiles(ctx) {
+        const L = ctx.logic;
+        const [count, members, requests] = await Promise.all([
+            ctx.data.getCommunityMemberCount(ctx.org), ctx.members(), ctx.data.listRequests(ctx.org.id)]);
+        const now = Date.now();
+        const t = L.memberTiles(members, now);
+        $('tMembers').textContent = L.countLabel(count);
+        $('tNew').textContent = L.countLabel(t.newThisWeek);
+        // The owner sees every request by name in Members, so this is exact.
+        $('tWaiting').textContent = String(t.waiting);
+        waiting = {
+            count: t.waiting,
+            slow: requests.filter(r => r.toOwner || (r.createdAt && now - r.createdAt > WAIT_MS)).length,
+        };
+    }
+
+    const bar = (label, width, text) => '<div class="bar"><span>' + esc(label) + '</span><i style="width:' + width +
+        '%"></i><em>' + esc(text) + '</em></div>';
+
+    async function loadPlaces(ctx) {
         const L = ctx.logic, org = ctx.org;
-        const [depts, members] = await Promise.all([ctx.departments(), ctx.data.getCommunityMemberCount(org)]);
+        if (ctx.isMulti()) {
+            const lv = ctx.template().levels[0];
+            const items = ctx.itemsOf(lv).concat((org.ownItems || {})[lv.key] || []);
+            const places = await ctx.data.getPlaceCounts(org.id);
+            const bars = L.sectorBars(places.counts, { key: lv.key, items });
+            $('placeBars').innerHTML = bars.length ? bars.map(b => bar(b.label, b.width, b.text)).join('')
+                : '<p class="hint" style="margin:0">No members yet.</p>';
+            $('placeTotal').textContent = '';
+            return;
+        }
+        const depts = await ctx.departments();
         const answers = ((org.joinQuestion || {}).answers || []);
-        const multi = ctx.isMulti();
-        $('kMembers').textContent = L.countLabel(members);
-        $('gMembers').textContent = L.countLabel(members);
-        $('kAnswered').textContent = L.answerTotals(answers.map(a => (depts[a.deptId] || {}).count || 0));
-        $('kAnswers').textContent = String(answers.length);
-        $('kAnswered').parentNode.style.display = multi ? 'none' : '';
-        $('kAnswers').parentNode.style.display = multi ? 'none' : '';
-        $('gQuestion').textContent = multi ? 'Where members work and their role' : ((org.joinQuestion || {}).prompt || 'Not set');
-        const max = Math.max(1, ...answers.map(a => (depts[a.deptId] || {}).count || 0));
-        $('answerBars').innerHTML = answers.map(a => {
-            const n = (depts[a.deptId] || {}).count || 0;
-            const w = n < L.MIN_SHOWN ? 0 : Math.round(100 * n / max);
-            return '<div class="bar"><span>' + esc(a.label) + '</span><i style="width:' + w + '%"></i><em>' +
-                L.countLabel(n) + '</em></div>';
-        }).join('');
+        const counts = answers.map(a => (depts[a.deptId] || {}).count || 0);
+        const max = Math.max(1, ...counts.filter(n => n >= L.MIN_SHOWN));
+        $('placeBars').innerHTML = answers.length ? answers.map((a, i) => {
+            const n = counts[i];
+            return bar(a.label, n < L.MIN_SHOWN ? 0 : Math.round(100 * n / max), L.countLabel(n));
+        }).join('') : '<p class="hint" style="margin:0">Add your question in Settings to see where members fit.</p>';
+        $('placeTotal').textContent = answers.length ? 'Answered your question: ' + L.answerTotals(counts) : '';
     }
 
     async function loadOtherOrgs(ctx) {
@@ -61,16 +114,23 @@
 
     Dash.section({
         id: 'overview',
-        init() {
+        init(ctx) {
+            ctx.renderNeeds = () => renderNeeds(ctx);
             $('copyInvite').addEventListener('click', async () => {
                 try { await navigator.clipboard.writeText($('inviteLink').textContent); Dash.showOk('Invite link copied.'); }
                 catch (_) { Dash.showError('Copy the link by selecting it.'); }
             });
         },
         async load(ctx) {
-            renderStatus(ctx.org);
+            renderStatus(ctx);
             loadOtherOrgs(ctx);
-            await loadNumbers(ctx);
+            renderNeeds(ctx);
+            await Promise.all([
+                loadTiles(ctx).then(() => renderNeeds(ctx)),
+                loadPlaces(ctx).catch(() => {
+                    $('placeBars').innerHTML = '<p class="hint" style="margin:0">Members by place could not be loaded.</p>';
+                }),
+            ]);
         },
     });
 })();
