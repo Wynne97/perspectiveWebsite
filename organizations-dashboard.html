@@ -376,24 +376,25 @@
 <script src="https://js.stripe.com/v3/"></script>
 <script src="js/org-payments.js"></script>
 <script src="js/org-templates.js"></script>
+<script src="js/dashboard/logic.js"></script>
+<script src="js/dashboard/data.js"></script>
+<script src="js/dashboard/data-demo.js"></script>
 <script>
     // The owner's dashboard (docs/org_ready_spec.md in the app repo). Reads
     // and edits organizations/{id} owned by the signed-in account. Status
     // and payment are server only (firestore.rules); this page never writes
     // them. Member counts come from list lengths; no names are shown.
-    firebase.initializeApp(FIREBASE_CONFIG);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
+    const data = Dash.data;
+    data.init();
 
     const KIND_LABELS = {
         hospital: 'Hospital or health system', college: 'College or university', school: 'School', church: 'Church or faith community',
         team: 'Sports team or league', gym: 'Gym or fitness studio', club: 'Club or nonprofit',
         workplace: 'Workplace', other: 'Organization',
     };
-    const MIN_SHOWN = 5;
+    const MIN_SHOWN = Dash.logic.MIN_SHOWN;
     // Stripe settings: js/org-payments.js (shared with the sign-up page).
     const PAY = window.ORG_PAYMENTS || {};
-    const BILLING_URL = PAY.billingUrl;
     const PRICE = PAY.price || '$99.99 a year';
     const PAYMENTS_ON = !!PAY.publishableKey && !!window.Stripe;
     let stripe = null, card = null;
@@ -405,15 +406,13 @@
         card.mount('#cardElement');
     }
     const MAX_ANSWERS = 6;
-    // decide_member (functions/organizations/member_decisions.py), called with the callable protocol.
-    const DECIDE_URL = PAY.decideMemberUrl || 'https://us-central1-iperspective-app.cloudfunctions.net/decide_member';
     const CATALOG = window.ORG_TEMPLATES || { templates: [], lists: {} };
     const WAIT_MS = 48 * 3600 * 1000;
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const countLabel = (n) => n < MIN_SHOWN ? 'Fewer than ' + MIN_SHOWN : String(n);
+    const countLabel = Dash.logic.countLabel;
     function flash(id, msg) {
         ['errorBox', 'okBox'].forEach(b => { $(b).style.display = 'none'; });
         if (!msg || !id) return;
@@ -448,30 +447,31 @@
     $('signInBtn').addEventListener('click', async () => {
         const email = $('siEmail').value.trim(), password = $('siPassword').value;
         if (!email || !password) { showError('Enter your email and password.'); return; }
-        try { await auth.signInWithEmailAndPassword(email, password); showError(''); }
+        try { await data.signIn(email, password); showError(''); }
         catch (e) { showError('That email and password don\'t match. Try again, or reset your password.'); }
     });
     $('siPassword').addEventListener('keydown', e => { if (e.key === 'Enter') $('signInBtn').click(); });
     $('forgotLink').addEventListener('click', async () => {
         const email = $('siEmail').value.trim();
         if (!email) { showError('Enter your email first, then tap Forgot your password.'); return; }
-        try { await auth.sendPasswordResetEmail(email); showOk('If ' + email + ' has an account, a reset link is on its way.'); }
+        try { await data.sendReset(email); showOk('If ' + email + ' has an account, a reset link is on its way.'); }
         catch (_) { showOk('If ' + email + ' has an account, a reset link is on its way.'); }
     });
-    $('navSignOut').addEventListener('click', () => auth.signOut());
+    $('navSignOut').addEventListener('click', () => data.signOut());
 
-    auth.onAuthStateChanged(async user => {
+    let currentUser = null;   // { uid, email, emailVerified }
+    data.onUser(async user => {
+        currentUser = user;
         $('navSignOut').style.display = user ? 'inline' : 'none';
         if (!user) { org = null; show('signInView'); return; }
         try {
-            const snap = await db.collection('organizations').where('ownerUID', '==', user.uid).limit(1).get();
-            if (snap.empty) {
+            org = await data.getOwnedOrg(user.uid);
+            if (!org) {
                 $('noOrgText').textContent = (user.email || 'This account') +
                     ' doesn\'t manage an organization yet.';
                 show('noOrgView');
                 return;
             }
-            org = Object.assign({ id: snap.docs[0].id }, snap.docs[0].data());
             await loadDashboard(user);
             show('dashView');
             showSection();
@@ -529,26 +529,14 @@
     }
 
     async function loadNumbers() {
-        depts = {};
-        const ds = await db.collection('organizations').doc(org.id).collection('departments').get();
-        ds.forEach(d => {
-            depts[d.id] = { name: d.data().name || '', count: (d.data().memberUIDs || []).length };
-        });
-        let members = 0;
-        if (org.communityId) {
-            const c = await db.collection('communities').doc(org.communityId).get();
-            // The owner is in the list from sign-up; count members, not them.
-            members = Math.max(0, ((c.data() || {}).members || []).filter(u => u !== org.ownerUID).length);
-        }
+        depts = await data.getDepartments(org.id);
+        // The owner is in the community from sign-up; count members, not them.
+        const members = await data.getCommunityMemberCount(org);
         const answers = ((org.joinQuestion || {}).answers || []);
         // Sum only the answers big enough to show, so the total can't be
         // used to work out a hidden small group ("12+" when one is hidden).
-        const counts = answers.map(a => (depts[a.deptId] || {}).count || 0);
-        const shownSum = counts.filter(n => n >= MIN_SHOWN).reduce((x, n) => x + n, 0);
-        const hidden = counts.some(n => n > 0 && n < MIN_SHOWN);
         $('kMembers').textContent = countLabel(members);
-        $('kAnswered').textContent = shownSum === 0 ? (hidden ? 'Fewer than ' + MIN_SHOWN : '0')
-            : shownSum + (hidden ? '+' : '');
+        $('kAnswered').textContent = Dash.logic.answerTotals(answers.map(a => (depts[a.deptId] || {}).count || 0));
         $('kAnswers').textContent = String(answers.length);
         $('gMembers').textContent = countLabel(members);
         const max = Math.max(1, ...answers.map(a => (depts[a.deptId] || {}).count || 0));
@@ -568,7 +556,7 @@
     // ── Email confirmation (after payment) ──────────────────────────
     $('sendVerify').addEventListener('click', async () => {
         try {
-            await auth.currentUser.sendEmailVerification({ url: 'https://iperspective.app/organizations-dashboard.html' });
+            await data.sendVerify('https://iperspective.app/organizations-dashboard.html');
             $('sendVerify').textContent = 'Sent. Check your inbox.';
         } catch (e) {
             if (e.code === 'auth/too-many-requests') $('sendVerify').textContent = 'Sent. Check your inbox.';
@@ -576,9 +564,7 @@
         }
     });
     $('checkVerify').addEventListener('click', async () => {
-        await auth.currentUser.reload();
-        if (auth.currentUser.emailVerified) {
-            await auth.currentUser.getIdToken(true);
+        if ((await data.reloadUser()).emailVerified) {
             $('verifyBox').style.display = 'none';
             showOk('Email confirmed.');
         } else {
@@ -599,10 +585,7 @@
             contactEmail: $('eContact').value.trim(),
         };
         try {
-            await db.collection('organizations').doc(org.id).update(changes);
-            if (org.communityId && name !== org.organizationName) {
-                await db.collection('communities').doc(org.communityId).update({ CommunityName: name, city: changes.city });
-            }
+            await data.saveDetails(org, changes);
             Object.assign(org, changes);
             $('orgTitle').textContent = name;
             showOk('Saved.');
@@ -649,33 +632,10 @@
         const labels = list.map(a => a.label.toLowerCase());
         if (new Set(labels).size !== labels.length) { showError('Two answers are the same.'); return; }
         try {
-            const orgRef = db.collection('organizations').doc(org.id);
-            const now = firebase.firestore.FieldValue.serverTimestamp();
-            const kept = new Set();
-            for (const a of list) {
-                if (a.deptId) {
-                    kept.add(a.deptId);
-                    if ((depts[a.deptId] || {}).name !== a.label) {
-                        await orgRef.collection('departments').doc(a.deptId).update({ name: a.label });
-                    }
-                } else {
-                    const ref = await orgRef.collection('departments').add({
-                        name: a.label, parentId: null, memberUIDs: [], fromJoinQuestion: true, createdAt: now });
-                    a.deptId = ref.id;
-                    kept.add(ref.id);
-                }
-            }
-            // Removed answers nobody picked: drop their department too.
-            for (const old of ((org.joinQuestion || {}).answers || [])) {
-                if (!kept.has(old.deptId) && ((depts[old.deptId] || {}).count || 0) === 0) {
-                    await orgRef.collection('departments').doc(old.deptId).delete();
-                }
-            }
-            const joinQuestion = Object.assign({}, org.joinQuestion || {}, {
-                prompt, answers: list.map(a => ({ label: a.label, deptId: a.deptId })) });
-            await orgRef.update({ joinQuestion });
-            org.joinQuestion = joinQuestion;
+            org.joinQuestion = await data.saveJoinQuestion(org, depts, prompt, list);
             await loadNumbers();
+            editAnswers = org.joinQuestion.answers.map(a => ({
+                label: a.label, deptId: a.deptId, count: (depts[a.deptId] || {}).count || 0 }));
             renderAnswerEdit();
             showOk('Question saved.');
         } catch (e) {
@@ -713,10 +673,7 @@
         const need = uids.filter((u, i) => u && !(u in nameCache) && uids.indexOf(u) === i);
         for (let i = 0; i < need.length; i += 25) {
             await Promise.all(need.slice(i, i + 25).map(async u => {
-                try {
-                    const d = (await db.collection('users').doc(u).get()).data() || {};
-                    nameCache[u] = d.username || d.displayName || d.name || 'Member';
-                } catch (_) { nameCache[u] = 'Member'; }
+                Object.assign(nameCache, await data.getNames([u]));
             }));
         }
     }
@@ -724,7 +681,7 @@
     const nameOf = (u) => u === org.ownerUID ? 'You' : (nameCache[u] || 'Member');
 
     let people = {};   // uid -> member record
-    const millis = (t) => t && t.toMillis ? t.toMillis() : (t && t.toDate ? t.toDate().getTime() : 0);
+    const millis = (t) => t || 0;   // data.js returns millis
 
     function renderOwnerTools() {
         $('gQuestion').textContent = isMulti() ? 'Where members work and their role' : $('gQuestion').textContent;
@@ -741,12 +698,9 @@
 
     // Requests: sent-to-you first, then oldest first.
     async function loadRequests() {
-        const base = db.collection('organizations').doc(org.id);
-        const [rs, ms] = await Promise.all([base.collection('requests').get(), base.collection('members').get()]);
+        const [reqs, ms] = await Promise.all([data.listRequests(org.id), data.listMembers(org.id)]);
         people = {};
-        ms.forEach(m => { people[m.id] = m.data(); });
-        const reqs = [];
-        rs.forEach(r => reqs.push(Object.assign({ uid: r.id }, r.data())));
+        ms.forEach(m => { people[m.uid] = m; });
         reqs.sort((a, b) => (b.toOwner ? 1 : 0) - (a.toOwner ? 1 : 0) || millis(a.createdAt) - millis(b.createdAt));
         const approvers = {};
         Object.values(people).forEach(m => {
@@ -773,26 +727,11 @@
             '<div class="row-line"><span>' + esc(nameOf(u)) + '</span><b>' + countLabel(n) + '</b></div>').join('');
     }
 
-    // Calls decide_member as a callable over HTTPS: {"data": {...}} with the ID token.
-    async function decideMember(uid, decision) {
-        const token = await auth.currentUser.getIdToken();
-        const res = await fetch(DECIDE_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ data: { orgId: org.id, uid, decision } }),
-        });
-        let data = {};
-        try { data = await res.json(); } catch (_) { /* non-JSON error page */ }
-        if (!res.ok || data.error) {
-            throw new Error((data.error && data.error.message) || 'That did not go through. Try again.');
-        }
-        return data.result || {};
-    }
     const DONE_COPY = { owner_approve: 'Approved.', owner_decline: 'Declined.', remove: 'Removed.' };
     async function act(uid, decision, btn) {
         if (btn) btn.disabled = true;
         try {
-            await decideMember(uid, decision);
+            await data.decideMember(org.id, uid, decision);
             showOk(DONE_COPY[decision] || 'Done.');
             await loadRequests();
             if (decision !== 'owner_decline') loadNumbers().catch(() => {});
@@ -815,7 +754,7 @@
     async function setApproval(value) {
         if (!['open', 'conversation'].includes(value)) return;
         try {
-            await db.collection('organizations').doc(org.id).update({ approval: value });
+            await data.updateOrg(org.id, { approval: value });
             org.approval = value;
             renderApproval();
             showOk('Saved. New requests follow this. Requests already waiting stay as they are.');
@@ -836,7 +775,7 @@
             if (!list.includes(d)) list.push(d);
         }
         try {
-            await db.collection('organizations').doc(org.id).update({ workDomains: list });
+            await data.updateOrg(org.id, { workDomains: list });
             org.workDomains = list;
             $('workDomains').value = list.join(', ');
             showOk('Saved.');
@@ -876,7 +815,7 @@
         if (JSON.stringify(ownItems) !== JSON.stringify(org.ownItems || {})) changes.ownItems = ownItems;
         if (!Object.keys(changes).length) return;
         try {
-            await db.collection('organizations').doc(org.id).update(changes);
+            await data.updateOrg(org.id, changes);
             Object.assign(org, changes);
             renderItems();
             showOk('Saved.');
@@ -962,17 +901,7 @@
     const fmtMoney = (n, cur) => (cur === 'USD' || !cur ? '$' : cur + ' ') +
         (Number.isInteger(n) ? n : n.toFixed(2));
 
-    async function callBilling(action) {
-        const token = await auth.currentUser.getIdToken();
-        const r = await fetch(BILLING_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ organizationId: org.id, action }),
-        });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(data.error || 'Billing is unavailable right now.');
-        return data;
-    }
+    const callBilling = (action) => data.callBilling(org.id, action);
 
     function billingLine(label, value) {
         return '<div class="row-line"><span>' + esc(label) + '</span><b>' + value + '</b></div>';
@@ -1095,28 +1024,20 @@
         btn.disabled = true;
         btn.textContent = 'Paying…';
         try {
-            const user = auth.currentUser;
+            const user = currentUser;
             const pm = await stripe.createPaymentMethod({
                 type: 'card', card,
                 billing_details: { email: user.email || undefined, name: org.organizationName || undefined },
             });
             if (pm.error) throw new Error(pm.error.message);
-            const token = await user.getIdToken();
-            const res = await fetch(PAY.subscriptionUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-                body: JSON.stringify({ paymentMethodId: pm.paymentMethod.id, organizationId: org.id,
-                                       organizationName: org.organizationName || '', email: user.email || '' }),
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || data.error) throw new Error(data.error || 'Payment could not be completed. Try again.');
-            if (data.requiresAction && data.clientSecret) {
-                const r = await stripe.confirmCardPayment(data.clientSecret);
+            const result = await data.createSubscription({ paymentMethodId: pm.paymentMethod.id, organizationId: org.id,
+                organizationName: org.organizationName || '', email: user.email || '' });
+            if (result.requiresAction && result.clientSecret) {
+                const r = await stripe.confirmCardPayment(result.clientSecret);
                 if (r.error) throw new Error(r.error.message);
             }
             // Re-read the org: the function marks it paid and live.
-            const snap = await db.collection('organizations').doc(org.id).get();
-            org = Object.assign({ id: org.id }, snap.data());
+            org = await data.getOrg(org.id);
             await loadDashboard(user);
             showOk('Payment received. Thank you. ' + (org.organizationName || 'Your organization') + ' is live.');
         } catch (e) {
@@ -1144,9 +1065,8 @@
     // ── Other organizations ─────────────────────────────────────────
     async function loadOtherOrgs() {
         try {
-            const snap = await db.collection('organizations').where('status', '==', 'approved').limit(100).get();
             const city = (org.city || '').toLowerCase();
-            const others = snap.docs.filter(d => d.id !== org.id).map(d => d.data())
+            const others = (await data.listOtherOrgs(org.id))
                 .map(d => ({ name: d.organizationName || '', kind: d.kind || '', city: d.city || '',
                     score: ((d.city || '').toLowerCase() === city ? 2 : 0) + (d.kind === org.kind ? 1 : 0) }))
                 .filter(o => o.name)
