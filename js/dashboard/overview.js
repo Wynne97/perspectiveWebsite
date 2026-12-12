@@ -53,8 +53,15 @@
 
     async function loadTiles(ctx) {
         const L = ctx.logic;
-        const [count, members, requests] = await Promise.all([
-            ctx.data.getCommunityMemberCount(ctx.org), ctx.members(), ctx.data.listRequests(ctx.org.id)]);
+        let count, members, requests;
+        try {
+            [count, members, requests] = await Promise.all([
+                ctx.data.getCommunityMemberCount(ctx.org), ctx.members(), ctx.data.listRequests(ctx.org.id)]);
+        } catch (e) {
+            // Never a made-up zero: a dash until the numbers can be read.
+            ['tMembers', 'tNew', 'tWaiting'].forEach(id => { $(id).textContent = '–'; });
+            throw e;
+        }
         const now = Date.now();
         const t = L.memberTiles(members, now);
         $('tMembers').textContent = L.countLabel(count);

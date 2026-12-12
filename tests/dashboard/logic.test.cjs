@@ -49,3 +49,8 @@ test('resolveHash maps sections and old links', () => {
   eq(resolveHash('#nope', false), { section: 'overview', group: null });
   eq(resolveHash('', false), { section: 'overview', group: null });
 });
+test('sectorBars drops places that are down to zero', () => {
+  const top = { key: 'sector', items: [{ id: 'a', label: 'A' }] };
+  const b = sectorBars({ 'sector:a|role:x': 7, 'sector:a|role:y': 0, 'sector:gone|role:x': 0 }, top);
+  eq(b.map(x => [x.label, x.count]), [['A', 7]]);
+});

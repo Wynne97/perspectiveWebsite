@@ -86,7 +86,7 @@
             membersP = null; deptsP = null;
             renderHeader();
             await ctx.reload();
-            route();
+            route(false);
         },
         renderHeader: () => renderHeader(),
     };
@@ -112,18 +112,19 @@
     }
 
     // ── Router ──────────────────────────────────────────────────────
-    function route() {
+    // clear: false after loading, so a load error stays on screen.
+    function route(clear) {
         const r = L.resolveHash(location.hash, ctx.org ? ctx.isMulti() : false);
         L.SECTIONS.forEach(n => { const el = $('sec-' + n); if (el) el.classList.toggle('on', n === r.section); });
         document.querySelectorAll('#sideNav a').forEach(a => a.classList.toggle('on', a.dataset.sec === r.section));
-        Dash.flash('', '');
+        if (clear !== false) Dash.flash('', '');
         const def = sections.find(s => s.id === r.section);
         if (ctx.org && def && def.show) def.show(r.group);
         const grp = r.group && $('grp-' + r.group);
         if (grp) grp.scrollIntoView({ block: 'start' });
         else window.scrollTo({ top: 0 });
     }
-    window.addEventListener('hashchange', route);
+    window.addEventListener('hashchange', () => route(true));
 
     function show(view) {
         ['signInView', 'noOrgView', 'dashView'].forEach(v => { $(v).style.display = v === view ? 'block' : 'none'; });
@@ -164,7 +165,7 @@
                 renderHeader();
                 show('dashView');
                 await ctx.reload();
-                route();
+                route(false);
             } catch (e) {
                 Dash.showError('Your dashboard could not be loaded. Try again in a moment.');
             }

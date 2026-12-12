@@ -31,7 +31,8 @@
             sums[label] = (sums[label] || 0) + (Number(placeCounts[key]) || 0);
         });
         const max = Math.max(0, ...Object.values(sums).filter(n => n >= MIN_SHOWN));
-        return Object.keys(sums)
+        // A place counted down to zero (everyone left) gets no bar.
+        return Object.keys(sums).filter(label => sums[label] > 0)
             .map(label => {
                 const count = sums[label];
                 return { label, count, text: countLabel(count),
