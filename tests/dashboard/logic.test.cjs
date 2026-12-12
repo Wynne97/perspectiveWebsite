@@ -87,3 +87,27 @@ test('weekLine says what happened this week in plain words', () => {
   eq(weekLine({ newThisWeek: 2, waiting: 1 }), 'A few people joined this week. 1 person is waiting for you.');
   eq(weekLine({ newThisWeek: 0, waiting: 3 }), 'All quiet this week. 3 people are waiting for you.');
 });
+
+// ── sub-department structure ──
+const { topLevels, childrenOf, laterLabel } = require('../../js/dashboard/logic.js');
+const hospitalLevels = [{ key: 'sector' }, { key: 'unit', parent: 'sector' }, { key: 'role' }];
+const gymLevels = [{ key: 'answer' }, { key: 'team', parent: 'answer' }];
+test('isMulti counts top levels only', () => {
+  eq(topLevels(gymLevels).map(l => l.key), ['answer']);
+  ok(!(topLevels(gymLevels).length > 1));
+  eq(topLevels(hospitalLevels).map(l => l.key), ['sector', 'role']);
+  ok(topLevels(hospitalLevels).length > 1);
+  eq(topLevels(null), []);
+});
+test('laterLabel hides small numbers', () => {
+  eq(laterLabel(62, 100), '62% answered');
+  eq(laterLabel(4, 100), '–');
+  eq(laterLabel(10, 4), '–');
+  eq(laterLabel(12, 10), '100% answered');
+});
+test('childrenOf filters by parent', () => {
+  const items = [{ id: 'a', parent: 'x' }, { id: 'b', parent: 'y' }, { id: 'c' }, { id: 'd', parent: 'x' }];
+  eq(childrenOf({ key: 'unit' }, 'x', items).map(i => i.id), ['a', 'd']);
+  eq(childrenOf({ key: 'unit' }, null, items), []);
+  eq(childrenOf({ key: 'unit' }, undefined, items), []);
+});

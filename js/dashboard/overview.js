@@ -119,7 +119,7 @@
     async function loadPlaces(ctx) {
         const L = ctx.logic, org = ctx.org;
         if (ctx.isMulti()) {
-            const lv = ctx.template().levels[0];
+            const lv = L.topLevels(ctx.template().levels)[0];
             const items = ctx.itemsOf(lv).concat((org.ownItems || {})[lv.key] || []);
             const places = await ctx.data.getPlaceCounts(org.id);
             const bars = L.sectorBars(places.counts, { key: lv.key, items });

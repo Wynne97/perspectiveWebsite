@@ -56,7 +56,7 @@
             const by = (k) => CATALOG.templates.find(t => t.key === k);
             return by(ctx.org.template) || by(ctx.org.kind) || by('other') || { levels: [], approval: 'open' };
         },
-        isMulti: () => ctx.template().levels.length > 1,
+        isMulti: () => ctx.logic.topLevels(ctx.template().levels).length > 1,
         itemsOf: (lv) => CATALOG.lists[lv.list] || [],
         // A place ({sector: id, role: id} or {answer: deptId}) as words.
         placeLabel(place) {

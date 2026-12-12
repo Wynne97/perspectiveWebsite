@@ -88,7 +88,7 @@
         $('itemsPanel').style.display = ctx.isMulti() ? 'block' : 'none';
         if (!ctx.isMulti()) return;
         let html = '';
-        ctx.template().levels.forEach(lv => {
+        ctx.logic.topLevels(ctx.template().levels).forEach(lv => {
             const gone = (org.hidden || {})[lv.key] || [];
             html += '<div class="level-block"><h3>' + esc(lv.prompt.replace('{name}', org.organizationName || 'here')) + '</h3>';
             ctx.itemsOf(lv).forEach(i => {

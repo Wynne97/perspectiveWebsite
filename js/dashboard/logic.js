@@ -102,7 +102,24 @@
         return steps;
     }
 
-    const api = { MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS,
+    // Levels with no parent. A child level (a hospital's unit, a gym's team)
+    // refines a top level and is not a separate question.
+    const topLevels = (levels) => (levels || []).filter(lv => !lv.parent);
+
+    // The visible items of a child level under one parent item. `items` is
+    // what the caller already filtered (shared list plus own, minus hidden).
+    function childrenOf(level, parentId, items) {
+        if (parentId == null) return [];
+        return (items || []).filter(i => i.parent === parentId);
+    }
+
+    // The later-question line for a department. Under 5 either way stays vague.
+    function laterLabel(answered, approvedMembers) {
+        if (answered < MIN_SHOWN || approvedMembers < MIN_SHOWN) return '–';
+        return Math.min(100, Math.round(100 * answered / approvedMembers)) + '% answered';
+    }
+
+    const api = { topLevels, childrenOf, laterLabel, MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS,
         greeting, weekLine, setupSteps };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof window !== 'undefined') { window.Dash = window.Dash || {}; window.Dash.logic = api; }
