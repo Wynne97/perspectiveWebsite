@@ -1,5 +1,6 @@
 // Overview: is the organization working, and does anything need the owner.
-// Top to bottom: "Needs you" (only when something waits), status for an
+// Top to bottom: a greeting, the setup checklist (until done), "Waiting on
+// you" (only when something waits), status for an
 // organization that isn't live, number tiles, members by place, the invite
 // link, other organizations.
 (function () {
@@ -12,10 +13,47 @@
         failed: 'Your last payment didn\'t go through.',
     };
     let waiting = { count: 0, slow: 0 };
+    let tiles = null, memberCount = 0;   // set once the numbers are read
+    const PAID = ['active', 'trialing', 'free'];
+
+    function renderHello(ctx) {
+        const name = ctx.org.ownerName || (ctx.user && ctx.user.displayName) || '';
+        $('helloTitle').textContent = ctx.logic.greeting(new Date().getHours(), name);
+        $('helloLine').textContent = tiles ? ctx.logic.weekLine(tiles) : '';
+    }
+
+    // Shown until every step is done, then gone for good.
+    function renderSetup(ctx) {
+        const org = ctx.org, live = org.status === 'approved';
+        const sub = (org.subscription || {}).status || '';
+        const steps = ctx.logic.setupSteps({
+            org, emailVerified: !!(ctx.user && ctx.user.emailVerified),
+            paid: !ctx.payReason && (PAID.includes(sub) || live),
+            isMulti: ctx.isMulti(), memberCount,
+        });
+        const done = steps.filter(s => s.done).length;
+        const open = done < steps.length;
+        $('setupPanel').style.display = open ? 'block' : 'none';
+        if (!open) return false;
+        $('setupCount').textContent = done + ' of ' + steps.length + ' done';
+        $('setupBar').style.width = Math.round(100 * done / steps.length) + '%';
+        $('setupList').innerHTML = steps.map(s => {
+            // The invite link only exists once the organization is live.
+            const wait = s.id === 'invite' && !live && !s.done;
+            return '<li class="' + (s.done ? 'done' : '') + '"><span class="tick" aria-hidden="true"></span>' +
+                '<span class="what">' + esc(s.label) + (wait ? '<small>Once you\'re live</small>' : '') + '</span>' +
+                (s.done ? '<span class="sr">Done</span>' : wait ? '' :
+                    '<a href="' + s.href + '" data-step="' + s.id + '">Go</a>') + '</li>';
+        }).join('');
+        return true;
+    }
 
     // The strip lists only what waits; hidden when nothing does.
     function renderNeeds(ctx) {
         const org = ctx.org, lines = [];
+        renderHello(ctx);
+        // While the checklist is up it covers paying and confirming the email.
+        const setup = renderSetup(ctx);
         if (waiting.count) {
             let t = waiting.count === 1 ? '1 person is waiting to join.' : waiting.count + ' people are waiting to join.';
             if (waiting.slow) t += waiting.slow === 1 && waiting.count === 1 ? ' They have waited over 2 days.'
@@ -23,11 +61,11 @@
             lines.push([t, '#members', 'Review']);
         }
         const reason = ctx.payReason;
-        if (reason) {
+        if (reason && !setup) {
             const pilotLive = reason === 'pilot' && org.status === 'approved';
             lines.push([PAY_COPY[reason] || PAY_COPY.unpaid, '#billing', pilotLive ? 'See billing' : 'Pay now']);
         }
-        if (ctx.user && !ctx.user.emailVerified) {
+        if (ctx.user && !ctx.user.emailVerified && !setup) {
             lines.push(['Confirm your email so receipts and account notes reach you.', '#settings/account', 'Confirm']);
         }
         $('needsPanel').style.display = lines.length ? 'block' : 'none';
@@ -64,6 +102,7 @@
         }
         const now = Date.now();
         const t = L.memberTiles(members, now);
+        tiles = t; memberCount = count;
         $('tMembers').textContent = L.countLabel(count);
         $('tNew').textContent = L.countLabel(t.newThisWeek);
         // The owner sees every request by name in Members, so this is exact.
@@ -85,7 +124,7 @@
             const places = await ctx.data.getPlaceCounts(org.id);
             const bars = L.sectorBars(places.counts, { key: lv.key, items });
             $('placeBars').innerHTML = bars.length ? bars.map(b => bar(b.label, b.width, b.text)).join('')
-                : '<p class="hint" style="margin:0">No members yet.</p>';
+                : '<p class="empty">No members yet. Once people join, you\'ll see where they fit here.</p>';
             $('placeTotal').textContent = '';
             return;
         }
@@ -96,7 +135,7 @@
         $('placeBars').innerHTML = answers.length ? answers.map((a, i) => {
             const n = counts[i];
             return bar(a.label, n < L.MIN_SHOWN ? 0 : Math.round(100 * n / max), L.countLabel(n));
-        }).join('') : '<p class="hint" style="margin:0">Add your question in Settings to see where members fit.</p>';
+        }).join('') : '<p class="empty">Add your question in <a href="#settings/joining">Settings</a> to see where members fit.</p>';
         $('placeTotal').textContent = answers.length ? 'Answered your question: ' + L.answerTotals(counts) : '';
     }
 
@@ -123,6 +162,12 @@
         id: 'overview',
         init(ctx) {
             ctx.renderNeeds = () => renderNeeds(ctx);
+            $('setupList').addEventListener('click', (e) => {
+                const a = e.target.closest && e.target.closest('a[data-step="invite"]');
+                if (!a) return;
+                e.preventDefault();
+                $('invitePanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
             $('copyInvite').addEventListener('click', async () => {
                 try { await navigator.clipboard.writeText($('inviteLink').textContent); Dash.showOk('Invite link copied.'); }
                 catch (_) { Dash.showError('Copy the link by selecting it.'); }

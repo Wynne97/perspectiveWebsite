@@ -21,7 +21,8 @@
                     await ctx.data.saveDetails(org, changes);
                     Object.assign(org, changes);
                     ctx.renderHeader();
-                    Dash.showOk('Saved.');
+                    if (ctx.renderNeeds) ctx.renderNeeds();
+                    Dash.showOk('Saved. Members see the new details in the app.');
                 } catch (e) {
                     Dash.showError('Could not save: ' + (e.message || e));
                 }

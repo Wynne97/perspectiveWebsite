@@ -8,7 +8,7 @@
     if (!local || !['gym', 'hospital'].includes(kind)) return;
 
     const DAY = 864e5, now = Date.now();
-    const user = { uid: 'owner1', email: 'owner@example.com', emailVerified: false };
+    const user = { uid: 'owner1', email: 'owner@example.com', emailVerified: false, displayName: 'Shane Wynne' };
     const names = { owner1: 'You' };
     const members = [];
     const requests = [];

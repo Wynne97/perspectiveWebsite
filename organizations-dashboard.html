@@ -33,7 +33,7 @@
 
     <!-- Signed out -->
     <section id="signInView" class="panel signin" style="display:none">
-        <h2>Sign in to your dashboard</h2>
+        <h2>Welcome back</h2>
         <p class="hint">Use the email and password you chose when you signed up your organization.</p>
         <div class="form-row">
             <label for="siEmail">Email</label>
@@ -74,18 +74,30 @@
 
         <div class="dash-grid">
             <nav class="side" id="sideNav" aria-label="Dashboard sections">
-                <a href="#overview" data-sec="overview">Overview</a>
-                <a href="#members" data-sec="members">Members</a>
-                <a href="#insights" data-sec="insights">Insights</a>
-                <a href="#page" data-sec="page">Your page</a>
-                <a href="#settings" data-sec="settings">Settings</a>
+                <a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Overview</span></a>
+                <a href="#members" data-sec="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 4.9"/></svg><span>Members</span></a>
+                <a href="#insights" data-sec="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></a>
+                <a href="#page" data-sec="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Your page</span></a>
+                <a href="#settings" data-sec="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span></a>
             </nav>
 
             <div class="content">
                 <!-- Overview -->
                 <div class="sec" id="sec-overview">
+                    <section class="hello" id="helloPanel">
+                        <h2 id="helloTitle">Welcome back</h2>
+                        <p id="helloLine"></p>
+                    </section>
+                    <section class="panel setup" id="setupPanel" style="display:none">
+                        <div class="setup-head">
+                            <h2>Get set up</h2>
+                            <span id="setupCount"></span>
+                        </div>
+                        <div class="progress"><i id="setupBar"></i></div>
+                        <ol class="setup-steps" id="setupList"></ol>
+                    </section>
                     <section class="panel needs" id="needsPanel" style="display:none">
-                        <h2>Needs you</h2>
+                        <h2>Waiting on you</h2>
                         <div id="needsList"></div>
                     </section>
                     <section class="panel" id="statusPanel" style="display:none"></section>
@@ -120,7 +132,7 @@
                 <div class="sec" id="sec-members">
                     <section class="panel" id="requestPanel">
                         <h2>Requests</h2>
-                        <p class="hint">People asking to join. Approve to let them in, or decline.</p>
+                        <p class="hint">People who would like to join. Approve to let them in, or decline.</p>
                         <div id="requestList"><p class="hint" style="margin:0">Loading</p></div>
                     </section>
                     <section class="panel" id="approverPanel" style="display:none">
@@ -130,7 +142,7 @@
                     </section>
                     <section class="panel">
                         <h2>Remove a member</h2>
-                        <p class="hint">Search by name. A removed member loses access to your organization.</p>
+                        <p class="hint">Search by name. Someone you remove loses access to your organization.</p>
                         <div class="form-row"><label for="memberSearch">Name</label>
                             <input id="memberSearch" maxlength="60" placeholder="Start typing a name"></div>
                         <div id="memberResults"></div>
@@ -139,6 +151,7 @@
 
                 <!-- Insights: empty until the server keeps these numbers. -->
                 <div class="sec" id="sec-insights">
+                    <p class="soon-intro">We're building these now. They'll show up here on their own, with nothing to set up.</p>
                     <div class="soon-list">
                         <section class="panel">
                             <h2>What your members think <span class="soon">Coming next</span></h2>
@@ -157,7 +170,7 @@
                 <div class="sec" id="sec-page">
                     <section class="panel">
                         <h2>Your details</h2>
-                        <p class="hint">Members see your name, city and description in the app.</p>
+                        <p class="hint">This is how members see you in the app.</p>
                         <div class="form-row"><label for="eName">Name</label><input id="eName" maxlength="80"></div>
                         <div class="form-row"><label for="eCity">City or neighborhood</label><input id="eCity" maxlength="80"></div>
                         <div class="form-row"><label for="eAddress">Address</label><input id="eAddress" maxlength="160"></div>
@@ -165,7 +178,7 @@
                         <div class="form-row"><label for="eContact">Contact email</label><input id="eContact" type="email" maxlength="120"></div>
                         <div class="actions"><button class="btn btn-primary" id="saveDetails">Save details</button></div>
                     </section>
-                    <p class="form-note">A photo and suggesting questions come next.</p>
+                    <p class="form-note">Adding a photo and suggesting questions are on the way.</p>
                 </div>
 
                 <!-- Settings: joining, billing, account -->

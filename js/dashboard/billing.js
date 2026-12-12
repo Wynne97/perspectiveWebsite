@@ -19,7 +19,7 @@
     }
 
     // Shows the card form when the membership isn't paid: never paid, free
-    // pilot, ended or failed. Overview's "Needs you" shows the same reason.
+    // pilot, ended or failed. Overview's "Waiting on you" shows the same reason.
     function showPay(ctx, reason) {
         const name = ctx.org.organizationName || 'your organization';
         $('payPanel').style.display = reason ? 'block' : 'none';

@@ -67,7 +67,43 @@
         return { section: 'overview', group: null };
     }
 
-    const api = { MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS };
+    // "Good morning, Shane". hour is 0-23 in the owner's own time.
+    function greeting(hour, name) {
+        const part = hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 17 ? 'afternoon' : 'evening';
+        const first = String(name || '').trim().split(/\s+/)[0];
+        return 'Good ' + part + (first ? ', ' + first : '');
+    }
+
+    // One sentence under the greeting. Joins under 5 stay vague, like the tiles.
+    function weekLine(t) {
+        const n = t.newThisWeek || 0, w = t.waiting || 0;
+        const joined = n === 0 ? 'All quiet this week.'
+            : n < MIN_SHOWN ? 'A few people joined this week.' : n + ' people joined this week.';
+        const wait = w === 0 ? 'Nothing needs you right now.'
+            : w === 1 ? '1 person is waiting for you.' : w + ' people are waiting for you.';
+        return joined + ' ' + wait;
+    }
+
+    // The first things a new owner does, in order. Shown until all are done.
+    // s: { org, emailVerified, paid, isMulti, memberCount }
+    function setupSteps(s) {
+        const org = s.org || {}, live = org.status === 'approved';
+        const answers = ((org.joinQuestion || {}).answers || []).length;
+        const steps = [
+            { id: 'pay', label: 'Start your membership', href: '#settings/billing', done: !!s.paid },
+            { id: 'email', label: 'Confirm your email', href: '#settings/account', done: !!s.emailVerified },
+        ];
+        if (!s.isMulti) steps.push({ id: 'question', label: 'Write the question members answer when they join',
+            href: '#settings/joining', done: answers >= 2 });
+        steps.push({ id: 'page', label: 'Tell members about you in a short description', href: '#page',
+            done: !!String(org.description || '').trim() });
+        steps.push({ id: 'invite', label: 'Share your invite link with your first members', href: '#overview',
+            done: live && (s.memberCount || 0) > 0 });
+        return steps;
+    }
+
+    const api = { MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS,
+        greeting, weekLine, setupSteps };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof window !== 'undefined') { window.Dash = window.Dash || {}; window.Dash.logic = api; }
 })();

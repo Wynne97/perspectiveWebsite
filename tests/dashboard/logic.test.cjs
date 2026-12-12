@@ -54,3 +54,36 @@ test('sectorBars drops places that are down to zero', () => {
   const b = sectorBars({ 'sector:a|role:x': 7, 'sector:a|role:y': 0, 'sector:gone|role:x': 0 }, top);
   eq(b.map(x => [x.label, x.count]), [['A', 7]]);
 });
+
+const { greeting, setupSteps, weekLine } = require('../../js/dashboard/logic.js');
+test('greeting uses the time of day and a first name', () => {
+  eq(greeting(8, 'Shane Wynne'), 'Good morning, Shane');
+  eq(greeting(13, 'Ana'), 'Good afternoon, Ana');
+  eq(greeting(19, ''), 'Good evening');
+  eq(greeting(2, null), 'Good evening');
+  eq(greeting(12, '  maya  ortiz '), 'Good afternoon, maya');
+});
+test('setupSteps lists what an owner still has to do, in order', () => {
+  const base = { org: { status: 'approved', description: '', joinQuestion: null }, emailVerified: false,
+    paid: true, isMulti: false, memberCount: 0 };
+  const s = setupSteps(base);
+  eq(s.map(x => x.id), ['pay', 'email', 'question', 'page', 'invite']);
+  eq(s.map(x => x.done), [true, false, false, false, false]);
+  eq(s[2].href, '#settings/joining'); eq(s[3].href, '#page');
+  const done = setupSteps(Object.assign({}, base, { emailVerified: true, memberCount: 3,
+    org: { status: 'approved', description: 'A gym.', joinQuestion: { answers: [{}, {}] } } }));
+  ok(done.every(x => x.done));
+});
+test('setupSteps: multi-level orgs have no question step, unpaid orgs pay first', () => {
+  const s = setupSteps({ org: { status: 'pending', description: 'x' }, emailVerified: true, paid: false, isMulti: true, memberCount: 0 });
+  eq(s.map(x => x.id), ['pay', 'email', 'page', 'invite']);
+  eq(s[0].done, false);
+  // Invite can't be done before the organization is live.
+  eq(s[3].done, false);
+});
+test('weekLine says what happened this week in plain words', () => {
+  eq(weekLine({ newThisWeek: 0, waiting: 0 }), 'All quiet this week. Nothing needs you right now.');
+  eq(weekLine({ newThisWeek: 7, waiting: 0 }), '7 people joined this week. Nothing needs you right now.');
+  eq(weekLine({ newThisWeek: 2, waiting: 1 }), 'A few people joined this week. 1 person is waiting for you.');
+  eq(weekLine({ newThisWeek: 0, waiting: 3 }), 'All quiet this week. 3 people are waiting for you.');
+});

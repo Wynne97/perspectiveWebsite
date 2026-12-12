@@ -38,7 +38,7 @@
         // ── Account (Firebase Auth) ──────────────────────────────────
         // cb(user | null), user = { uid, email, emailVerified }.
         onUser(cb) {
-            auth.onAuthStateChanged(u => cb(u ? { uid: u.uid, email: u.email || '', emailVerified: !!u.emailVerified } : null));
+            auth.onAuthStateChanged(u => cb(u ? { uid: u.uid, email: u.email || '', emailVerified: !!u.emailVerified, displayName: u.displayName || '' } : null));
         },
         signIn: (email, password) => auth.signInWithEmailAndPassword(email, password),
         sendReset: (email) => auth.sendPasswordResetEmail(email),

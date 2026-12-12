@@ -2,7 +2,7 @@
 (function () {
     const { $, esc } = Dash;
     const WAIT_MS = 48 * 3600 * 1000;
-    const DONE_COPY = { owner_approve: 'Approved.', owner_decline: 'Declined.', remove: 'Removed.' };
+    const DONE_COPY = { owner_approve: 'Approved. They\'re in.', owner_decline: 'Declined.', remove: 'Removed.' };
     let people = {};                     // uid -> member record
     let namesReady = Promise.resolve();  // every approved member's name, once loaded
     let searchSeq = 0;
@@ -30,7 +30,7 @@
                 (age > WAIT_MS ? '<div><span class="tag">Waiting over 2 days</span></div>' : '') + '</div>' +
                 '<div class="acts"><button class="btn btn-primary" data-act="owner_approve" data-uid="' + esc(r.uid) + '">Approve</button>' +
                 '<button class="btn btn-secondary" data-act="owner_decline" data-uid="' + esc(r.uid) + '">Decline</button></div></div>';
-        }).join('') : '<p class="hint" style="margin:0">No requests waiting.</p>';
+        }).join('') : '<p class="empty">You\'re all caught up. New requests show up here.</p>';
 
         const rows = Object.entries(approvers).sort((a, b) => b[1] - a[1]);
         $('approverPanel').style.display = rows.length ? 'block' : 'none';
