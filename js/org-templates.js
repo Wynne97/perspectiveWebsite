@@ -11,6 +11,12 @@ window.ORG_TEMPLATES = {
           "list": "care_sectors"
         },
         {
+          "key": "unit",
+          "prompt": "Which unit?",
+          "list": "care_units",
+          "parent": "sector"
+        },
+        {
           "key": "role",
           "prompt": "What's your role?",
           "list": "healthcare_roles"
@@ -28,6 +34,12 @@ window.ORG_TEMPLATES = {
           "key": "answer",
           "prompt": "Who are you at {name}?",
           "list": "kind_college"
+        },
+        {
+          "key": "team",
+          "prompt": "Which team are you on?",
+          "list": "kind_team_none",
+          "parent": "answer"
         }
       ],
       "approval": "open",
@@ -41,6 +53,12 @@ window.ORG_TEMPLATES = {
           "key": "answer",
           "prompt": "Who are you at {name}?",
           "list": "kind_school"
+        },
+        {
+          "key": "team",
+          "prompt": "Which team are you on?",
+          "list": "kind_team_none",
+          "parent": "answer"
         }
       ],
       "approval": "open",
@@ -54,6 +72,12 @@ window.ORG_TEMPLATES = {
           "key": "answer",
           "prompt": "How are you part of {name}?",
           "list": "kind_church"
+        },
+        {
+          "key": "team",
+          "prompt": "Which team are you on?",
+          "list": "kind_team_none",
+          "parent": "answer"
         }
       ],
       "approval": "open",
@@ -67,6 +91,12 @@ window.ORG_TEMPLATES = {
           "key": "answer",
           "prompt": "How are you part of {name}?",
           "list": "kind_team"
+        },
+        {
+          "key": "team",
+          "prompt": "Which team are you on?",
+          "list": "kind_team_none",
+          "parent": "answer"
         }
       ],
       "approval": "open",
@@ -80,6 +110,12 @@ window.ORG_TEMPLATES = {
           "key": "answer",
           "prompt": "How are you part of {name}?",
           "list": "kind_gym"
+        },
+        {
+          "key": "team",
+          "prompt": "Which team are you on?",
+          "list": "kind_team_none",
+          "parent": "answer"
         }
       ],
       "approval": "open",
@@ -93,6 +129,12 @@ window.ORG_TEMPLATES = {
           "key": "answer",
           "prompt": "How are you part of {name}?",
           "list": "kind_club"
+        },
+        {
+          "key": "team",
+          "prompt": "Which team are you on?",
+          "list": "kind_team_none",
+          "parent": "answer"
         }
       ],
       "approval": "open",
@@ -106,6 +148,12 @@ window.ORG_TEMPLATES = {
           "key": "answer",
           "prompt": "Which team are you on at {name}?",
           "list": "kind_workplace"
+        },
+        {
+          "key": "team",
+          "prompt": "Which team are you on?",
+          "list": "kind_team_none",
+          "parent": "answer"
         }
       ],
       "approval": "open",
@@ -119,6 +167,12 @@ window.ORG_TEMPLATES = {
           "key": "answer",
           "prompt": "How are you part of {name}?",
           "list": "kind_other"
+        },
+        {
+          "key": "team",
+          "prompt": "Which team are you on?",
+          "list": "kind_team_none",
+          "parent": "answer"
         }
       ],
       "approval": "open",
@@ -361,6 +415,222 @@ window.ORG_TEMPLATES = {
         "id": "leader",
         "label": "Leader"
       }
+    ],
+    "kind_team_none": [],
+    "care_units": [
+      {
+        "id": "adult_ed",
+        "label": "Adult emergency department",
+        "parent": "emergency"
+      },
+      {
+        "id": "pediatric_er",
+        "label": "Pediatric emergency department",
+        "parent": "emergency"
+      },
+      {
+        "id": "trauma_center",
+        "label": "Trauma center",
+        "parent": "emergency"
+      },
+      {
+        "id": "urgent_care",
+        "label": "Urgent care",
+        "parent": "emergency"
+      },
+      {
+        "id": "micu",
+        "label": "Medical ICU",
+        "parent": "intensive_care"
+      },
+      {
+        "id": "sicu",
+        "label": "Surgical ICU",
+        "parent": "intensive_care"
+      },
+      {
+        "id": "cvicu",
+        "label": "Cardiovascular ICU",
+        "parent": "intensive_care"
+      },
+      {
+        "id": "nicu",
+        "label": "Neonatal ICU",
+        "parent": "intensive_care"
+      },
+      {
+        "id": "picu",
+        "label": "Pediatric ICU",
+        "parent": "intensive_care"
+      },
+      {
+        "id": "cath_lab",
+        "label": "Cath lab",
+        "parent": "cardiology"
+      },
+      {
+        "id": "heart_failure",
+        "label": "Heart failure clinic",
+        "parent": "cardiology"
+      },
+      {
+        "id": "cardiac_step_down",
+        "label": "Cardiac step-down",
+        "parent": "cardiology"
+      },
+      {
+        "id": "electrophysiology",
+        "label": "Electrophysiology",
+        "parent": "cardiology"
+      },
+      {
+        "id": "infusion_center",
+        "label": "Infusion center",
+        "parent": "oncology"
+      },
+      {
+        "id": "inpatient_oncology",
+        "label": "Inpatient oncology",
+        "parent": "oncology"
+      },
+      {
+        "id": "radiation_oncology",
+        "label": "Radiation oncology",
+        "parent": "oncology"
+      },
+      {
+        "id": "bone_marrow_transplant",
+        "label": "Bone marrow transplant",
+        "parent": "oncology"
+      },
+      {
+        "id": "general_pediatrics",
+        "label": "General pediatrics",
+        "parent": "pediatrics"
+      },
+      {
+        "id": "pediatric_hospitalist",
+        "label": "Pediatric hospital medicine",
+        "parent": "pediatrics"
+      },
+      {
+        "id": "pediatric_oncology",
+        "label": "Pediatric oncology",
+        "parent": "pediatrics"
+      },
+      {
+        "id": "operating_room",
+        "label": "Operating room",
+        "parent": "surgery"
+      },
+      {
+        "id": "pacu",
+        "label": "Post-anesthesia care unit",
+        "parent": "surgery"
+      },
+      {
+        "id": "pre_op",
+        "label": "Pre-op",
+        "parent": "surgery"
+      },
+      {
+        "id": "surgical_floor",
+        "label": "Surgical floor",
+        "parent": "surgery"
+      },
+      {
+        "id": "sterile_processing",
+        "label": "Sterile processing",
+        "parent": "surgery"
+      },
+      {
+        "id": "labor_delivery",
+        "label": "Labor and delivery",
+        "parent": "maternity"
+      },
+      {
+        "id": "postpartum",
+        "label": "Postpartum",
+        "parent": "maternity"
+      },
+      {
+        "id": "antepartum",
+        "label": "Antepartum",
+        "parent": "maternity"
+      },
+      {
+        "id": "well_baby_nursery",
+        "label": "Well-baby nursery",
+        "parent": "maternity"
+      },
+      {
+        "id": "inpatient_psychiatry",
+        "label": "Inpatient psychiatry",
+        "parent": "mental_health"
+      },
+      {
+        "id": "outpatient_behavioral",
+        "label": "Outpatient behavioral health",
+        "parent": "mental_health"
+      },
+      {
+        "id": "psychiatric_emergency",
+        "label": "Psychiatric emergency services",
+        "parent": "mental_health"
+      },
+      {
+        "id": "substance_use",
+        "label": "Substance use treatment",
+        "parent": "mental_health"
+      },
+      {
+        "id": "ct",
+        "label": "CT",
+        "parent": "radiology"
+      },
+      {
+        "id": "mri",
+        "label": "MRI",
+        "parent": "radiology"
+      },
+      {
+        "id": "ultrasound",
+        "label": "Ultrasound",
+        "parent": "radiology"
+      },
+      {
+        "id": "interventional_radiology",
+        "label": "Interventional radiology",
+        "parent": "radiology"
+      },
+      {
+        "id": "x_ray",
+        "label": "X-ray",
+        "parent": "radiology"
+      }
     ]
-  }
+  },
+  "laterQuestions": [
+    {
+      "id": "identity__org_shift",
+      "prompt": "Which shift do you usually work at {community}?",
+      "orgKinds": [
+        "hospital"
+      ]
+    },
+    {
+      "id": "identity__org_tenure",
+      "prompt": "How long have you been at {community}?",
+      "orgKinds": [
+        "any"
+      ]
+    },
+    {
+      "id": "identity__org_campus",
+      "prompt": "Which campus are you usually at for {community}?",
+      "orgKinds": [
+        "any"
+      ]
+    }
+  ]
 };
