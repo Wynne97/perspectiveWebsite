@@ -127,3 +127,22 @@ test('childGroups gives each parent its visible children, parents in order', () 
      [['card', ['cath', 'echo']], ['own_sleep', []]]);
   eq(childGroups([], kids), []);
 });
+
+// ── moves in the Requests list ──
+test('requestLine: a join shows the place, a move says where to', () => {
+  const { requestLine } = require('../../js/dashboard/logic.js');
+  const label = (p) => p ? Object.values(p).join(', ') : '';
+  const m = { place: { sector: 'ER', role: 'Nurse' }, pendingPlace: { sector: 'Cardiology', role: 'Nurse' } };
+  eq(requestLine({ uid: 'a' }, { place: { sector: 'ER' } }, label), 'ER');
+  eq(requestLine({ uid: 'a', kind: 'move' }, m, label), 'would like to move to Cardiology, Nurse');
+  eq(requestLine({ uid: 'a', kind: 'move' }, { place: { sector: 'ER' } }, label), 'would like to move');
+  eq(requestLine({ uid: 'a' }, undefined, label), '');
+});
+test('decidedCopy: an approved move says they moved', () => {
+  const { decidedCopy } = require('../../js/dashboard/logic.js');
+  eq(decidedCopy('owner_approve', false), 'Approved. They\'re in.');
+  eq(decidedCopy('owner_approve', true), 'Approved. They\'ve moved.');
+  eq(decidedCopy('owner_decline', true), 'Declined.');
+  eq(decidedCopy('remove', false), 'Removed.');
+  eq(decidedCopy('other', false), 'Done.');
+});

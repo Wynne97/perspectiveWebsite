@@ -1,8 +1,7 @@
-// Members: requests to join, approvals by member, remove a member.
+// Members: requests to join or move, approvals by member, remove a member.
 (function () {
     const { $, esc } = Dash;
     const WAIT_MS = 48 * 3600 * 1000;
-    const DONE_COPY = { owner_approve: 'Approved. They\'re in.', owner_decline: 'Declined.', remove: 'Removed.' };
     let people = {};                     // uid -> member record
     let namesReady = Promise.resolve();  // every approved member's name, once loaded
     let searchSeq = 0;
@@ -24,12 +23,13 @@
         const now = Date.now();
         $('requestList').innerHTML = reqs.length ? reqs.map(r => {
             const age = r.createdAt ? now - r.createdAt : 0;
-            const place = ctx.placeLabel((people[r.uid] || {}).place);
+            const place = ctx.logic.requestLine(r, people[r.uid], ctx.placeLabel);
+            const kind = r.kind === 'move' ? ' data-kind="move"' : '';
             return '<div class="req"><div class="who"><b>' + esc(ctx.nameOf(r.uid)) + '</b>' +
                 (place ? '<span>' + esc(place) + '</span>' : '') +
                 (age > WAIT_MS ? '<div><span class="tag">Waiting over 2 days</span></div>' : '') + '</div>' +
-                '<div class="acts"><button class="btn btn-primary" data-act="owner_approve" data-uid="' + esc(r.uid) + '">Approve</button>' +
-                '<button class="btn btn-secondary" data-act="owner_decline" data-uid="' + esc(r.uid) + '">Decline</button></div></div>';
+                '<div class="acts"><button class="btn btn-primary" data-act="owner_approve" data-uid="' + esc(r.uid) + '"' + kind + '>Approve</button>' +
+                '<button class="btn btn-secondary" data-act="owner_decline" data-uid="' + esc(r.uid) + '"' + kind + '>Decline</button></div></div>';
         }).join('') : '<p class="empty">You\'re all caught up. New requests show up here.</p>';
 
         const rows = Object.entries(approvers).sort((a, b) => b[1] - a[1]);
@@ -42,7 +42,7 @@
         if (btn) btn.disabled = true;
         try {
             await ctx.data.decideMember(ctx.org.id, uid, decision);
-            Dash.showOk(DONE_COPY[decision] || 'Done.');
+            Dash.showOk(ctx.logic.decidedCopy(decision, !!(btn && btn.dataset.kind === 'move')));
             ctx.invalidateMembers();
             if (decision !== 'owner_decline') ctx.invalidateDepartments();
             await ctx.reload('members', 'overview');

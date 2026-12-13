@@ -49,6 +49,9 @@
                 person(uid, name, { status: 'pending', place: { sector: 'cardiology', role: 'nurse' }, requestedAt: now - age });
                 requests.push({ uid, toOwner, createdAt: now - age });
             });
+        // An approved member asking to move (request kind "move").
+        members.find(m => m.uid === 'h4').pendingPlace = { sector: 'oncology', role: 'nurse' };
+        requests.push({ uid: 'h4', kind: 'move', toOwner: true, createdAt: now - 5 * 3600e3 });
     }
 
     let memberReads = 0;
@@ -86,7 +89,11 @@
         getNames: (uids) => wait(Object.fromEntries(uids.map(u => [u, names[u] || 'Member']))),
         decideMember(orgId, uid, decision) {
             const m = members.find(x => x.uid === uid);
-            if (m) {
+            if (m && m.pendingPlace && decision !== 'remove') {
+                // A move: still approved; approve takes the new place.
+                if (decision === 'owner_approve') m.place = m.pendingPlace;
+                delete m.pendingPlace;
+            } else if (m) {
                 m.status = { owner_approve: 'approved', owner_decline: 'declined', remove: 'removed' }[decision] || m.status;
                 m.decidedAt = Date.now();
             }
