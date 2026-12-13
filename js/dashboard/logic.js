@@ -106,11 +106,33 @@
     // refines a top level and is not a separate question.
     const topLevels = (levels) => (levels || []).filter(lv => !lv.parent);
 
+    // The levels sign-up asks about: top levels only. Child levels are set up
+    // later in Settings. More than one means the multi-list sign-up (hospital).
+    const signupLevels = (template) => topLevels(template && template.levels);
+    const isMultiTemplate = (template) => signupLevels(template).length > 1;
+
     // The visible items of a child level under one parent item. `items` is
     // what the caller already filtered (shared list plus own, minus hidden).
     function childrenOf(level, parentId, items) {
         if (parentId == null) return [];
         return (items || []).filter(i => i.parent === parentId);
+    }
+
+    // What a request row says under the name. A join shows the place they
+    // asked for; a move (an approved member asking for a new place, request
+    // kind "move") says where they'd like to move to.
+    function requestLine(req, member, placeLabel) {
+        const m = member || {};
+        if (req && req.kind === 'move') {
+            const to = placeLabel(m.pendingPlace);
+            return to ? 'would like to move to ' + to : 'would like to move';
+        }
+        return placeLabel(m.place);
+    }
+    // The line after a decision on the dashboard.
+    function decidedCopy(decision, move) {
+        if (move && decision === 'owner_approve') return 'Approved. They\'ve moved.';
+        return { owner_approve: 'Approved. They\'re in.', owner_decline: 'Declined.', remove: 'Removed.' }[decision] || 'Done.';
     }
 
     // The later-question line for a department. Under 5 either way stays vague.
@@ -129,7 +151,7 @@
     const laterFor = (questions, templateKey) => (questions || []).filter(q =>
         (q.orgKinds || []).includes('any') || (q.orgKinds || []).includes(templateKey));
 
-    const api = { topLevels, childrenOf, childGroups, laterFor, laterLabel, MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS,
+    const api = { topLevels, signupLevels, isMultiTemplate, requestLine, decidedCopy, childrenOf, childGroups, laterFor, laterLabel, MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS,
         greeting, weekLine, setupSteps };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof window !== 'undefined') { window.Dash = window.Dash || {}; window.Dash.logic = api; }

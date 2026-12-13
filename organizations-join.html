@@ -330,6 +330,7 @@
     <script src="https://js.stripe.com/v3/"></script>
     <script src="js/org-payments.js"></script>
     <script src="js/org-templates.js"></script>
+    <script src="js/dashboard/logic.js"></script>
     <script>
         // ⚠️ IMPORTANT: firebase-config.js must point at the APP's Firebase
         // project (iperspective-app). If it still points at the old project,
@@ -398,7 +399,11 @@
         // then their role). The owner can hide items and add their own.
         const CATALOG = window.ORG_TEMPLATES || { templates: [], lists: {} };
         const templateFor = (kind) => CATALOG.templates.find(t => t.key === kind) || null;
-        const isMulti = (kind) => { const t = templateFor(kind); return !!t && t.levels.length > 1; };
+        // Only top levels are asked at sign-up; child levels (a hospital's
+        // unit, a team) are set up later in Settings (js/dashboard/logic.js).
+        const LOGIC = window.Dash.logic;
+        const signupLevels = (kind) => LOGIC.signupLevels(templateFor(kind));
+        const isMulti = (kind) => LOGIC.isMultiTemplate(templateFor(kind));
         const approvalFor = (kind) => {
             const t = templateFor(kind);
             return t && t.approval === 'conversation' ? 'conversation' : 'open';
@@ -606,7 +611,7 @@
             const t = templateFor($('orgType').value);
             if (!t) return;
             let html = t.note ? '<p class="form-note">Members will see: ' + esc(t.note) + '</p>' : '';
-            t.levels.forEach(lv => {
+            signupLevels(t.key).forEach(lv => {
                 const gone = hiddenSel[lv.key] || [];
                 html += '<div class="level-block"><h3>' + esc(lv.prompt.replace('{name}', orgName() || 'here')) + '</h3>';
                 (CATALOG.lists[lv.list] || []).forEach(i => {
@@ -633,8 +638,7 @@
                 (own[lv.key] || []).length;
         }
         function levelsProblem() {
-            const t = templateFor($('orgType').value);
-            const bad = t && t.levels.some(lv => visibleCount(lv, hiddenSel, ownSel) < 1);
+            const bad = signupLevels($('orgType').value).some(lv => visibleCount(lv, hiddenSel, ownSel) < 1);
             return bad ? KEEP_ONE : '';
         }
         function uniqueOwnId(lv, label, own) {
@@ -647,8 +651,7 @@
         function toggleHideItem(levelKey, id) {
             const cur = hiddenSel[levelKey] || [];
             const next = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id);
-            const t = templateFor($('orgType').value);
-            const lv = t && t.levels.find(l => l.key === levelKey);
+            const lv = signupLevels($('orgType').value).find(l => l.key === levelKey);
             if (lv && visibleCount(lv, Object.assign({}, hiddenSel, { [levelKey]: next }), ownSel) < 1) {
                 showError(KEEP_ONE); return;
             }
@@ -659,8 +662,7 @@
         function addOwnItem(levelKey, label) {
             label = String(label || '').trim();
             if (!label) return;
-            const t = templateFor($('orgType').value);
-            const lv = t && t.levels.find(l => l.key === levelKey);
+            const lv = signupLevels($('orgType').value).find(l => l.key === levelKey);
             const own = ownSel[levelKey] || [];
             const taken = (CATALOG.lists[lv ? lv.list : ''] || []).concat(own).map(i => i.label.toLowerCase());
             if (taken.includes(label.toLowerCase())) return;
@@ -676,7 +678,7 @@
             if (act === 'hide') toggleHideItem(lk, b.dataset.id);
             else if (act === 'unown') {
                 const keep = Object.assign({}, ownSel, { [lk]: (ownSel[lk] || []).filter(i => i.id !== b.dataset.id) });
-                const t = templateFor($('orgType').value), lv = t && t.levels.find(l => l.key === lk);
+                const lv = signupLevels($('orgType').value).find(l => l.key === lk);
                 if (lv && visibleCount(lv, hiddenSel, keep) < 1) { showError(KEEP_ONE); return; }
                 ownSel = keep; renderMulti();
             }
