@@ -679,5 +679,55 @@ window.ORG_TEMPLATES = {
         "gym"
       ]
     }
+  ],
+  "challenges": [
+    {
+      "key": "train_3_week",
+      "title": "Train 3 times a week",
+      "blurb": "Four weeks. Check in at the gym 3 days a week.",
+      "habitKey": "hit_the_gym",
+      "countKey": "gym",
+      "days": 28,
+      "target": 12,
+      "orgKinds": [
+        "gym"
+      ]
+    },
+    {
+      "key": "twenty_in_thirty",
+      "title": "20 sessions in 30 days",
+      "blurb": "Show up 20 times in 30 days, any time of day.",
+      "habitKey": "hit_the_gym",
+      "countKey": "gym",
+      "days": 30,
+      "target": 20,
+      "orgKinds": [
+        "gym"
+      ]
+    },
+    {
+      "key": "run_twice_week",
+      "title": "Run twice a week",
+      "blurb": "Four weeks. Check in a run 2 days a week.",
+      "habitKey": "run",
+      "countKey": "running",
+      "days": 28,
+      "target": 8,
+      "orgKinds": [
+        "any"
+      ]
+    },
+    {
+      "key": "stretch_most_days",
+      "title": "Stretch most days",
+      "blurb": "Three weeks. Stretch or do mobility work on 15 days.",
+      "habitKey": "stretch",
+      "countKey": "stretch",
+      "days": 21,
+      "target": 15,
+      "orgKinds": [
+        "any"
+      ]
+    }
   ]
 };

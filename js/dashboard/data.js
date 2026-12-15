@@ -104,6 +104,34 @@
             return { counts: d.counts || {} };
         },
 
+        // "Happening here": organizations/{orgId}/pulse/checkins (by day and
+        // group), pulse/tables (by week) and activity (milestones members
+        // shared, last 7 days). Kept by functions; counts and shared names only.
+        // -> { todayAll, todayByGroup, weekTables, weekSeated, weekWelcome, milestones }
+        async getPulse(orgId, today, week) {
+            const ref = orgRef(orgId);
+            const since = firebase.firestore.Timestamp.fromMillis(Date.now() - 7 * 864e5);
+            const [c, t, a] = await Promise.all([
+                ref.collection('pulse').doc('checkins').get(),
+                ref.collection('pulse').doc('tables').get(),
+                ref.collection('activity').where('createdAt', '>', since).orderBy('createdAt', 'desc').limit(5).get()]);
+            const day = ((c.data() || {}).daily || {})[today] || {};
+            const wk = ((t.data() || {}).weeks || {})[week] || {};
+            const byGroup = {};
+            Object.keys(day).forEach(k => { if (k[0] !== '_') byGroup[k] = day[k] || 0; });
+            return { todayAll: day._all || 0, todayByGroup: byGroup, weekTables: wk.tables || 0,
+                weekSeated: wk.seated || 0, weekWelcome: wk.welcome || 0,
+                milestones: a.docs.map(d => String((d.data() || {}).text || '').trim()).filter(Boolean) };
+        },
+
+        // organizations/{orgId}/challengeStats/{challengeId}, kept by functions
+        // (on_challenge_join, count_goal_checkin). Counts only.
+        // -> { joined, finished, daily: { [dateKey]: n } }
+        async getChallengeStats(orgId, challengeId) {
+            const d = (await orgRef(orgId).collection('challengeStats').doc(challengeId).get()).data() || {};
+            return { joined: d.joined || 0, finished: d.finished || 0, daily: d.daily || {} };
+        },
+
         // ── Questions members answer later ───────────────────────────
         // organizations/{orgId}.laterQuestions = ids (catalog question ids, at most 20).
         saveLaterQuestions: (orgId, ids) => orgRef(orgId).update({ laterQuestions: ids }),

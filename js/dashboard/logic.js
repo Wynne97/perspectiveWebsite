@@ -151,7 +151,68 @@
     const laterFor = (questions, templateKey) => (questions || []).filter(q =>
         (q.orgKinds || []).includes('any') || (q.orgKinds || []).includes(templateKey));
 
-    const api = { topLevels, signupLevels, isMultiTemplate, requestLine, decidedCopy, childrenOf, childGroups, laterFor, laterLabel, MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS,
+    // ── The org's challenge (Dec 14) ───────────────────────────────
+    // Catalog challenges this organization may start (content/org_challenges.json).
+    const challengesFor = (list, templateKey) => laterFor(list, templateKey);
+
+    // Date keys are 'YYYY-MM-DD', the same as members' check-ins. Plain
+    // calendar math in UTC so a time zone never shifts the day.
+    const toKey = (d) => d.toISOString().slice(0, 10);
+    const addDays = (key, n) => {
+        const d = new Date(key + 'T00:00:00Z');
+        d.setUTCDate(d.getUTCDate() + n);
+        return toKey(d);
+    };
+    // The next Monday after `today` (a week from today when it is Monday).
+    const nextMonday = (today) => {
+        const d = new Date(today + 'T00:00:00Z');
+        const ahead = ((8 - d.getUTCDay()) % 7) || 7;
+        return addDays(today, ahead);
+    };
+    // What the dashboard writes to organizations/{id}.challenge.
+    const makeChallenge = (item, startsOn) => ({
+        id: item.key + '_' + startsOn,
+        key: item.key, title: item.title, blurb: item.blurb || '',
+        habitKey: item.habitKey, countKey: item.countKey,
+        startsOn, endsOn: addDays(startsOn, item.days - 1), target: item.target,
+    });
+    // 'none' | 'upcoming' | 'running' | 'ended'
+    const challengePhase = (ch, today) => {
+        if (!ch || !ch.id) return 'none';
+        if (today < ch.startsOn) return 'upcoming';
+        if (today > ch.endsOn) return 'ended';
+        return 'running';
+    };
+    // Stopping ends it yesterday, so today's check-ins no longer count.
+    // An upcoming one is removed outright.
+    const stopChallenge = (ch, today) => challengePhase(ch, today) === 'upcoming'
+        ? null : Object.assign({}, ch, { endsOn: addDays(today, -1), stopped: true });
+
+    // ── Happening here (Dec 14): the same lines members see in the app
+    // (happeningLines in org_home.dart). Counts about people only at 5 or
+    // more; milestones are the only names, and only ones members shared.
+    // pulse = { todayAll, todayByGroup: {deptId: n}, weekSeated, weekWelcome,
+    //           milestones: [text] }; answers = joinQuestion.answers.
+    const happeningLines = (pulse, answers) => {
+        const p = pulse || {}, out = (p.milestones || []).slice(0, 3);
+        const named = (answers || [])
+            .filter(a => ((p.todayByGroup || {})[a.deptId] || 0) >= MIN_SHOWN)
+            .map(a => p.todayByGroup[a.deptId] + ' from ' + a.label + ' checked in today');
+        if (named.length) out.push(...named);
+        else if ((p.todayAll || 0) >= MIN_SHOWN) out.push(p.todayAll + ' members checked in today');
+        if ((p.weekSeated || 0) >= MIN_SHOWN) out.push(p.weekSeated + ' members sat at a table this week');
+        if ((p.weekWelcome || 0) > 0) out.push(p.weekWelcome === 1
+            ? 'A welcome table for new members this week'
+            : p.weekWelcome + ' welcome tables for new members this week');
+        return out;
+    };
+    // The Monday of a 'YYYY-MM-DD' day's week.
+    const weekKey = (key) => {
+        const d = new Date(key + 'T00:00:00Z');
+        return addDays(key, -((d.getUTCDay() + 6) % 7));
+    };
+
+    const api = { happeningLines, weekKey, challengesFor, addDays, nextMonday, makeChallenge, challengePhase, stopChallenge, topLevels, signupLevels, isMultiTemplate, requestLine, decidedCopy, childrenOf, childGroups, laterFor, laterLabel, MIN_SHOWN, countLabel, answerTotals, sectorBars, memberTiles, resolveHash, SECTIONS,
         greeting, weekLine, setupSteps };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof window !== 'undefined') { window.Dash = window.Dash || {}; window.Dash.logic = api; }

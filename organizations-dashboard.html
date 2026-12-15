@@ -106,6 +106,12 @@
                         <a class="kpi" href="#members"><b id="tNew">–</b><span>New this week</span></a>
                         <a class="kpi" href="#members"><b id="tWaiting">–</b><span>Waiting to join</span></a>
                     </div>
+                    <section class="panel" id="happeningPanel">
+                        <h2>Happening here</h2>
+                        <p class="hint">What your members see on your page in the app. It fills in as they check in, sit at
+                           tables and finish challenges. Small groups aren't counted.</p>
+                        <ul class="happening" id="happeningList"></ul>
+                    </section>
                     <section class="panel">
                         <h2>Members by place</h2>
                         <p class="hint">Groups smaller than 5 aren't shown, so no one can be singled out.</p>
@@ -152,6 +158,11 @@
                 <!-- Insights: empty until the server keeps these numbers. -->
                 <div class="sec" id="sec-insights">
                     <p class="soon-intro">We're building these now. They'll show up here on their own, with nothing to set up.</p>
+                    <section class="panel" id="challengeInsight" style="display:none">
+                        <h2 id="ciTitle">Your challenge</h2>
+                        <p class="hint" id="ciDates" style="margin-top:0"></p>
+                        <div class="kpis" id="ciTiles" style="margin-bottom:0"></div>
+                    </section>
                     <div class="soon-list">
                         <section class="panel">
                             <h2>What your members think <span class="soon">Coming next</span></h2>
@@ -177,6 +188,13 @@
                         <div class="form-row"><label for="eDescription">Short description</label><textarea id="eDescription" rows="3" maxlength="600"></textarea></div>
                         <div class="form-row"><label for="eContact">Contact email</label><input id="eContact" type="email" maxlength="120"></div>
                         <div class="actions"><button class="btn btn-primary" id="saveDetails">Save details</button></div>
+                    </section>
+                    <section class="panel">
+                        <h2>Search</h2>
+                        <div class="later-row"><div class="q"><span>Show in search in the app</span>
+                            <small>People find you by your name, location and city. Your invite link works either way.</small></div>
+                            <button type="button" class="switch" role="switch" id="listedSwitch" aria-checked="true"
+                                    aria-label="Show in search in the app"></button></div>
                     </section>
                     <p class="form-note">Adding a photo and suggesting questions are on the way.</p>
                 </div>
@@ -229,6 +247,27 @@
                         <h2>Questions members answer later</h2>
                         <p class="hint">Members get these in the app over the following days. Answering is up to them, and you only ever see how many answered.</p>
                         <div id="laterList"></div>
+                    </section>
+                    <h3 class="grp-title" id="grp-community">Your community</h3>
+                    <section class="panel" id="challengePanel">
+                        <h2>Challenge</h2>
+                        <p class="hint">Pick one for your members to do together. Their usual check-ins count, one per day.
+                           You see how many joined and finished, never who.</p>
+                        <div id="challengeNow"></div>
+                        <div id="challengeStart">
+                            <div class="form-row"><label for="challengePick">Challenge</label><select id="challengePick"></select></div>
+                            <p class="hint" id="challengeBlurb"></p>
+                            <div class="form-row"><label for="challengeDate">Starts</label><input id="challengeDate" type="date"></div>
+                            <div class="actions"><button class="btn btn-primary" id="startChallenge">Start challenge</button></div>
+                        </div>
+                    </section>
+                    <section class="panel">
+                        <h2>Welcome tables</h2>
+                        <div class="later-row"><div class="q"><span>Seat new members with regulars</span>
+                            <small>In their first two weeks, a new member who asks to be seated meets people who have been here
+                                longer and answered like them. Once each.</small></div>
+                            <button type="button" class="switch" role="switch" id="welcomeSwitch" aria-checked="true"
+                                    aria-label="Seat new members with regulars"></button></div>
                     </section>
                     <h3 class="grp-title" id="grp-billing">Billing</h3>
                     <section class="panel pay-panel" id="payPanel" style="display:none">
@@ -298,6 +337,7 @@
 <script src="https://js.stripe.com/v3/"></script>
 <script src="js/org-payments.js"></script>
 <script src="js/org-templates.js"></script>
+<script src="js/org-search.js"></script>
 <script src="js/dashboard/logic.js"></script>
 <script src="js/dashboard/data.js"></script>
 <script src="js/dashboard/data-demo.js"></script>

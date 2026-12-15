@@ -238,3 +238,11 @@ a.kpi span { color: #5f6b7d; font-weight: 500; }
     .side a.on { box-shadow: none; background: #eaf4fb; }
     .side svg { width: 21px; height: 21px; }
 }
+
+/* Happening here (Overview) */
+.happening { list-style: none; margin: 0; padding: 0; }
+.happening li { position: relative; padding: 6px 0 6px 18px; }
+.happening li::before { content: ''; position: absolute; left: 2px; top: 14px; width: 6px; height: 6px;
+    border-radius: 50%; background: #89CFF0; }
+.happening li.empty { color: #5f6b7d; padding-left: 0; }
+.happening li.empty::before { display: none; }

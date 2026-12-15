@@ -150,6 +150,26 @@
                 <input type="text" id="orgName" placeholder="e.g. Grace Community Church">
             </div>
             <div class="form-row">
+                <label>Is it one location of a franchise or chain?</label>
+                <div class="choice-row" id="chainChoice">
+                    <label class="choice"><input type="radio" name="isChain" value="no" checked> No</label>
+                    <label class="choice"><input type="radio" name="isChain" value="yes"> Yes, like Retro Fitness or Planet Fitness</label>
+                </div>
+            </div>
+            <div id="chainFields" style="display:none">
+                <div class="form-row">
+                    <label for="brandName">Which brand?</label>
+                    <input type="text" id="brandName" list="brandList" maxlength="80" placeholder="e.g. Retro Fitness">
+                    <datalist id="brandList"></datalist>
+                </div>
+                <div class="form-row">
+                    <label for="locationName">Which location?</label>
+                    <input type="text" id="locationName" maxlength="60" placeholder="e.g. Glendale">
+                    <p class="form-note">Members search the brand, then pick their location. We confirm your location with
+                       the brand before it shows under the brand. Until then members find you by your own name.</p>
+                </div>
+            </div>
+            <div class="form-row">
                 <label for="orgType">What kind of organization is it?</label>
                 <select id="orgType">
                     <option value="" disabled selected>Choose one</option>
@@ -330,6 +350,7 @@
     <script src="https://js.stripe.com/v3/"></script>
     <script src="js/org-payments.js"></script>
     <script src="js/org-templates.js"></script>
+    <script src="js/org-search.js"></script>
     <script src="js/dashboard/logic.js"></script>
     <script>
         // ⚠️ IMPORTANT: firebase-config.js must point at the APP's Firebase
@@ -605,6 +626,33 @@
             }));
 
         const orgName = () => $('orgName').value.trim();
+
+        // ── Franchise or chain (Dec 14) ──────────────────────────────────
+        // A location claims a brand; Shane confirms it (brandId is never
+        // written from here, firestore.rules). Known brands come from brands/.
+        let brands = [];   // [{ id, name }]
+        const isChain = () => (document.querySelector('input[name="isChain"]:checked') || {}).value === 'yes';
+        async function loadBrands() {
+            if (brands.length) return;
+            try {
+                const snap = await db.collection('brands').limit(200).get();
+                brands = snap.docs.map(d => ({ id: d.id, name: String((d.data() || {}).name || '') })).filter(b => b.name);
+                $('brandList').innerHTML = brands.map(b => '<option value="' + esc(b.name) + '"></option>').join('');
+            } catch (_) { /* typing a brand still works */ }
+        }
+        document.querySelectorAll('input[name="isChain"]').forEach(r => r.addEventListener('change', () => {
+            $('chainFields').style.display = isChain() ? 'block' : 'none';
+            if (isChain()) loadBrands();
+        }));
+        // 'brand:<id>' for a known brand, 'new:<name>' for one we don't have yet.
+        function brandClaim() {
+            if (!isChain()) return null;
+            const typed = $('brandName').value.trim();
+            if (!typed) return null;
+            const key = OrgSearch.normalize(typed);
+            const known = brands.find(b => OrgSearch.normalize(b.name) === key);
+            return known ? 'brand:' + known.id : 'new:' + typed.slice(0, 70);
+        }
         const promptText = () => $('joinPrompt').value.trim();
 
         // ── Hospital: each level's items, hide or add ───────────────────
@@ -710,6 +758,8 @@
             if (!orgName()) { showError('Add your organization\'s name.'); return; }
             if (!$('orgType').value) { showError('Choose what kind of organization it is.'); return; }
             if (!$('orgCity').value.trim()) { showError('Add your city or neighborhood.'); return; }
+            if (isChain() && !$('brandName').value.trim()) { showError('Add the brand, or choose No.'); return; }
+            if (isChain() && !$('locationName').value.trim()) { showError('Add which location this is.'); return; }
             if (!memberAge()) { showError('Tell us whether any members are under 18.'); return; }
             if (questionKind !== $('orgType').value) questionEdited = false;
             if (isMulti($('orgType').value)) {
@@ -881,7 +931,12 @@
             // approval, hidden and ownItems later (firestore.rules).
             const hidden = {};
             Object.keys(hiddenSel).forEach(k => { if (hiddenSel[k].length) hidden[k] = hiddenSel[k]; });
-            const extra = { template: kind, approval: approvalFor(kind) };
+            const extra = { template: kind, approval: approvalFor(kind), listed: true };
+            // Found by name, location, city and brand (js/org-search.js).
+            const location = isChain() ? $('locationName').value.trim() : '';
+            const claim = brandClaim();
+            extra.searchKeys = OrgSearch.searchKeys(name, location, city, isChain() ? $('brandName').value.trim() : '');
+            if (claim) { extra.brandClaim = claim; extra.locationName = location; }
             if (multi) {
                 extra.hidden = hidden;
                 extra.ownItems = Object.assign({}, ownSel);

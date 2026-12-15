@@ -256,6 +256,92 @@
         renderLater(ctx);
     }
 
+    // ── Your community: the challenge and welcome tables ───────────
+    // Local date, the same day members' check-ins are filed under.
+    const localToday = () => {
+        const d = new Date(), two = (n) => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+    };
+    const niceDay = (key) => new Date(key + 'T12:00:00').toLocaleDateString(undefined,
+        { weekday: 'short', month: 'short', day: 'numeric' });
+    let stopArmed = false;
+
+    function challengeList(ctx) {
+        return ctx.logic.challengesFor(ctx.catalog.challenges, ctx.template().key);
+    }
+    function renderChallenge(ctx) {
+        const list = challengeList(ctx);
+        const ch = ctx.org.challenge, today = localToday();
+        const phase = ctx.logic.challengePhase(ch, today);
+        $('challengePanel').style.display = list.length ? 'block' : 'none';
+        const live = phase === 'upcoming' || phase === 'running';
+        $('challengeStart').style.display = live ? 'none' : 'block';
+        stopArmed = false;
+        if (live) {
+            const when = phase === 'upcoming'
+                ? 'Starts ' + niceDay(ch.startsOn) + ', ends ' + niceDay(ch.endsOn) + '.'
+                : 'Running until ' + niceDay(ch.endsOn) + '.';
+            $('challengeNow').innerHTML = '<div class="later-row"><div class="q"><span>' + esc(ch.title) + '</span><small>' +
+                esc(when) + ' Members join it in the app.</small></div>' +
+                '<button type="button" class="btn btn-secondary" id="stopChallenge" style="color:inherit">' +
+                (phase === 'upcoming' ? 'Cancel' : 'Stop') + '</button></div>';
+        } else {
+            $('challengeNow').innerHTML = phase === 'ended'
+                ? '<p class="hint">' + esc(ch.title) + ' ended ' + esc(niceDay(ch.endsOn)) + '. Start another below.</p>' : '';
+            $('challengePick').innerHTML = list.map(c => '<option value="' + esc(c.key) + '">' + esc(c.title) + '</option>').join('');
+            $('challengeDate').min = today;
+            if (!$('challengeDate').value || $('challengeDate').value < today) $('challengeDate').value = ctx.logic.nextMonday(today);
+            renderBlurb(ctx);
+        }
+    }
+    function renderBlurb(ctx) {
+        const item = challengeList(ctx).find(c => c.key === $('challengePick').value);
+        $('challengeBlurb').textContent = item ? item.blurb + ' Finishing takes ' + item.target + ' check-in days.' : '';
+    }
+    async function startChallenge(ctx) {
+        const item = challengeList(ctx).find(c => c.key === $('challengePick').value);
+        const start = $('challengeDate').value, today = localToday();
+        if (!item) { Dash.showError('Choose a challenge.'); return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || start < today) { Dash.showError('Choose a start date from today on.'); return; }
+        const challenge = ctx.logic.makeChallenge(item, start);
+        $('startChallenge').disabled = true;
+        try {
+            await ctx.data.updateOrg(ctx.org.id, { challenge });
+            ctx.org.challenge = challenge;
+            renderChallenge(ctx);
+            Dash.showOk('Started. Members see it on your page in the app.');
+        } catch (e) { Dash.showError('Could not start it: ' + (e.message || e)); }
+        finally { $('startChallenge').disabled = false; }
+    }
+    async function stopChallenge(ctx, btn) {
+        if (!stopArmed) { stopArmed = true; btn.textContent = 'Tap again to confirm'; return; }
+        const challenge = ctx.logic.stopChallenge(ctx.org.challenge, localToday());
+        btn.disabled = true;
+        try {
+            await ctx.data.updateOrg(ctx.org.id, { challenge });
+            ctx.org.challenge = challenge;
+            renderChallenge(ctx);
+            Dash.showOk(challenge ? 'Stopped. Check-ins from today on don\'t count toward it.' : 'Cancelled.');
+        } catch (e) {
+            btn.disabled = false;
+            Dash.showError('Could not stop it: ' + (e.message || e));
+        }
+    }
+    function renderWelcome(ctx) {
+        $('welcomeSwitch').setAttribute('aria-checked', String(ctx.org.welcomeTables !== false));
+    }
+    async function toggleWelcome(ctx) {
+        const value = ctx.org.welcomeTables === false;
+        $('welcomeSwitch').disabled = true;
+        try {
+            await ctx.data.updateOrg(ctx.org.id, { welcomeTables: value });
+            ctx.org.welcomeTables = value;
+            renderWelcome(ctx);
+            Dash.showOk(value ? 'Welcome tables are on.' : 'Welcome tables are off. New members are seated like everyone else.');
+        } catch (e) { Dash.showError('Could not save: ' + (e.message || e)); }
+        finally { $('welcomeSwitch').disabled = false; }
+    }
+
     Dash.section({
         id: 'settings',
         init(ctx) {
@@ -301,6 +387,13 @@
                 const b = e.target.closest && e.target.closest('button[data-q]');
                 if (b && !b.disabled) toggleLater(ctx, b.dataset.q, b);
             });
+            $('challengePick').addEventListener('change', () => renderBlurb(ctx));
+            $('startChallenge').addEventListener('click', () => startChallenge(ctx));
+            $('challengeNow').addEventListener('click', (e) => {
+                const b = e.target.closest && e.target.closest('#stopChallenge');
+                if (b && !b.disabled) stopChallenge(ctx, b);
+            });
+            $('welcomeSwitch').addEventListener('click', () => toggleWelcome(ctx));
             // Email confirmation (after payment).
             $('sendVerify').addEventListener('click', async () => {
                 try {
@@ -332,6 +425,8 @@
             renderItems(ctx);
             renderChildren(ctx);
             renderLater(ctx);
+            renderChallenge(ctx);
+            renderWelcome(ctx);
             $('accountEmail').textContent = user.email || '';
             $('verifyBox').style.display = user.emailVerified ? 'none' : 'block';
             $('verifyEmail').textContent = user.email || '';

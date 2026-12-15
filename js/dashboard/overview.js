@@ -139,6 +139,20 @@
         $('placeTotal').textContent = answers.length ? 'Answered your question: ' + L.answerTotals(counts) : '';
     }
 
+    async function loadHappening(ctx) {
+        const d = new Date(), two = (n) => String(n).padStart(2, '0');
+        const today = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+        try {
+            const pulse = await ctx.data.getPulse(ctx.org.id, today, ctx.logic.weekKey(today));
+            const lines = ctx.logic.happeningLines(pulse, (ctx.org.joinQuestion || {}).answers);
+            $('happeningList').innerHTML = lines.length
+                ? lines.map(l => '<li>' + esc(l) + '</li>').join('')
+                : '<li class="empty">Nothing yet this week. Starting a challenge (Settings) gives members a reason to check in.</li>';
+        } catch (_) {
+            $('happeningList').innerHTML = '<li class="empty">Could not load this. Reload to try again.</li>';
+        }
+    }
+
     async function loadOtherOrgs(ctx) {
         const org = ctx.org;
         try {
@@ -176,6 +190,7 @@
         async load(ctx) {
             renderStatus(ctx);
             loadOtherOrgs(ctx);
+            loadHappening(ctx);
             renderNeeds(ctx);
             await Promise.all([
                 loadTiles(ctx).then(() => renderNeeds(ctx)),

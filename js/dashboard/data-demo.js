@@ -74,6 +74,9 @@
         getCommunityMemberCount: (o) => wait(o.communityId ? members.filter(m => m.status === 'approved').length : 0),
         getPlaceCounts: () => wait(JSON.parse(JSON.stringify(places))),
         getLaterStats: () => wait(JSON.parse(JSON.stringify(later))),
+        getChallengeStats: () => wait({ joined: 23, finished: 4, daily: {} }),
+        getPulse: () => wait({ todayAll: 14, todayByGroup: {}, weekTables: 4, weekSeated: 13, weekWelcome: 1,
+            milestones: ['Marcus finished Train 3 times a week.'] }),
         saveLaterQuestions: (id, ids) => { org.laterQuestions = ids.slice(); return wait(); },
         saveJoinQuestion(o, d, prompt, list) {
             const answers = list.map((a, i) => {

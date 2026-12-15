@@ -146,3 +146,44 @@ test('decidedCopy: an approved move says they moved', () => {
   eq(decidedCopy('remove', false), 'Removed.');
   eq(decidedCopy('other', false), 'Done.');
 });
+
+const L = require('../../js/dashboard/logic.js');
+test('challenge dates', () => {
+  eq(L.nextMonday('2026-12-14'), '2026-12-21'); // a Monday: the next one
+  eq(L.nextMonday('2026-12-16'), '2026-12-21');
+  eq(L.nextMonday('2026-12-20'), '2026-12-21'); // Sunday
+  eq(L.addDays('2026-12-21', 27), '2027-01-17');
+});
+test('makeChallenge copies the catalog and sets the end', () => {
+  const item = { key: 'train_3_week', title: 'Train 3 times a week', blurb: 'b', habitKey: 'hit_the_gym',
+                 countKey: 'gym', days: 28, target: 12, orgKinds: ['gym'] };
+  const ch = L.makeChallenge(item, '2026-12-21');
+  eq(ch, { id: 'train_3_week_2026-12-21', key: 'train_3_week', title: 'Train 3 times a week', blurb: 'b',
+           habitKey: 'hit_the_gym', countKey: 'gym', startsOn: '2026-12-21', endsOn: '2027-01-17', target: 12 });
+  eq(L.challengePhase(ch, '2026-12-20'), 'upcoming');
+  eq(L.challengePhase(ch, '2027-01-17'), 'running');
+  eq(L.challengePhase(ch, '2027-01-18'), 'ended');
+  eq(L.challengePhase(null, '2027-01-18'), 'none');
+});
+test('stopping ends it yesterday, or removes one not started', () => {
+  const ch = { id: 'x', startsOn: '2026-12-21', endsOn: '2027-01-17' };
+  eq(L.stopChallenge(ch, '2026-12-20'), null);
+  eq(L.stopChallenge(ch, '2027-01-02'), { id: 'x', startsOn: '2026-12-21', endsOn: '2027-01-01', stopped: true });
+});
+test('challengesFor filters by kind', () => {
+  const list = [{ key: 'a', orgKinds: ['gym'] }, { key: 'b', orgKinds: ['any'] }, { key: 'c', orgKinds: ['school'] }];
+  eq(L.challengesFor(list, 'gym').map(c => c.key), ['a', 'b']);
+});
+
+test('happeningLines matches the app', () => {
+  const answers = [{ label: 'Early morning', deptId: 'd1' }, { label: 'Evening', deptId: 'd2' }];
+  eq(L.happeningLines({ todayAll: 14, todayByGroup: { d1: 9, d2: 3 }, weekSeated: 11, weekWelcome: 1,
+    milestones: ['Marcus finished Train 3 times a week.'] }, answers), [
+    'Marcus finished Train 3 times a week.', '9 from Early morning checked in today',
+    '11 members sat at a table this week', 'A welcome table for new members this week']);
+  eq(L.happeningLines({ todayAll: 6, todayByGroup: { d1: 3, d2: 3 } }, answers), ['6 members checked in today']);
+  eq(L.happeningLines({ todayAll: 4, weekSeated: 4 }, answers), []);
+});
+test('weekKey is the Monday', () => {
+  eq(L.weekKey('2026-12-20'), '2026-12-14'); eq(L.weekKey('2026-12-14'), '2026-12-14'); eq(L.weekKey('2027-01-01'), '2026-12-28');
+});
