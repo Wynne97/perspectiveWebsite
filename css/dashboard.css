@@ -246,3 +246,53 @@ a.kpi span { color: #5f6b7d; font-weight: 500; }
     border-radius: 50%; background: #89CFF0; }
 .happening li.empty { color: #5f6b7d; padding-left: 0; }
 .happening li.empty::before { display: none; }
+
+/* Sample data banner (demo organizations) */
+.sample-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; background: #fff8e6; border: 1px solid #f0d58c;
+    color: #5a4500; font-size: 0.92rem; }
+.sample-banner button { border: 1px solid #c9a63e; background: #fff; color: #5a4500; border-radius: 8px;
+    padding: 6px 12px; font: inherit; cursor: pointer; }
+.sample-banner.off { background: #f5f9ff; border-color: #d7dde5; color: #33415c; }
+.sample-banner.off button { border-color: #b8c4d6; color: #1B2A4E; }
+
+/* What iPerspective does (Overview) */
+.values h2 { margin-bottom: 14px; }
+.values-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.values-grid > div { background: #f5f9ff; border-radius: 12px; padding: 14px; }
+.values-grid b { display: block; color: #1B2A4E; margin-bottom: 4px; }
+.values-grid span { color: #4a5568; font-size: 0.9rem; line-height: 1.45; }
+.values-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.values-split h3 { font-size: 0.95rem; margin: 0 0 6px; color: #1B2A4E; }
+.values-split ul { margin: 0; padding-left: 18px; color: #4a5568; font-size: 0.9rem; line-height: 1.6; }
+.values-foot { margin: 14px 0 0; font-family: Poppins, sans-serif; font-weight: 600; color: #1B2A4E; }
+@media (max-width: 640px) {
+    .values-grid, .values-split { grid-template-columns: 1fr; }
+}
+
+/* Insights: your members, ask your members, your polls */
+.pick-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.pick { border: 1px solid #d7dde5; background: #fff; color: #33415c; border-radius: 999px; padding: 6px 12px;
+    font: inherit; font-size: 0.85rem; cursor: pointer; }
+.pick.on { background: #1B2A4E; border-color: #1B2A4E; color: #fff; }
+.pick small { opacity: 0.7; margin-left: 4px; }
+.makeup-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.makeup-cols h3 { font-size: 0.9rem; margin: 0 0 8px; color: #1B2A4E; }
+.makeup-cols .bar { grid-template-columns: minmax(0, 1fr) 70px 34px; gap: 8px; font-size: 0.85rem; }
+.makeup-cols .bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.makeup-total { font-family: Poppins, sans-serif; font-size: 1.6rem; font-weight: 700; color: #1B2A4E; margin: 0 0 12px; }
+.makeup-total small { font-family: Inter, sans-serif; font-size: 0.85rem; font-weight: 400; color: #5f6b7d; margin-left: 6px; }
+.target-group small { display: block; color: #5f6b7d; font-size: 0.8rem; }
+.opt-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.opt-row input { flex: 1; }
+.opt-row button { border: none; background: none; color: #8a94a6; cursor: pointer; font-size: 1.1rem; }
+.reach { font-weight: 600; color: #1B2A4E; }
+.reach.low { color: #b26a00; }
+.poll { border-top: 1px solid #edf0f4; padding: 14px 0; }
+.poll:first-child { border-top: none; padding-top: 0; }
+.poll-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.poll-head b { color: #1B2A4E; }
+.poll .meta { color: #5f6b7d; font-size: 0.82rem; margin: 2px 0 8px; }
+.poll h4 { font-size: 0.82rem; margin: 10px 0 6px; color: #5f6b7d; font-weight: 600; }
+@media (max-width: 760px) { .makeup-cols { grid-template-columns: 1fr; } }
+.optional { font-weight: 400; color: #8a94a6; }

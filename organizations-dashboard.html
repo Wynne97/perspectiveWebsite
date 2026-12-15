@@ -82,6 +82,7 @@
             </nav>
 
             <div class="content">
+                <div class="sample-banner" id="sampleBanner" style="display:none"></div>
                 <!-- Overview -->
                 <div class="sec" id="sec-overview">
                     <section class="hello" id="helloPanel">
@@ -111,6 +112,37 @@
                         <p class="hint">What your members see on your page in the app. It fills in as they check in, sit at
                            tables and finish challenges. Small groups aren't counted.</p>
                         <ul class="happening" id="happeningList"></ul>
+                    </section>
+                    <section class="panel values" id="valuesPanel">
+                        <h2 id="valuesTitle">What iPerspective does for your members</h2>
+                        <div class="values-grid">
+                            <div><b>They meet the people who train when they do</b>
+                                <span>Members answer when they train and a few questions about themselves. Each night,
+                                    anyone who asks gets a table: a small group chat with members like them, for one
+                                    reason they can see. From there, they meet up on the gym floor.</span></div>
+                            <div><b>New members get a welcome table</b>
+                                <span>In their first two weeks, newcomers get a table with people who have been here
+                                    longer. The first weeks are when people decide whether a gym is theirs.</span></div>
+                            <div><b>Your challenge gets people showing up together</b>
+                                <span>You pick it. Members join with one tap and their usual check-ins count.
+                                    Finishing is shared with the gym, if they choose.</span></div>
+                            <div><b>Your gym feels alive in their pocket</b>
+                                <span>Happening here fills itself from what members do: check-ins, tables, finishes.
+                                    Nobody has to post.</span></div>
+                        </div>
+                        <div class="values-split">
+                            <div><h3>What you see</h3>
+                                <ul><li>Members by group, and who is joining</li>
+                                    <li>How members are connecting at tables</li>
+                                    <li>Your challenge: joined, checking in, finished</li>
+                                    <li>How your members answer your questions, by group</li></ul></div>
+                            <div><h3>What we never do</h3>
+                                <ul><li>Show you one member's answers or check-ins</li>
+                                    <li>Show any group smaller than 5</li>
+                                    <li>Let anyone, you included, send ads or promos to members</li>
+                                    <li>Use members' data to sell ads or target them with marketing</li></ul></div>
+                        </div>
+                        <p class="values-foot">Grow your community correctly.</p>
                     </section>
                     <section class="panel">
                         <h2>Members by place</h2>
@@ -157,7 +189,41 @@
 
                 <!-- Insights: empty until the server keeps these numbers. -->
                 <div class="sec" id="sec-insights">
-                    <p class="soon-intro">We're building these now. They'll show up here on their own, with nothing to set up.</p>
+                    <section class="panel" id="makeupPanel">
+                        <h2>Your members</h2>
+                        <p class="hint" style="margin-top:0">Who your members are, by when they train. From what they chose to
+                           show on their profile. Groups smaller than 5 aren't shown, and gender, nationality and religion
+                           are never used.</p>
+                        <div class="pick-row" id="makeupGroups"></div>
+                        <div id="makeupBody"><p class="hint">Loading...</p></div>
+                    </section>
+                    <section class="panel" id="askPanel">
+                        <h2>Ask your members</h2>
+                        <p class="hint" style="margin-top:0">One question a week, to everyone or the part of your gym you pick.
+                           It shows in their app as a question from you, and they see the results too. We review each
+                           poll before it goes out, usually within a day.</p>
+                        <div class="form-row"><label for="askPrompt">Your question</label>
+                            <input id="askPrompt" maxlength="140" placeholder="e.g. Which class should we add next?"></div>
+                        <div class="form-row"><label>Answers</label><div id="askOptions"></div>
+                            <button type="button" class="pick" id="askAddOption">+ Add an answer</button></div>
+                        <div class="form-row"><label>Who it's for <span class="optional">(pick none for everyone)</span></label>
+                            <div class="target-group"><small>When they train</small><div class="pick-row" data-target="groups" id="tGroups"></div></div>
+                            <div class="target-group"><small>Age</small><div class="pick-row" data-target="ages" id="tAges"></div></div>
+                            <div class="target-group"><small>Interests</small><div class="pick-row" data-target="interests" id="tInterests"></div></div>
+                            <div class="target-group"><small>Neighborhood</small><div class="pick-row" data-target="cities" id="tCities"></div></div>
+                        </div>
+                        <p class="reach" id="askReach"></p>
+                        <div class="actions"><button class="btn btn-primary" id="askSend">Send for review</button></div>
+                    </section>
+                    <section class="panel" id="pollsPanel">
+                        <h2>Your polls</h2>
+                        <div id="pollsList"><p class="hint" style="margin:0">Your polls and their results show here.</p></div>
+                    </section>
+                    <p class="soon-intro" id="soonIntro">We're building these now. They'll show up here on their own, with nothing to set up.</p>
+                    <section class="panel" id="connectInsight" style="display:none">
+                        <h2>Connections across your gym</h2>
+                        <div class="kpis" id="ciConnect" style="margin-bottom:0"></div>
+                    </section>
                     <section class="panel" id="challengeInsight" style="display:none">
                         <h2 id="ciTitle">Your challenge</h2>
                         <p class="hint" id="ciDates" style="margin-top:0"></p>
@@ -341,10 +407,12 @@
 <script src="js/dashboard/logic.js"></script>
 <script src="js/dashboard/data.js"></script>
 <script src="js/dashboard/data-demo.js"></script>
+<script src="js/dashboard/sample.js"></script>
 <script src="js/dashboard/core.js"></script>
 <script src="js/dashboard/overview.js"></script>
 <script src="js/dashboard/members.js"></script>
 <script src="js/dashboard/insights.js"></script>
+<script src="js/dashboard/ask.js"></script>
 <script src="js/dashboard/page.js"></script>
 <script src="js/dashboard/settings.js"></script>
 <script src="js/dashboard/billing.js"></script>

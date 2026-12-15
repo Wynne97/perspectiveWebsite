@@ -10,7 +10,32 @@
         return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
     };
 
+    // Demo organizations only (js/dashboard/sample.js): what these panels
+    // show once members are active. Real orgs keep the "coming next" panels.
+    function renderSamplePanels(ctx) {
+        const S = Dash.sample, on = !!(S && S.on);
+        $('connectInsight').style.display = on ? 'block' : 'none';
+        $('soonIntro').style.display = on ? 'none' : 'block';
+        document.querySelectorAll('#sec-insights .soon-list').forEach(el => { el.style.display = on ? 'none' : ''; });
+        if (!on) return;
+        const c = S.connections();
+        $('ciConnect').innerHTML = [[c.met, 'Members who met someone new'], [c.across, 'Met someone from another time'],
+            [c.welcomed, 'New members welcomed']].map(t => '<div class="kpi"><b>' + esc(String(t[0])) + '</b><span>' +
+            esc(t[1]) + '</span></div>').join('');
+    }
+
     async function loadChallenge(ctx) {
+        renderSamplePanels(ctx);
+        const sampleCh = Dash.sample && Dash.sample.on ? Dash.sample.challenge(ctx.org.challenge) : null;
+        if (sampleCh) {
+            $('challengeInsight').style.display = 'block';
+            $('ciTitle').textContent = sampleCh.title;
+            $('ciDates').textContent = 'Week 3 of 4.';
+            const s = Dash.sample.challengeStats();
+            $('ciTiles').innerHTML = [[s.joined, 'Joined'], [s.daily[localToday()], 'Checked in today'], [s.finished, 'Finished']]
+                .map(t => '<div class="kpi"><b>' + esc(String(t[0])) + '</b><span>' + esc(t[1]) + '</span></div>').join('');
+            return;
+        }
         const ch = ctx.org.challenge, today = localToday();
         const phase = ctx.logic.challengePhase(ch, today);
         $('challengeInsight').style.display = phase === 'none' ? 'none' : 'block';

@@ -101,7 +101,8 @@
             throw e;
         }
         const now = Date.now();
-        const t = L.memberTiles(members, now);
+        let t = L.memberTiles(members, now);
+        if (Dash.sample && Dash.sample.on) t = Object.assign({}, t, Dash.sample.tiles);
         tiles = t; memberCount = count;
         $('tMembers').textContent = L.countLabel(count);
         $('tNew').textContent = L.countLabel(t.newThisWeek);
@@ -137,6 +138,21 @@
             return bar(a.label, n < L.MIN_SHOWN ? 0 : Math.round(100 * n / max), L.countLabel(n));
         }).join('') : '<p class="empty">Add your question in <a href="#settings/joining">Settings</a> to see where members fit.</p>';
         $('placeTotal').textContent = answers.length ? 'Answered your question: ' + L.answerTotals(counts) : '';
+    }
+
+    // Demo organizations: say plainly that these are sample numbers, and
+    // switch to the real ones (js/dashboard/sample.js).
+    function renderSample(ctx) {
+        const S = Dash.sample, box = $('sampleBanner');
+        if (!S || !ctx.org.demo) { box.style.display = 'none'; return; }
+        box.style.display = 'flex';
+        box.className = 'sample-banner' + (S.on ? '' : ' off');
+        box.innerHTML = S.on
+            ? '<span><b>Sample data.</b> This is what ' + esc(ctx.org.organizationName || 'your gym') +
+              ' looks like about a month in. Real numbers replace it as members join.</span>' +
+              '<button type="button" id="sampleToggle">Show real numbers</button>'
+            : '<span>Showing your real numbers.</span><button type="button" id="sampleToggle">Show sample data</button>';
+        $('sampleToggle').onclick = () => S.setOff(S.on);
     }
 
     async function loadHappening(ctx) {
@@ -189,6 +205,8 @@
         },
         async load(ctx) {
             renderStatus(ctx);
+            renderSample(ctx);
+            $('valuesTitle').textContent = 'What iPerspective does for ' + (ctx.org.organizationName || 'your members');
             loadOtherOrgs(ctx);
             loadHappening(ctx);
             renderNeeds(ctx);

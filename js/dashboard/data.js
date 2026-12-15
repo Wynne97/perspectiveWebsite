@@ -9,6 +9,7 @@
 (function () {
     const PAY = window.ORG_PAYMENTS || {};
     const DECIDE_URL = PAY.decideMemberUrl || 'https://us-central1-iperspective-app.cloudfunctions.net/decide_member';
+    const OWNER_URL = PAY.orgOwnerUrl || 'https://us-central1-iperspective-app.cloudfunctions.net/org_owner';
     let auth = null, db = null;
 
     const millis = (t) => t == null ? null : typeof t === 'number' ? t
@@ -102,6 +103,29 @@
         async getLaterStats(orgId) {
             const d = (await orgRef(orgId).collection('stats').doc('later').get()).data() || {};
             return { counts: d.counts || {} };
+        },
+
+        // ── Owner tools (functions/organizations/org_owner.py) ────────
+        // action: makeup -> { total, all, groups: { gid: { total, small, ages, interests, cities } } }
+        //         (each list is [[label, n]], every n 5 or more)
+        //         audience { target } -> { count, enough, min }
+        //         submit_poll { prompt, options, target } -> { pollId, audienceCount }
+        async callOwner(orgId, action, extra) {
+            const { res, data } = await post(OWNER_URL, { data: Object.assign({ orgId, action }, extra || {}) });
+            if (!res.ok || data.error) throw new Error((data.error && data.error.message) || 'That did not go through. Try again.');
+            return data.result || {};
+        },
+        // organizations/{orgId}/polls, newest first (owner only).
+        // -> [{ id, prompt, options: [{id, text}], target, audienceCount, status, reason, sentTo, createdAt }]
+        async listPolls(orgId) {
+            const snap = await orgRef(orgId).collection('polls').orderBy('createdAt', 'desc').limit(20).get();
+            return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), {
+                createdAt: d.data().createdAt && d.data().createdAt.toMillis ? d.data().createdAt.toMillis() : null }));
+        },
+        // organizations/{orgId}/pollResults/{pollId}: small groups already hidden.
+        // -> { total, enough, options: { oid: n }, groups: { gid: { total, options } | { small } }, splitHidden }
+        async getPollResults(orgId, pollId) {
+            return (await orgRef(orgId).collection('pollResults').doc(pollId).get()).data() || { total: 0, enough: false };
         },
 
         // "Happening here": organizations/{orgId}/pulse/checkins (by day and
