@@ -79,7 +79,8 @@
             milestones: ['Marcus finished Train 3 times a week.'] }),
         saveLaterQuestions: (id, ids) => { org.laterQuestions = ids.slice(); return wait(); },
         callOwner: (id, action) => wait(action === 'makeup' ? { total: 0, all: { total: 0, small: true, ages: [], interests: [], cities: [] }, groups: {} }
-            : action === 'audience' ? { count: 0, enough: false, min: 20 } : { pollId: 'p' + Date.now() }),
+            : action === 'audience' ? { count: 0, enough: false, min: 20 }
+            : action === 'neighborhood' ? { total: 0, small: true, cities: [org.city] } : { pollId: 'p' + Date.now() }),
         listPolls: () => wait([]),
         getPollResults: () => wait({ total: 0, enough: false }),
         saveJoinQuestion(o, d, prompt, list) {

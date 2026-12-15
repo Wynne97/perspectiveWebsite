@@ -277,6 +277,7 @@ a.kpi span { color: #5f6b7d; font-weight: 500; }
 .pick.on { background: #1B2A4E; border-color: #1B2A4E; color: #fff; }
 .pick small { opacity: 0.7; margin-left: 4px; }
 .makeup-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+#makeupBody .makeup-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .makeup-cols h3 { font-size: 0.9rem; margin: 0 0 8px; color: #1B2A4E; }
 .makeup-cols .bar { grid-template-columns: minmax(0, 1fr) 70px 34px; gap: 8px; font-size: 0.85rem; }
 .makeup-cols .bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -296,3 +297,5 @@ a.kpi span { color: #5f6b7d; font-weight: 500; }
 .poll h4 { font-size: 0.82rem; margin: 10px 0 6px; color: #5f6b7d; font-weight: 600; }
 @media (max-width: 760px) { .makeup-cols { grid-template-columns: 1fr; } }
 .optional { font-weight: 400; color: #8a94a6; }
+#nbPanel .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+@media (max-width: 760px) { #nbPanel .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

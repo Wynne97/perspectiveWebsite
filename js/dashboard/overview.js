@@ -148,11 +148,37 @@
         box.style.display = 'flex';
         box.className = 'sample-banner' + (S.on ? '' : ' off');
         box.innerHTML = S.on
-            ? '<span><b>Sample data.</b> This is what ' + esc(ctx.org.organizationName || 'your gym') +
-              ' looks like about a month in. Real numbers replace it as members join.</span>' +
-              '<button type="button" id="sampleToggle">Show real numbers</button>'
-            : '<span>Showing your real numbers.</span><button type="button" id="sampleToggle">Show sample data</button>';
-        $('sampleToggle').onclick = () => S.setOff(S.on);
+            ? '<span><b>Preview with sample data.</b> This is what ' + esc(ctx.org.organizationName || 'your gym') +
+              ' looks like about a month in.</span><button type="button" id="sampleToggle">Back to real numbers</button>'
+            : '<span>These are your real numbers. They grow as members join and use the app.</span>' +
+              '<button type="button" id="sampleToggle">Preview a month in</button>';
+        $('sampleToggle').onclick = () => S.setPreview(!S.on);
+    }
+
+    // Your neighborhood on iPerspective: real people near the gym, counts
+    // only (org_owner "neighborhood"). The reason a new gym isn't empty.
+    async function loadNeighborhood(ctx) {
+        const list = (rows) => (rows || []).map(([label, n]) => '<div class="bar"><span title="' + esc(label) + '">' +
+            esc(String(label).replace(/, [A-Z]{2}$/, '')) + '</span><i style="width:' +
+            Math.round(100 * n / Math.max(...rows.map(r => r[1]))) + '%"></i><em>' + n + '</em></div>').join('');
+        try {
+            const nb = await ctx.data.callOwner(ctx.org.id, 'neighborhood');
+            const where = (nb.cities || []).map(c => c.replace(/, [A-Z]{2}$/, '')).join(', ');
+            $('nbWhere').textContent = where ? 'In ' + where + '. ' : '';
+            if (nb.small) {
+                $('nbBody').innerHTML = '<p class="hint" style="margin:0">Fewer than 5 people on iPerspective here so far. ' +
+                    'This fills in as your neighborhood joins.</p>';
+                return;
+            }
+            const tiles = [[nb.total, 'people on iPerspective'], [nb.gym || 'Fewer than 5', 'have a gym habit'],
+                [nb.weekPeople || 'Fewer than 5', 'active at tables this week'], [nb.joined || 'Fewer than 5', 'already joined you']];
+            $('nbBody').innerHTML = '<div class="kpis">' + tiles.map(t => '<div class="kpi"><b>' + esc(String(t[0])) +
+                '</b><span>' + esc(t[1]) + '</span></div>').join('') + '</div>' +
+                '<div class="makeup-cols"><div><h3>Neighborhood</h3>' + list(nb.byCity) + '</div><div><h3>Age</h3>' +
+                list(nb.ages) + '</div><div><h3>Interests</h3>' + list(nb.interests) + '</div></div>';
+        } catch (e) {
+            $('nbBody').innerHTML = '<p class="hint" style="margin:0">Could not load this. Reload to try again.</p>';
+        }
     }
 
     async function loadHappening(ctx) {
@@ -209,6 +235,7 @@
             $('valuesTitle').textContent = 'What iPerspective does for ' + (ctx.org.organizationName || 'your members');
             loadOtherOrgs(ctx);
             loadHappening(ctx);
+            loadNeighborhood(ctx);
             renderNeeds(ctx);
             await Promise.all([
                 loadTiles(ctx).then(() => renderNeeds(ctx)),

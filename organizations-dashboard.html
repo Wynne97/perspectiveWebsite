@@ -113,6 +113,13 @@
                            tables and finish challenges. Small groups aren't counted.</p>
                         <ul class="happening" id="happeningList"></ul>
                     </section>
+                    <section class="panel" id="nbPanel">
+                        <h2>Your neighborhood on iPerspective</h2>
+                        <p class="hint"><span id="nbWhere"></span>Real people near you who use iPerspective. Counts only,
+                           adults only, groups of 5 or more. They can find you in search, and your invite link brings
+                           them straight in.</p>
+                        <div id="nbBody"><p class="hint" style="margin:0">Loading...</p></div>
+                    </section>
                     <section class="panel values" id="valuesPanel">
                         <h2 id="valuesTitle">What iPerspective does for your members</h2>
                         <div class="values-grid">
@@ -191,29 +198,32 @@
                 <div class="sec" id="sec-insights">
                     <section class="panel" id="makeupPanel">
                         <h2>Your members</h2>
-                        <p class="hint" style="margin-top:0">Who your members are, by when they train. From what they chose to
-                           show on their profile. Groups smaller than 5 aren't shown, and gender, nationality and religion
-                           are never used.</p>
+                        <p class="hint" style="margin-top:0">Who your members are, by when they train: age, occupation,
+                           interests and neighborhood, from what they chose to show on their profile. Groups smaller than 5
+                           aren't shown, and gender, nationality and religion are never used.</p>
                         <div class="pick-row" id="makeupGroups"></div>
                         <div id="makeupBody"><p class="hint">Loading...</p></div>
                     </section>
                     <section class="panel" id="askPanel">
                         <h2>Ask your members</h2>
-                        <p class="hint" style="margin-top:0">One question a week, to everyone or the part of your gym you pick.
-                           It shows in their app as a question from you, and they see the results too. We review each
-                           poll before it goes out, usually within a day.</p>
+                        <p class="hint" style="margin-top:0">Ask everyone, or the part of your gym you pick: by when they
+                           train, their communities, or how they answered one of your earlier polls. It goes out right away
+                           and shows in their app as a question from you, and they see the results too. Each member gets at
+                           most 3 of your polls a week, and a poll needs at least 20 people so no one is singled out.</p>
                         <div class="form-row"><label for="askPrompt">Your question</label>
                             <input id="askPrompt" maxlength="140" placeholder="e.g. Which class should we add next?"></div>
                         <div class="form-row"><label>Answers</label><div id="askOptions"></div>
                             <button type="button" class="pick" id="askAddOption">+ Add an answer</button></div>
                         <div class="form-row"><label>Who it's for <span class="optional">(pick none for everyone)</span></label>
                             <div class="target-group"><small>When they train</small><div class="pick-row" data-target="groups" id="tGroups"></div></div>
+                            <div class="target-group"><small>How they answered an earlier poll</small><div class="pick-row" data-target="answers" id="tAnswers"></div></div>
                             <div class="target-group"><small>Age</small><div class="pick-row" data-target="ages" id="tAges"></div></div>
+                            <div class="target-group"><small>Occupation</small><div class="pick-row" data-target="occupations" id="tOccupations"></div></div>
                             <div class="target-group"><small>Interests</small><div class="pick-row" data-target="interests" id="tInterests"></div></div>
                             <div class="target-group"><small>Neighborhood</small><div class="pick-row" data-target="cities" id="tCities"></div></div>
                         </div>
                         <p class="reach" id="askReach"></p>
-                        <div class="actions"><button class="btn btn-primary" id="askSend">Send for review</button></div>
+                        <div class="actions"><button class="btn btn-primary" id="askSend">Send poll</button></div>
                     </section>
                     <section class="panel" id="pollsPanel">
                         <h2>Your polls</h2>
@@ -254,6 +264,15 @@
                         <div class="form-row"><label for="eDescription">Short description</label><textarea id="eDescription" rows="3" maxlength="600"></textarea></div>
                         <div class="form-row"><label for="eContact">Contact email</label><input id="eContact" type="email" maxlength="120"></div>
                         <div class="actions"><button class="btn btn-primary" id="saveDetails">Save details</button></div>
+                    </section>
+                    <section class="panel">
+                        <h2>Your neighborhoods</h2>
+                        <p class="hint">Where your members live. Used for "Your neighborhood on iPerspective" on your
+                           Overview. Pick up to 10.</p>
+                        <div class="form-row"><input id="nearbyInput" list="nearbyList" maxlength="60"
+                            placeholder="Add a neighborhood, e.g. Ridgewood, NY"><datalist id="nearbyList"></datalist></div>
+                        <div class="pick-row" id="nearbyPicks"></div>
+                        <div class="actions"><button class="btn btn-primary" id="saveNearby">Save neighborhoods</button></div>
                     </section>
                     <section class="panel">
                         <h2>Search</h2>

@@ -1,11 +1,14 @@
-// Insights, part two (Dec 14, 2026): who the members are by group, asking
-// them a question, and the answers. The server keeps every rule
+// Insights, part two (Dec 14-15, 2026): who the members are by group,
+// asking them a question, and the answers. The server keeps every rule
 // (functions/organizations/org_owner.py, insights_logic.py): owner only,
 // public communities only, every number 5 or more, an audience of at least
-// 20, no links or promotions, one poll a week, reviewed before it's sent.
+// 20, no links or promotions, at most 3 polls a week per member. Polls go
+// out at once, unless Shane holds an org's polls for review.
+// Targets: groups, ages, occupations, interests, cities, and answers to the
+// org's earlier polls ("pollId:optionId").
 (function () {
     const { $, esc } = Dash;
-    let makeup = null, group = 'all', target = {}, reachTimer = null;
+    let makeup = null, group = 'all', target = {}, reachTimer = null, polls = [];
     const MAX_OPTIONS = 5;
 
     // The org's groups, labelled: join answers, or a hospital's sectors.
@@ -38,8 +41,9 @@
         const total = group === 'all' ? makeup.total : s.total;
         $('makeupBody').innerHTML = '<p class="makeup-total">' + ctx.logic.countLabel(total) + '<small>members' +
             (group === 'all' ? '' : ' who train ' + esc(labelOf(ctx, group).toLowerCase())) + '</small></p>' +
-            '<div class="makeup-cols"><div><h3>Age</h3>' + bars(s.ages) + '</div><div><h3>Interests</h3>' +
-            bars(s.interests) + '</div><div><h3>Neighborhood</h3>' + bars(s.cities) + '</div></div>';
+            '<div class="makeup-cols"><div><h3>Age</h3>' + bars(s.ages) + '</div><div><h3>Occupation</h3>' +
+            bars(s.occupations) + '</div><div><h3>Interests</h3>' + bars(s.interests) +
+            '</div><div><h3>Neighborhood</h3>' + bars(s.cities) + '</div></div>';
     }
     async function loadMakeup(ctx) {
         try { makeup = await ctx.data.callOwner(ctx.org.id, 'makeup'); }
@@ -58,16 +62,24 @@
         $('askAddOption').style.display = vals.length >= MAX_OPTIONS ? 'none' : '';
     }
     function renderTargets(ctx) {
-        const pick = (key, items) => {
-            $({ groups: 'tGroups', ages: 'tAges', interests: 'tInterests', cities: 'tCities' }[key]).innerHTML =
-                items.length ? items.map(it => '<button type="button" class="pick' +
-                    ((target[key] || []).includes(it) ? ' on' : '') + '" data-v="' + esc(it) + '">' +
-                    esc(key === 'groups' ? labelOf(ctx, it) : it) + '</button>').join('')
-                    : '<span class="hint" style="margin:0">Shows once enough members have joined.</span>';
+        const ids = { groups: 'tGroups', ages: 'tAges', occupations: 'tOccupations', interests: 'tInterests',
+            cities: 'tCities', answers: 'tAnswers' };
+        // items: [value] or [[value, label]].
+        const pick = (key, items, empty) => {
+            $(ids[key]).innerHTML = items.length ? items.map(it => {
+                const v = Array.isArray(it) ? it[0] : it, label = Array.isArray(it) ? it[1] : it;
+                return '<button type="button" class="pick' + ((target[key] || []).includes(v) ? ' on' : '') +
+                    '" data-v="' + esc(v) + '">' + esc(label) + '</button>';
+            }).join('') : '<span class="hint" style="margin:0">' + esc(empty || 'Shows once enough members have joined.') + '</span>';
         };
         const all = (makeup && makeup.all) || {};
-        pick('groups', groupsOf(ctx).map(g => g.id));
+        pick('groups', groupsOf(ctx).map(g => [g.id, g.label]));
+        // Each answer of each poll already sent: "Which class... · Boxing".
+        pick('answers', polls.filter(p => p.status === 'sent').slice(0, 6).flatMap(p => (p.options || []).map(o =>
+            [p.id + ':' + o.id, (p.prompt.length > 40 ? p.prompt.slice(0, 38) + '...' : p.prompt) + ' · ' + o.text])),
+            'Send a poll first. Then you can follow up with the people who gave an answer.');
         pick('ages', (all.ages || []).map(r => r[0]));
+        pick('occupations', (all.occupations || []).map(r => r[0]));
         pick('interests', (all.interests || []).map(r => r[0]));
         pick('cities', (all.cities || []).map(r => r[0]));
     }
@@ -92,10 +104,13 @@
         if (options.some(o => !o)) { Dash.showError('Fill in every answer, or remove the empty one.'); return; }
         $('askSend').disabled = true;
         try {
-            await ctx.data.callOwner(ctx.org.id, 'submit_poll', { prompt, options, target });
-            $('askPrompt').value = ''; renderOptions(['', '']); target = {}; renderTargets(ctx); scheduleReach(ctx);
-            Dash.showOk('Sent for review. It goes out to your members once it\'s approved, usually within a day.');
-            loadPolls(ctx);
+            const r = await ctx.data.callOwner(ctx.org.id, 'submit_poll', { prompt, options, target });
+            $('askPrompt').value = ''; renderOptions(['', '']); target = {};
+            Dash.showOk(r.status === 'review'
+                ? 'Sent for review. It goes out once it\'s approved, usually within a day.'
+                : 'Sent to ' + (r.sentTo || 0) + ' members. Results show here at 5 answers.');
+            await loadPolls(ctx);
+            renderTargets(ctx); scheduleReach(ctx);
         } catch (e) { Dash.showError(e.message || 'Could not send it.'); }
         finally { $('askSend').disabled = false; }
     }
@@ -109,7 +124,9 @@
         }).join('');
     }
     async function renderPoll(ctx, p) {
-        const status = p.status === 'sent' ? '<span class="chip live">Sent to ' + (p.sentTo || 0) + '</span>'
+        const status = p.status === 'sent' ? '<span class="chip live">Sent to ' + (p.sentTo || 0) + '</span>' +
+            (p.skipped ? ' <span class="chip wait" title="They already had 3 of your polls this week">' + p.skipped +
+                ' skipped</span>' : '')
             : p.status === 'declined' ? '<span class="chip no">Not approved</span>'
             : '<span class="chip wait">In review</span>';
         let body = '';
@@ -125,15 +142,21 @@
                 if (r.splitHidden) body += '<p class="form-note">Split by group once more people in the smaller groups answer.</p>';
             }
         }
+        const answerLabel = (key) => {
+            const [pid, oid] = key.split(':'), src = polls.find(x => x.id === pid);
+            const opt = src && (src.options || []).find(o => o.id === oid);
+            return opt ? 'said "' + opt.text + '"' : 'an earlier answer';
+        };
         const who = p.target && Object.keys(p.target).length
-            ? Object.entries(p.target).map(([k, v]) => k === 'groups' ? v.map(g => labelOf(ctx, g)).join(', ') : v.join(', ')).join(' · ')
+            ? Object.entries(p.target).map(([k, v]) => k === 'groups' ? v.map(g => labelOf(ctx, g)).join(', ')
+                : k === 'answers' ? v.map(answerLabel).join(' or ') : v.join(', ')).join(' · ')
             : 'Everyone';
         return '<div class="poll"><div class="poll-head"><b>' + esc(p.prompt) + '</b>' + status + '</div>' +
             '<p class="meta">For: ' + esc(who) + '</p>' + body + '</div>';
     }
     async function loadPolls(ctx) {
         try {
-            const polls = await ctx.data.listPolls(ctx.org.id);
+            polls = await ctx.data.listPolls(ctx.org.id);
             $('pollsList').innerHTML = polls.length
                 ? (await Promise.all(polls.map(p => renderPoll(ctx, p)))).join('')
                 : '<p class="hint" style="margin:0">Your polls and their results show here.</p>';
@@ -176,6 +199,7 @@
             renderTargets(ctx);
             scheduleReach(ctx);
             await Promise.all([loadMakeup(ctx), loadPolls(ctx)]);
+            renderTargets(ctx);
         },
     });
 })();
