@@ -108,8 +108,8 @@ window.ORG_TEMPLATES = {
       "levels": [
         {
           "key": "answer",
-          "prompt": "How are you part of {name}?",
-          "list": "kind_gym"
+          "prompt": "When do you usually train at {name}?",
+          "list": "kind_gym_time"
         },
         {
           "key": "team",
@@ -608,6 +608,32 @@ window.ORG_TEMPLATES = {
         "label": "X-ray",
         "parent": "radiology"
       }
+    ],
+    "kind_gym_time": [
+      {
+        "id": "early_morning",
+        "label": "Early morning"
+      },
+      {
+        "id": "morning",
+        "label": "Morning"
+      },
+      {
+        "id": "midday",
+        "label": "Midday"
+      },
+      {
+        "id": "evening",
+        "label": "Evening"
+      },
+      {
+        "id": "late_night",
+        "label": "Late night"
+      },
+      {
+        "id": "it_changes",
+        "label": "It changes"
+      }
     ]
   },
   "laterQuestions": [
@@ -630,6 +656,27 @@ window.ORG_TEMPLATES = {
       "prompt": "Which campus are you usually at for {community}?",
       "orgKinds": [
         "any"
+      ]
+    },
+    {
+      "id": "identity__org_train_style",
+      "prompt": "What do you mostly do at {community}?",
+      "orgKinds": [
+        "gym"
+      ]
+    },
+    {
+      "id": "identity__org_train_goal",
+      "prompt": "What are you working toward at {community}?",
+      "orgKinds": [
+        "gym"
+      ]
+    },
+    {
+      "id": "identity__org_train_years",
+      "prompt": "How long have you been training?",
+      "orgKinds": [
+        "gym"
       ]
     }
   ]

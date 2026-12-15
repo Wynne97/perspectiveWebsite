@@ -381,8 +381,9 @@
                          answers: ['Member', 'Volunteer', 'Ministry leader', 'New here'] },
             team:      { appType: 'sports', prompt: 'How are you part of {name}?',
                          answers: ['Player', 'Coach', 'Parent', 'Supporter'] },
-            gym:       { appType: 'sports', prompt: 'How are you part of {name}?',
-                         answers: ['Member', 'Coach or trainer', 'Staff'] },
+            // Gyms: members meet people who train when they do (Dec 14 design).
+            gym:       { appType: 'sports', prompt: 'When do you usually train at {name}?',
+                         answers: ['Early morning', 'Morning', 'Midday', 'Evening', 'Late night', 'It changes'] },
             club:      { appType: 'socialclub', prompt: 'How are you part of {name}?',
                          answers: ['Member', 'Volunteer', 'Organizer'] },
             workplace: { appType: 'business', prompt: 'Which team are you on at {name}?',
