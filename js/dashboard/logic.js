@@ -53,7 +53,7 @@
         return { newThisWeek, waiting };
     }
 
-    const SECTIONS = ['overview', 'members', 'insights', 'page', 'settings'];
+    const SECTIONS = ['overview', 'members', 'insights', 'intro', 'posts', 'page', 'settings'];
     const GROUPS = ['joining', 'billing', 'account'];
     // Old links (emails, pay buttons) keep landing in the right place.
     function resolveHash(hash, isMulti) {

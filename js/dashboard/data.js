@@ -15,6 +15,7 @@
     const millis = (t) => t == null ? null : typeof t === 'number' ? t
         : t.toMillis ? t.toMillis() : t.toDate ? t.toDate().getTime() : null;
     const orgRef = (orgId) => db.collection('organizations').doc(orgId);
+    const ms = (t) => (t && t.toMillis ? t.toMillis() : null);
 
     async function post(url, body) {
         const token = await auth.currentUser.getIdToken();
@@ -121,6 +122,28 @@
             const snap = await orgRef(orgId).collection('polls').orderBy('createdAt', 'desc').limit(20).get();
             return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), {
                 createdAt: d.data().createdAt && d.data().createdAt.toMillis ? d.data().createdAt.toMillis() : null }));
+        },
+        // The org's page (Dec 15): posts, events, who's going (counts) and the
+        // owner's checked photos. Written by org_owner (org_content.py).
+        // -> [{ id, text, photos: [{id, url}], pollId, poll, important, status, createdAt }]
+        async listPosts(orgId) {
+            const snap = await orgRef(orgId).collection('posts').orderBy('createdAt', 'desc').limit(30).get();
+            return snap.docs.map(d => Object.assign({ id: d.id }, d.data(), { createdAt: ms(d.data().createdAt) }));
+        },
+        // -> [{ id, title, details, place, startsAt, endsAt, photo, status, going }]
+        async listEvents(orgId) {
+            const snap = await orgRef(orgId).collection('events').orderBy('startsAt', 'desc').limit(30).get();
+            return snap.docs.map(d => Object.assign({ id: d.id }, d.data(),
+                { startsAt: ms(d.data().startsAt), endsAt: ms(d.data().endsAt) }));
+        },
+        // -> { going, groups: [[label, n]], ages, interests, opinions: [{ prompt, answer, count, of }] }
+        async getEventStats(orgId, eventId) {
+            return (await orgRef(orgId).collection('eventStats').doc(eventId).get()).data() || { going: 0 };
+        },
+        // -> [{ id, url }] the owner's uploaded photos, newest first.
+        async listMedia(orgId) {
+            const snap = await orgRef(orgId).collection('media').orderBy('createdAt', 'desc').limit(60).get();
+            return snap.docs.map(d => ({ id: d.id, url: d.data().url }));
         },
         // organizations/{orgId}/pollResults/{pollId}: small groups already hidden.
         // -> { total, enough, options: { oid: n }, groups: { gid: { total, options } | { small } }, splitHidden }

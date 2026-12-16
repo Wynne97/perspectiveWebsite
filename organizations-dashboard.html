@@ -75,9 +75,13 @@
         <div class="dash-grid">
             <nav class="side" id="sideNav" aria-label="Dashboard sections">
                 <a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Overview</span></a>
+                <div class="side-h" aria-hidden="true">Your members' journey</div>
+                <a href="#page" data-sec="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>1 · Found</span></a>
+                <a href="#intro" data-sec="intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>2 · Introduced</span></a>
+                <a href="#posts" data-sec="posts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 16h7"/></svg><span>3 · On your page</span></a>
+                <div class="side-h" aria-hidden="true">Running it</div>
                 <a href="#members" data-sec="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 4.9"/></svg><span>Members</span></a>
                 <a href="#insights" data-sec="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></a>
-                <a href="#page" data-sec="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Your page</span></a>
                 <a href="#settings" data-sec="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span></a>
             </nav>
 
@@ -253,6 +257,99 @@
                     </div>
                 </div>
 
+                <!-- Introduced (Dec 15): how a new member meets you, card by card -->
+                <div class="sec" id="sec-intro">
+                    <div class="intro-grid">
+                        <div class="intro-main">
+                            <section class="panel">
+                                <h2>How members meet you</h2>
+                                <p class="hint">A new member sees these cards when they join, and members who joined
+                                   earlier see them on Today. Each answer leads to another question or puts them in a group.
+                                   Up to 3 questions deep, 6 answers each.</p>
+                            </section>
+                            <section class="panel">
+                                <h2>1. Welcome</h2>
+                                <div class="form-row"><label for="introWelcome">Your note (up to 200 characters)</label>
+                                    <textarea id="introWelcome" rows="2" maxlength="200" placeholder="Welcome to Retro. Two quick questions and you're in."></textarea></div>
+                                <div class="photo-row" id="introPhoto"></div>
+                                <input type="file" id="introPhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
+                                <button type="button" class="btn btn-secondary" id="introAddPhoto" style="color:inherit">Choose a photo</button>
+                            </section>
+                            <section class="panel">
+                                <h2>2. Where they belong</h2>
+                                <p class="hint" id="introJoinHint"></p>
+                                <div id="introTree"></div>
+                            </section>
+                            <section class="panel">
+                                <h2>3. Sharing</h2>
+                                <div class="later-row"><div class="q"><span>Ask "Count me in your numbers?"</span>
+                                    <small>Members who say no are left out of your insights and poll targeting. You only ever see groups of 5 or more.</small></div>
+                                    <button type="button" class="switch" role="switch" id="introSharing" aria-checked="true"
+                                            aria-label="Ask members to be counted"></button></div>
+                            </section>
+                            <div class="actions" style="margin-bottom:16px"><button class="btn btn-primary" id="saveIntro">Save introduction</button></div>
+                            <section class="panel"><div class="intro-stats" id="introStats"></div></section>
+                        </div>
+                        <aside class="intro-phone" aria-label="What the member sees">
+                            <div class="intro-phone-label">What the member sees</div>
+                            <div class="phone"><div class="phone-screen" id="introPreview"></div></div>
+                            <button type="button" class="btn btn-secondary" id="introRestart" style="color:inherit;margin-top:10px">Start over</button>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- Posts & events: what members see on your page in the app -->
+                <div class="sec" id="sec-posts">
+                    <section class="panel">
+                        <h2>New post</h2>
+                        <p class="hint">Members see posts on your page in the app. No links or promotions.</p>
+                        <div class="form-row"><label for="postText">What's new</label>
+                            <textarea id="postText" rows="4" maxlength="1000" placeholder="New squat racks are in by the window."></textarea></div>
+                        <div class="form-row"><label>Photos (up to 4)</label>
+                            <div class="photo-row" id="postPhotos"></div>
+                            <input type="file" id="postPhotoInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                            <button type="button" class="btn btn-secondary" id="addPostPhoto" style="color:inherit">Add photos</button></div>
+                        <div class="later-row"><div class="q"><span>Also show it on members' Today</span>
+                            <small>One post a week. News, not promotions.</small></div>
+                            <button type="button" class="switch" role="switch" id="postToday" aria-checked="false"
+                                    aria-label="Also show it on members' Today"></button></div>
+                        <div class="later-row"><div class="q"><span>Ask a poll with it</span>
+                            <small>Goes to all your members, at least 20.</small></div>
+                            <button type="button" class="switch" role="switch" id="postPollSwitch" aria-checked="false"
+                                    aria-label="Ask a poll with it"></button></div>
+                        <div id="postPoll" style="display:none">
+                            <div class="form-row"><label for="postPollPrompt">The question</label>
+                                <input id="postPollPrompt" maxlength="140" placeholder="Which rack should go by the window?"></div>
+                            <div class="form-row"><label for="postPollOptions">Answers, one per line (2 to 5)</label>
+                                <textarea id="postPollOptions" rows="3" maxlength="220"></textarea></div>
+                        </div>
+                        <div class="actions"><button class="btn btn-primary" id="sendPost">Post</button></div>
+                    </section>
+                    <section class="panel">
+                        <h2>Your posts</h2>
+                        <div id="postList"><p class="hint">No posts yet.</p></div>
+                    </section>
+                    <section class="panel">
+                        <h2 id="eventFormTitle">New event</h2>
+                        <p class="hint">Members see how many are going and what those people have in common, never names.</p>
+                        <div class="form-row"><label for="evTitle">Name</label><input id="evTitle" maxlength="80" placeholder="Saturday run club"></div>
+                        <div class="form-row"><label for="evStart">Starts</label><input id="evStart" type="datetime-local"></div>
+                        <div class="form-row"><label for="evEnd">Ends (optional)</label><input id="evEnd" type="datetime-local"></div>
+                        <div class="form-row"><label for="evPlace">Where</label><input id="evPlace" maxlength="120" placeholder="Meet at the front desk"></div>
+                        <div class="form-row"><label for="evDetails">Details</label><textarea id="evDetails" rows="3" maxlength="1000"></textarea></div>
+                        <div class="form-row"><label>Photo (optional)</label>
+                            <div class="photo-row" id="evPhoto"></div>
+                            <input type="file" id="evPhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
+                            <button type="button" class="btn btn-secondary" id="addEvPhoto" style="color:inherit">Choose photo</button></div>
+                        <div class="actions"><button class="btn btn-primary" id="saveEvent">Create event</button>
+                            <button class="btn btn-secondary" id="cancelEdit" style="color:inherit;display:none">Stop editing</button></div>
+                    </section>
+                    <section class="panel">
+                        <h2>Your events</h2>
+                        <div id="eventList"><p class="hint">No events yet.</p></div>
+                    </section>
+                </div>
+
                 <!-- Your page: what members see in the app -->
                 <div class="sec" id="sec-page">
                     <section class="panel">
@@ -264,6 +361,15 @@
                         <div class="form-row"><label for="eDescription">Short description</label><textarea id="eDescription" rows="3" maxlength="600"></textarea></div>
                         <div class="form-row"><label for="eContact">Contact email</label><input id="eContact" type="email" maxlength="120"></div>
                         <div class="actions"><button class="btn btn-primary" id="saveDetails">Save details</button></div>
+                    </section>
+                    <section class="panel">
+                        <h2>Photos</h2>
+                        <p class="hint">The cover sits at the top of your page in the app; the gallery below it. Up to 8.
+                           Every photo is checked before members see it.</p>
+                        <div class="photo-row" id="pagePhotos"></div>
+                        <input type="file" id="pagePhotoInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                        <div class="actions"><button type="button" class="btn btn-secondary" id="addPagePhoto" style="color:inherit">Add photos</button>
+                            <button class="btn btn-primary" id="savePagePhotos">Save photos</button></div>
                     </section>
                     <section class="panel">
                         <h2>Your neighborhoods</h2>
@@ -281,7 +387,7 @@
                             <button type="button" class="switch" role="switch" id="listedSwitch" aria-checked="true"
                                     aria-label="Show in search in the app"></button></div>
                     </section>
-                    <p class="form-note">Adding a photo and suggesting questions are on the way.</p>
+                    <p class="form-note">Suggesting questions is on the way.</p>
                 </div>
 
                 <!-- Settings: joining, billing, account -->
@@ -432,6 +538,10 @@
 <script src="js/dashboard/members.js"></script>
 <script src="js/dashboard/insights.js"></script>
 <script src="js/dashboard/ask.js"></script>
+<script src="js/dashboard/photos.js"></script>
+<script src="js/dashboard/posts.js"></script>
+<script src="js/dashboard/intro-logic.js"></script>
+<script src="js/dashboard/intro.js"></script>
 <script src="js/dashboard/page.js"></script>
 <script src="js/dashboard/settings.js"></script>
 <script src="js/dashboard/billing.js"></script>

@@ -33,6 +33,7 @@
     Dash.section({
         id: 'page',
         init(ctx) {
+            Dash.pagePhotos.init(ctx);
             $('nearbyInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addNearby(); } });
             $('nearbyPicks').addEventListener('click', e => {
                 const b = e.target.closest && e.target.closest('button[data-i]');
@@ -83,6 +84,7 @@
         },
         load(ctx) {
             const org = ctx.org;
+            Dash.pagePhotos.load(ctx);
             renderListed(ctx);
             nearby = (org.nearby && org.nearby.length ? org.nearby : [org.city]).map(tidyCity).filter(Boolean);
             renderNearby();

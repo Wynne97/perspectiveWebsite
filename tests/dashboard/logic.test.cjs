@@ -46,6 +46,7 @@ test('resolveHash maps sections and old links', () => {
   eq(resolveHash('#network', false), { section: 'overview', group: null });
   eq(resolveHash('#settings/account', false), { section: 'settings', group: 'account' });
   eq(resolveHash('#members', false), { section: 'members', group: null });
+  eq(resolveHash('#posts', false), { section: 'posts', group: null });
   eq(resolveHash('#nope', false), { section: 'overview', group: null });
   eq(resolveHash('', false), { section: 'overview', group: null });
 });

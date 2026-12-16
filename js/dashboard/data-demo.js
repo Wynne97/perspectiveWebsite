@@ -82,6 +82,10 @@
             : action === 'audience' ? { count: 0, enough: false, min: 20 }
             : action === 'neighborhood' ? { total: 0, small: true, cities: [org.city] } : { pollId: 'p' + Date.now() }),
         listPolls: () => wait([]),
+        listPosts: () => wait([]),
+        listEvents: () => wait([]),
+        getEventStats: () => wait({ going: 0 }),
+        listMedia: () => wait([]),
         getPollResults: () => wait({ total: 0, enough: false }),
         saveJoinQuestion(o, d, prompt, list) {
             const answers = list.map((a, i) => {
