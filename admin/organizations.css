@@ -1,0 +1,28 @@
+header { flex-wrap:wrap }
+.org-layout { display:grid; grid-template-columns:minmax(230px, 1fr) minmax(0, 2fr); gap:18px; align-items:start }
+#orgFields { border:0; padding:0; margin:0; min-width:0 }
+#organizations .row { flex-wrap:wrap }
+#organizations label { display:block; font-size:14px; font-weight:600; margin-top:15px }
+#organizations :is(input:not([type=checkbox]), select, textarea) {
+  display:block; width:100%; background:white; border:1px solid #bdcadb; border-radius:10px;
+  padding:10px; margin-top:4px; font:400 15px/1.45 Inter, sans-serif; color:var(--ink)
+}
+#orgSubjects { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:7px }
+#orgSubjects label { margin:0; background:var(--bg); border-radius:20px; padding:6px 10px; cursor:pointer }
+#orgSubjects label:has(:checked), #orgList button[aria-current=true] { background:var(--baby-soft) }
+#orgList { max-height:65vh; overflow:auto; margin-top:12px }
+#orgList button { display:block; padding:12px; background:white; width:100%; border:0; text-align:left;
+  border-radius:10px; font-weight:700; overflow-wrap:anywhere }
+#orgList small { display:block; font-weight:400 }
+#organizations small, #orgState { color:var(--muted); font-size:13px }
+#orgPreview { background:var(--navy); border-radius:16px; padding:20px; margin:20px 0; color:white; overflow-wrap:anywhere }
+#orgPreview h3 { font-size:22px; margin:8px 0 0 }
+#orgPreview small { color:var(--baby); display:block; margin-top:8px }
+#orgNotice { position:sticky; top:6px; z-index:1 }
+#organizations button:disabled { opacity:.5; cursor:default }
+@media(max-width:720px) {
+  .org-layout { grid-template-columns:minmax(0,1fr) }
+  #orgList { max-height:170px }
+  header .tabs { order:4; width:100%; flex-wrap:wrap }
+}
+#orgSuggestions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; overflow-wrap:anywhere }

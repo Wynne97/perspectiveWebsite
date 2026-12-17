@@ -172,6 +172,10 @@
             if (!user) { ctx.org = null; show('signInView'); return; }
             try {
                 ctx.org = await data.getOwnedOrg(user.uid);
+                if (ctx.org?.id.startsWith('ipm_')) {
+                    window.location.replace('organizations-manage.html');
+                    return;
+                }
                 if (!ctx.org) {
                     $('noOrgText').textContent = (user.email || 'This account') + ' doesn\'t manage an organization yet.';
                     show('noOrgView');

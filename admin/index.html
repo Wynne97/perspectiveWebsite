@@ -165,6 +165,7 @@
   pre.out { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
             font-size: 12px; overflow-x: auto; white-space: pre-wrap; }
 </style>
+<link rel="stylesheet" href="organizations.css">
 </head>
 <body>
 
@@ -172,6 +173,7 @@
   <h1>iPerspective <span id="tabTitle">· Daily plans</span></h1>
   <nav class="tabs hidden" id="tabs" aria-label="Sections">
     <button id="tabPlans" class="on">Plans</button>
+    <button id="tabOrgs">Organizations</button>
     <button id="tabSystem">System</button>
   </nav>
   <span class="who" id="who"></span>
@@ -255,7 +257,57 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<section id="organizations" class="sys hidden">
+  <div class="row"><h2 class="grow">iPerspective locations</h2>
+    <button class="btn ghost" id="orgRefresh">Refresh</button>
+    <button class="btn primary" id="orgNew">+ New location</button>
+  </div>
+  <p id="orgNotice" role="status" aria-live="polite"></p>
+  <details class="card">
+    <summary>Ownership requests</summary>
+    <p>Independently verify the representative’s authority for this branch before approving. Verification enables checkout. It does not transfer ownership.</p>
+    <button class="btn ghost" id="reviewLoad">Load pending requests</button>
+    <div id="reviewItems"></div>
+    <button type="button" id="imageLoad" class="btn ghost">Review submitted covers</button>
+    <div id="imageItems"></div>
+  </details>
+  <div class="org-layout">
+    <aside class="card">
+      <input id="orgFilter" type="search" placeholder="Search by name or city" aria-label="Search locations">
+      <div id="orgList"></div>
+    </aside>
+    <form id="orgForm" class="card">
+      <fieldset disabled id="orgFields">
+        <div class="row"><h2 class="grow" id="orgTitle">New location</h2><span id="orgState"></span></div>
+        <label>Organization name<input name="organizationName" maxlength="100" required></label>
+        <label>Template<select name="kind" required></select></label>
+        <label>City or neighborhood<input name="city" maxlength="80" required></label>
+        <label>Street address (private, for duplicate checks)<input name="address" maxlength="160"></label>
+        <label>About<textarea name="description" maxlength="600" rows="3"></textarea></label>
+        <label>Related communities<input name="communityPaths" required placeholder="interests/fitness, cities/glendale"></label>
+        <small>Separate paths with commas. Check the suggested IDs before publishing.</small>
+        <div id="orgSuggestions"></div>
+        <h3>Subjects</h3><div id="orgSubjects"></div>
+        <small>Suggested by the template. You can change these before saving.</small>
+        <div id="orgPreview">
+          <small>MEMBER PREVIEW</small><h3 id="orgPreviewName"></h3>
+          <div id="orgPlace"></div><p id="orgAbout"></p><div id="orgTopics"></div>
+          <small>Managed by iPerspective · Unclaimed</small>
+        </div>
+        <div class="row">
+          <button class="btn primary" type="submit" id="orgSave">Save draft</button>
+          <button class="btn ghost" type="button" id="orgPublish">Publish</button>
+          <button class="btn ghost" type="button" id="orgUnlist">Unlist</button>
+        </div>
+        <label>Published cover photo<input type="file" id="adminCover" accept="image/*"></label>
+        <button type="button" id="sendCover" class="btn ghost">Update live cover</button>
+      </fieldset>
+    </form>
+  </div>
+</section>
 <script src="config.js"></script>
+<script src="../js/location-api.js"></script>
+<script src="organizations.js"></script>
 <script>
 (function () {
   const CFG = window.ADMIN_CONFIG;
@@ -593,19 +645,23 @@
     tab = which;
     $('tabPlans').classList.toggle('on', which === 'plans');
     $('tabSystem').classList.toggle('on', which === 'system');
-    $('tabTitle').textContent = which === 'plans' ? '· Daily plans' : '· System';
+    $('tabOrgs').classList.toggle('on', which === 'orgs');
+    $('organizations').classList.toggle('hidden', which !== 'orgs');
+    if (which === 'orgs') window.orgEditor.open();
+    $('tabTitle').textContent = {plans:'· Daily plans', system:'· System', orgs:'· Organizations'}[which];
     $('system').classList.toggle('hidden', which !== 'system');
     // The plans script shows #app after it loads; hide it while on System.
-    $('app').style.display = which === 'system' ? 'none' : '';
+    $('app').style.display = which !== 'plans' ? 'none' : '';
     if (which === 'system' && !loaded) load();
   }
   $('tabPlans').onclick = () => show('plans');
+  $('tabOrgs').onclick = () => show('orgs');
   $('tabSystem').onclick = () => show('system');
   $('sysRefresh').onclick = () => load();
 
   auth.onAuthStateChanged((user) => {
     $('tabs').classList.toggle('hidden', !user);
-    if (!user) { loaded = false; show('plans'); }
+    if (!user) { loaded = false; window.orgEditor.reset(); show('plans'); }
   });
 
   async function call(body) {

@@ -125,7 +125,7 @@
       <div class="join-main">
         <p class="back-link"><a href="organizations.html">&larr; Why iPerspective for organizations</a></p>
         <h1>Bring iPerspective to your organization</h1>
-        <p class="subtitle">About 5 minutes. Your members use the free app; you get a dashboard on the web and in the app.</p>
+        <p class="subtitle">Already listed in the app? <a href="organizations-manage.html">Claim your location</a> to keep its members. Use this form for new organizations only.</p>
 
         <div class="steps-indicator" aria-hidden="true">
             <span id="ind-0" class="done"></span>
@@ -263,8 +263,7 @@
                 <div class="form-row">
                     <label for="authPassword">Create a password</label>
                     <input type="password" id="authPassword" autocomplete="new-password" placeholder="8+ characters">
-                    <p class="form-note">You'll use this email and password for your dashboard, here and in the
-                       iPerspective app. Already use the app? Enter the same email and password.</p>
+                    <p class="form-note">Use these credentials for your web dashboard. Already use the app? Enter the same email and password.</p>
                 </div>
             </div>
             <div class="signed-in-as" id="signedInAs" style="display:none"></div>
@@ -996,25 +995,20 @@
 
             if (d.status === 'approved') {
                 title = name + ' is live';
-                text = 'Members can find it by searching ' + name + ' in the Communities tab. ' +
-                    'Sign in to the app with ' + esc(user.email || 'this account') +
-                    ' to see your page, your poster and how members are connecting.';
+                text = 'Open your web dashboard to manage your organization.';
             } else if (d.status === 'declined') {
                 title = name + ' wasn\'t approved';
                 text = 'Email swynne@iPerspective.app and we\'ll sort it out.';
             } else if (justPaid) {
                 // Paid after a bank check: the webhook turns it on in a moment.
                 title = 'Payment received';
-                text = name + ' goes live in a minute or two. Sign in to the app with ' +
-                    esc(user.email || 'this account') + ' to see your page and invite your members.';
+                text = name + ' will appear in your web dashboard after confirmation.';
             } else if (needsPayment) {
                 title = name + ' isn\'t live yet';
                 text = 'Finish your membership payment and ' + name + ' goes live right away.';
             } else {
                 title = 'Thanks, ' + name + ' is in review';
-                text = 'We review new organizations within a day. Once approved, members can find it ' +
-                    'by search in the app. In the meantime, sign in to the app with ' +
-                    esc(user.email || 'this account') + ' to preview your page.';
+                text = 'We review new organizations within a day. Check your status in the web dashboard.';
             }
             $('doneTitle').innerHTML = title;
             $('doneText').innerHTML = text;

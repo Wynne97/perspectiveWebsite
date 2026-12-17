@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Claim and manage a location · iPerspective</title>
+  <link rel="stylesheet" href="css/locations.css">
+</head>
+<body>
+<header><a href="organizations.html">iPerspective <span>Organizations</span></a>
+<button hidden id="signout" class="quiet">Sign out</button></header>
+<main>
+  <p class="label">LOCATION MANAGEMENT</p>
+  <h1>Bring your community together</h1>
+  <p>Members join and check in for free in the app. Manage your location here on the web.</p>
+  <p id="message" role="status" hidden></p>
+  <section id="account" hidden>
+    <h2>Sign in to find your location</h2>
+    <p>Use your existing iPerspective account or create a website account. You can request a review before subscribing.</p>
+    <form id="credentials">
+      <label>Email<input type="email" required autocomplete="email" name="email"></label>
+      <label>Password<input type="password" required autocomplete="current-password" name="password"></label>
+      <button>Sign in</button><button class="quiet" value="create">Create account</button>
+      <button type="button" class="quiet" id="resetPassword">Reset password</button>
+    </form>
+  </section>
+  <div hidden id="desk">
+    <div class="line"><span id="who"></span><button class="quiet" id="refresh">Refresh status</button></div>
+    <section id="verify" hidden>
+      <h2>Confirm your email</h2>
+      <p>Open the verification link in your email, then refresh your status here.</p>
+      <button id="send">Send verification link</button>
+    </section>
+    <section>
+      <h2>Your locations</h2>
+      <div id="requests"></div>
+    </section>
+    <section id="workspace" hidden>
+      <p class="label" id="city"></p>
+      <h2 id="name"></h2>
+      <p id="total"></p>
+      <form id="about">
+        <label>What members see on your page<textarea name="description" rows="4" maxlength="600" required></textarea></label>
+        <button>Save profile</button>
+      </form>
+      <form id="photo">
+        <label>Cover photo (up to 12 MB)<input type="file" id="image" accept="image/*" required></label>
+        <button>Submit photo for review</button>
+      </form>
+      <form id="post">
+        <h3>Share an update</h3>
+        <label>Type<select name="kind" id="postKind"><option>News</option><option>Event</option><option>Challenge</option></select></label>
+        <label hidden id="goalLabel">Goal for the next seven days
+          <select name="goal">
+            <option value="gym">Hit the gym</option><option value="steps">Steps</option>
+            <option value="water">Drink water</option><option value="read">Read</option>
+            <option value="meditate">Meditate</option><option value="sleep">Sleep 8 hours</option>
+            <option value="eat_well">Eat well</option><option value="journal">Journal</option>
+          </select>
+          A new challenge replaces the current one. Each participating member tracks their own seven days.
+        </label>
+        <label>Message<textarea rows="3" required name="message" maxlength="400" placeholder="For events, include the date, time and meeting point."></textarea></label>
+        <button>Publish to members</button>
+      </form>
+      <div id="updates"></div>
+      <h3>Member question</h3>
+      <p id="results"></p>
+      <form id="poll">
+        <label>Question<input required name="prompt" maxlength="150"></label>
+        <label>Answers, one per line (2–5)<textarea name="options" rows="4" required maxlength="405"></textarea></label>
+        <button>Publish question</button>
+      </form>
+    </section>
+    <section>
+      <h2>Claim an existing location</h2>
+      <p>Find the exact branch. We review your authority to represent it before you can subscribe. Existing members keep their accounts and personal history.</p>
+      <label>Search by name or city<input type="search" id="search" placeholder="Start typing a name or city"></label>
+      <div id="matches"></div>
+      <form hidden id="request">
+        <h3 id="selected"></h3>
+        <label>Your role and how we can verify it<textarea name="role" required maxlength="300" placeholder="Include a public staff page or business contact. Do not include private documents."></textarea></label>
+        <button>Request review</button>
+      </form>
+      <p>Missing a location? <a href="organizations-join.html">Register a new organization</a></p>
+    </section>
+  </div>
+  <p>Registered directly? <a href="organizations-dashboard.html">Open your original dashboard</a></p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="js/location-api.js"></script>
+<script src="js/locations.js"></script>
+</body>
+</html>
