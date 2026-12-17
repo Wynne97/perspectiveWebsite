@@ -43,7 +43,7 @@
             fillAnswers(ctx, await ctx.departments());
             renderAnswerEdit(ctx);
             renderChildren(ctx);
-            ctx.reload('overview');
+            ctx.reload('overview', 'intro');
             Dash.showOk('Question saved.');
         } catch (e) {
             Dash.showError('Could not save the question: ' + (e.message || e));

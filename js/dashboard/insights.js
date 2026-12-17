@@ -15,8 +15,7 @@
     function renderSamplePanels(ctx) {
         const S = Dash.sample, on = !!(S && S.on);
         $('connectInsight').style.display = on ? 'block' : 'none';
-        $('soonIntro').style.display = on ? 'none' : 'block';
-        document.querySelectorAll('#sec-insights .soon-list').forEach(el => { el.style.display = on ? 'none' : ''; });
+        document.querySelectorAll('#sec-insights .soon-panel').forEach(el => { el.style.display = on ? 'none' : ''; });
         if (!on) return;
         const c = S.connections();
         $('ciConnect').innerHTML = [[c.met, 'Members who met someone new'], [c.across, 'Met someone from another time'],

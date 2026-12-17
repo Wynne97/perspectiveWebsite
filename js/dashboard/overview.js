@@ -106,6 +106,7 @@
         tiles = t; memberCount = count;
         $('tMembers').textContent = L.countLabel(count);
         $('tNew').textContent = L.countLabel(t.newThisWeek);
+        ['tMembers', 'tNew'].forEach(id => $(id).classList.toggle('words', !/^\d/.test($(id).textContent)));
         // The owner sees every request by name in Members, so this is exact.
         $('tWaiting').textContent = String(t.waiting);
         waiting = {
@@ -137,7 +138,7 @@
             const n = counts[i];
             return bar(a.label, n < L.MIN_SHOWN ? 0 : Math.round(100 * n / max), L.countLabel(n));
         }).join('') : '<p class="empty">Add your question in <a href="#settings/joining">Settings</a> to see where members fit.</p>';
-        $('placeTotal').textContent = answers.length ? 'Answered your question: ' + L.answerTotals(counts) : '';
+        $('placeTotal').textContent = answers.length ? 'Answered your question: ' + L.answerTotals(counts) + ' members' : '';
     }
 
     // Demo organizations: say plainly that these are sample numbers, and
@@ -186,7 +187,10 @@
         const today = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
         try {
             const pulse = await ctx.data.getPulse(ctx.org.id, today, ctx.logic.weekKey(today));
-            const lines = ctx.logic.happeningLines(pulse, (ctx.org.joinQuestion || {}).answers);
+            // Milestones carry a member's name. Members share those with each other in
+            // the app; the owner's dashboard keeps to counts.
+            const counts = Object.assign({}, pulse, { milestones: [] });
+            const lines = ctx.logic.happeningLines(counts, (ctx.org.joinQuestion || {}).answers);
             $('happeningList').innerHTML = lines.length
                 ? lines.map(l => '<li>' + esc(l) + '</li>').join('')
                 : '<li class="empty">Nothing yet this week. Starting a challenge (Settings) gives members a reason to check in.</li>';
@@ -240,7 +244,7 @@
             await Promise.all([
                 loadTiles(ctx).then(() => renderNeeds(ctx)),
                 loadPlaces(ctx).catch(() => {
-                    $('placeBars').innerHTML = '<p class="hint" style="margin:0">Members by place could not be loaded.</p>';
+                    $('placeBars').innerHTML = '<p class="hint" style="margin:0">Members by group could not be loaded.</p>';
                 }),
             ]);
         },

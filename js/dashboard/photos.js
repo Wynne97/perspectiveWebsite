@@ -66,11 +66,14 @@
     // Your page: cover and gallery (set_photos).
     let page = [], cover = null;
     function renderPage() {
-        $('pagePhotos').innerHTML = tiles(page, { cover });
+        $('pagePhotos').innerHTML = page.length ? tiles(page, { cover })
+            : '<button type="button" class="photo-empty" data-add="1"><b>Add your first photos</b>' +
+              '<span>Your cover is the first thing people see when they find you. The space, a class, your people.</span></button>';
     }
     Dash.pagePhotos = {
         init(ctx) {
             $('addPagePhoto').addEventListener('click', () => $('pagePhotoInput').click());
+            $('pagePhotos').addEventListener('click', (e) => { if (e.target.closest('[data-add]')) $('pagePhotoInput').click(); });
             $('pagePhotoInput').addEventListener('change', async (e) => {
                 await addFiles(ctx, e.target.files, page, 8, renderPage);
                 if (!cover && page[0] && page[0].id) { cover = page[0].id; renderPage(); }

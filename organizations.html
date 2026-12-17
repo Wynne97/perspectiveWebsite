@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>iPerspective for organizations: help your people meet</title>
-    <meta name="description" content="For schools, churches, teams, gyms and workplaces. iPerspective introduces your members to each other in small groups, keeps them coming back each week, and shows you it's working.">
+    <meta name="description" content="For gyms, schools, churches, teams and workplaces. Give your organization a home in the app: members answer your questions, land in their group and meet the people like them. You see it working, in totals.">
     <meta name="theme-color" content="#1B2A4E">
     <link rel="canonical" href="https://iperspective.app/organizations">
 
@@ -26,83 +26,131 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lato:wght@700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/site.css">
     <style>
-        .org-hero { padding: 72px 0 56px; }
-        .org-hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
-        .org-hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.6rem; }
+        /* Organizations page (Dec 16, 2026): one accent (navy), product previews
+           drawn in HTML, content matching what the app does today. */
+        .o-eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-bottom: .8rem; display: inline-block; }
+        .org-hero { padding: 76px 0 64px; }
+        .org-hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+        .org-hero h1 { letter-spacing: -.02em; }
+        .org-hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1.7rem; }
         .org-hero .fine { font-size: .9rem; color: var(--muted); margin-top: 1rem; }
+        .btn-quiet { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--line); }
+        .btn-quiet:hover { box-shadow: inset 0 0 0 1.5px var(--navy); }
 
-        .intro-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 26px; }
-        .intro-card .q { font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-        .intro-card h3 { margin: .4rem 0 1rem; }
-        .opts { display: grid; gap: 8px; }
-        .opt { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; font-weight: 600; color: var(--navy); }
-        .opt.on { border-color: var(--blue); background: var(--baby-soft); }
-        .intro-line { margin-top: 16px; background: var(--orange-soft); color: #8A3A17; border-radius: 12px; padding: 12px 14px; font-size: .95rem; }
+        /* Phone preview */
+        .phone { width: 300px; margin: 0 auto; border-radius: 42px; background: var(--navy); padding: 12px; box-shadow: var(--shadow-lg); }
+        .phone-screen { background: #F5F8FC; border-radius: 32px; padding: 22px 16px 20px; min-height: 520px; }
+        .ph-title { font: 800 1.45rem var(--display); color: var(--navy); margin-bottom: 10px; }
+        .ph-dots { display: flex; gap: 4px; margin-bottom: 14px; }
+        .ph-dots i { flex: 1; height: 4px; border-radius: 2px; background: #D7DDE5; }
+        .ph-dots i.on { background: var(--navy); }
+        .ph-card { background: #fff; border: 1px solid #E6ECF3; border-radius: 18px; padding: 16px; }
+        .ph-k { font-size: .7rem; font-weight: 700; letter-spacing: .06em; color: #1F6E9C; text-transform: uppercase; }
+        .ph-q { font-weight: 700; font-size: 1.05rem; color: var(--navy); margin: 6px 0 12px; line-height: 1.3; }
+        .ph-opt { border: 1px solid #D7DDE5; border-radius: 12px; padding: 11px 12px; font-size: .92rem; margin-bottom: 8px; color: var(--navy); }
+        .ph-opt.on { border: 2px solid var(--navy); background: #EEF6FC; font-weight: 600; }
+        .ph-note { margin-top: 12px; font-size: .8rem; color: var(--muted); }
+        .hero-art { position: relative; }
+        .hero-pill { position: absolute; background: #fff; border-radius: 14px; box-shadow: var(--shadow); padding: 10px 14px; font-size: .84rem; font-weight: 600; color: var(--navy); }
+        .hero-pill small { display: block; font-weight: 500; color: var(--muted); font-size: .76rem; }
+        .hero-pill.p1 { top: 40px; left: -8px; }
+        .hero-pill.p2 { bottom: 56px; right: -6px; }
+
+        .trust { padding: 20px 0; background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+        .trust .wrap { display: flex; flex-wrap: wrap; gap: 12px 36px; justify-content: center; font-size: .93rem; color: var(--muted); }
+        .trust b { color: var(--ink); }
 
         .white { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-        .path { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 44px; }
-        .path .card h3 { font-size: 1.1rem; }
-        .path .when { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--orange); margin-bottom: .5rem; }
+        .journey { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 44px; text-align: left; }
+        .jcard { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+        .jcard .n { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+        .jcard h3 { font-size: 1.2rem; margin: 0; }
+        .jcard p { color: var(--muted); margin: 0; font-size: .96rem; }
+        .mini { margin-top: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: .86rem; }
+        .mini .row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+        .mini .row:last-child { border-bottom: none; }
+        .mini b { color: var(--navy); }
+        .mini .muted { color: var(--muted); }
+        .mini .chipline { display: flex; flex-wrap: wrap; gap: 6px; }
+        .mini .chipline span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-weight: 600; color: var(--navy); }
+        .mini .chipline span.on { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-        .kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; }
-        .kind { background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 20px 22px; }
-        .kind h3 { font-size: 1.05rem; margin-bottom: .3rem; }
-        .kind .ask { color: var(--muted); font-size: .92rem; margin: 0 0 .6rem; }
-        .kind .tags { margin: 0; }
+        .band { background: var(--navy); color: #fff; }
+        .band h2 { color: #fff; }
+        .band .lede { color: #C9D6E8; }
+        .band .wrap { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: center; }
+        .checks { list-style: none; padding: 0; margin: 1.4rem 0 0; }
+        .checks li { padding: 8px 0 8px 30px; position: relative; color: #DCE6F4; }
+        .checks li b { color: #fff; }
+        .checks li::before { content: ""; position: absolute; left: 0; top: 14px; width: 14px; height: 8px; border-left: 2.5px solid var(--baby); border-bottom: 2.5px solid var(--baby); transform: rotate(-45deg); }
 
-        .dash { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 26px; color: var(--ink); }
-        .dash .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .dash .example { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--orange); background: var(--orange-soft); padding: 4px 10px; border-radius: 999px; }
-        .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
-        .kpi { background: var(--bg); border-radius: 12px; padding: 14px; }
-        .kpi b { display: block; font: 900 1.6rem var(--display); color: var(--navy); }
-        .kpi span { font-size: .82rem; color: var(--muted); }
-        .bar { display: grid; grid-template-columns: 120px 1fr 36px; gap: 10px; align-items: center; font-size: .9rem; margin-bottom: 8px; }
-        .bar i { display: block; height: 10px; border-radius: 6px; background: var(--baby); }
-        .bar em { font-style: normal; color: var(--muted); text-align: right; }
-        .dash .note { font-size: .82rem; color: var(--muted); margin: 14px 0 0; }
-        .ios-band .checks { list-style: none; padding: 0; margin: 1.4rem 0 0; }
-        .ios-band .checks li { padding: 8px 0 8px 30px; position: relative; color: #DCE6F4; }
-        .ios-band .checks li::before { content: ""; position: absolute; left: 0; top: 14px; width: 16px; height: 9px; border-left: 2.5px solid var(--baby); border-bottom: 2.5px solid var(--baby); transform: rotate(-45deg); }
-        .ios-band .grid-2 { align-items: center; margin-top: 0; }
+        /* Dashboard preview */
+        .dash { background: #F6F8FB; border-radius: 18px; box-shadow: var(--shadow-lg); overflow: hidden; color: var(--ink); font-size: .84rem; }
+        .dash-top { background: #fff; border-bottom: 1px solid #E4E9F0; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+        .dash-top span { font-weight: 600; color: #5B6678; font-size: .78rem; }
+        .dash-body { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 14px; }
+        .dash-nav { background: #fff; border: 1px solid #E4E9F0; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+        .dash-nav i { font-style: normal; padding: 7px 9px; border-radius: 8px; color: #5B6678; font-size: .78rem; }
+        .dash-nav i.on { background: #EEF6FC; color: var(--navy); font-weight: 700; }
+        .dash-nav small { padding: 8px 9px 2px; font-size: .62rem; letter-spacing: .07em; text-transform: uppercase; color: #8792A3; font-weight: 700; }
+        .dash-main { display: flex; flex-direction: column; gap: 10px; }
+        .dash-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .dash-tiles div { background: #fff; border: 1px solid #E4E9F0; border-radius: 10px; padding: 9px 10px; }
+        .dash-tiles span { display: block; font-size: .68rem; color: #5B6678; font-weight: 600; }
+        .dash-tiles b { font-size: 1.15rem; }
+        .dash-panel { background: #fff; border: 1px solid #E4E9F0; border-radius: 10px; padding: 10px 12px; }
+        .dash-panel h4 { font: 700 .8rem 'Inter', sans-serif; margin: 0 0 8px; }
+        .dbar { display: grid; grid-template-columns: 82px 1fr 26px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: .76rem; }
+        .dbar i { display: block; height: 7px; border-radius: 4px; background: var(--navy); opacity: .85; }
+        .dbar em { font-style: normal; color: #5B6678; text-align: right; }
+        .dash-note { font-size: .68rem; color: #8792A3; margin-top: 4px; }
 
-        .next { border: 2px dashed #BFD7EC; background: var(--baby-soft); border-radius: 28px; padding: 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-        .next .soon { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--navy); color: #fff; padding: 5px 12px; border-radius: 999px; margin-bottom: 1rem; }
-        .compare { background: #fff; border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
-        .compare .qq { font-weight: 700; margin-bottom: 14px; }
-        .compare .row { margin-bottom: 12px; font-size: .9rem; }
-        .compare .row div { display: flex; justify-content: space-between; margin-bottom: 4px; }
-        .compare .track { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; }
-        .compare .track i { display: block; height: 100%; border-radius: 6px; }
-        .compare .you i { background: var(--orange); }
-        .compare .them i { background: var(--blue); }
+        .promises { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 40px; text-align: left; }
+        .promise { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+        .promise h3 { font-size: 1.02rem; margin: 10px 0 6px; }
+        .promise p { color: var(--muted); font-size: .92rem; margin: 0; }
+        .promise svg { width: 26px; height: 26px; stroke: var(--navy); fill: none; stroke-width: 1.8; }
 
-        .start { counter-reset: s; }
-        .start .card { position: relative; padding-top: 58px; }
-        .start .card::before { counter-increment: s; content: counter(s); position: absolute; top: 20px; left: 26px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; font-size: .9rem; display: grid; place-items: center; }
+        .kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 40px; text-align: left; }
+        .kind { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+        .kind h3 { font-size: 1.02rem; margin-bottom: .25rem; }
+        .kind .ask { color: var(--muted); font-size: .9rem; margin: 0 0 .7rem; }
+        .kind .chipline { display: flex; flex-wrap: wrap; gap: 6px; }
+        .kind .chipline span { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .82rem; font-weight: 600; color: var(--navy); }
 
-        .price { max-width: 560px; margin: 44px auto 0; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 36px; text-align: center; }
+        .price { max-width: 560px; margin: 40px auto 0; background: #fff; border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 34px; text-align: center; }
         .price .amount { font: 900 3rem var(--display); color: var(--navy); }
         .price .per { color: var(--muted); }
         .price ul { list-style: none; padding: 0; margin: 22px 0 26px; text-align: left; }
-        .price li { padding: 9px 0; border-top: 1px solid var(--line); font-size: .96rem; }
+        .price li { padding: 10px 0 10px 28px; border-top: 1px solid var(--line); font-size: .96rem; position: relative; }
+        .price li::before { content: ""; position: absolute; left: 4px; top: 17px; width: 12px; height: 7px; border-left: 2.5px solid var(--navy); border-bottom: 2.5px solid var(--navy); transform: rotate(-45deg); }
 
         .faq { max-width: 760px; margin: 40px auto 0; }
-        .faq details { background: #fff; border-radius: 14px; box-shadow: var(--shadow); padding: 18px 22px; margin-bottom: 12px; }
+        .faq details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin-bottom: 10px; }
         .faq summary { font-weight: 700; cursor: pointer; list-style: none; }
         .faq summary::-webkit-details-marker { display: none; }
         .faq summary::after { content: "+"; float: right; color: var(--muted); font-weight: 400; }
         .faq details[open] summary::after { content: "-"; }
         .faq details p { color: var(--muted); margin: .8rem 0 0; }
 
+        .final { padding: 72px 0 88px; }
+        .final .box { background: var(--navy); color: #fff; border-radius: 28px; padding: 56px 32px; text-align: center; }
+        .final h2 { color: #fff; }
+        .final p { color: #C9D6E8; margin: 0 0 1.4rem; }
+        .final .btn { background: #fff; color: var(--navy); }
+
         @media (max-width: 980px) {
-            .org-hero .wrap, .next { grid-template-columns: 1fr; }
-            .path, .kinds { grid-template-columns: repeat(2, 1fr); }
+            .org-hero .wrap, .band .wrap { grid-template-columns: 1fr; }
+            .journey, .kinds { grid-template-columns: 1fr 1fr; }
+            .promises { grid-template-columns: 1fr 1fr; }
+            .hero-pill { display: none; }
         }
-        @media (max-width: 760px) {
-            .path, .kinds, .kpis { grid-template-columns: 1fr; }
-            .next { padding: 26px; }
-            .bar { grid-template-columns: 96px 1fr 32px; }
+        @media (max-width: 680px) {
+            .journey, .kinds, .promises { grid-template-columns: 1fr; }
+            .dash-body { grid-template-columns: 1fr; }
+            .dash-nav { display: none; }
+            .phone { width: 270px; }
+            .phone-screen { min-height: 0; }
         }
     </style>
     <script src="js/track.js"></script>
@@ -115,11 +163,11 @@
             </a>
             <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
             <nav class="nav-links">
-                <a href="#gains">What you gain</a>
-                <a href="#see">What you see</a>
+                <a href="#journey">How it works</a>
+                <a href="#see">Dashboard</a>
                 <a href="#pricing">Pricing</a>
                 <a href="organizations-dashboard.html">Sign in</a>
-                <a href="organizations-join.html" class="btn btn-sm" data-track="org_nav_start">Get started</a>
+                <a href="organizations-join.html" class="btn btn-sm" data-track="org_nav_start">Start your organization</a>
             </nav>
         </div>
     </header>
@@ -128,249 +176,226 @@
     <section class="org-hero">
         <div class="wrap">
             <div>
-                <span class="eyebrow">For schools, churches, teams, gyms and workplaces</span>
-                <h1>Your people share a place. Most of them have never met.</h1>
-                <p class="lede">iPerspective introduces your members to each other in small groups, by who
-                    they are in your community. They come back each week to talk, and you see your
-                    community getting closer.</p>
+                <span class="o-eyebrow">For gyms, schools, churches, teams and workplaces</span>
+                <h1>Your members see each other every week. Most have never met.</h1>
+                <p class="lede">iPerspective gives your organization a home in the app. New members answer a
+                    couple of your questions on their Today, land in the group they belong to, and meet the
+                    people like them. You see it working in totals,
+                    never anyone's answers or messages.</p>
                 <div class="actions">
-                    <a href="organizations-join.html" class="btn btn-orange" data-track="org_hero_start">Bring iPerspective to your organization</a>
-                    <a href="#how" class="btn btn-ghost">See how it works</a>
+                    <a href="organizations-join.html" class="btn" data-track="org_hero_start">Start your organization</a>
+                    <a href="#journey" class="btn btn-quiet">See how it works</a>
                 </div>
-                <p class="fine">About 5 minutes to set up. Your members use the free app.</p>
+                <p class="fine">About 5 minutes to set up. Free for your members on iPhone and Android.</p>
             </div>
-            <div class="intro-card reveal" aria-label="Example of the join question">
-                <div class="q">Joining Grace Community Church</div>
-                <h3>How are you part of Grace Community Church?</h3>
-                <div class="opts">
-                    <div class="opt">Member</div>
-                    <div class="opt on">Volunteer</div>
-                    <div class="opt">Ministry leader</div>
-                    <div class="opt">New here</div>
-                </div>
-                <div class="intro-line">Your table is open. You both said "Volunteer" at Grace Community Church.</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- What your community gains -->
-    <section id="gains" class="white">
-        <div class="wrap center">
-            <span class="eyebrow">What your community gains</span>
-            <h2>Belonging that doesn't depend on the next event</h2>
-            <div class="rule"></div>
-            <p class="lede">Big groups make it easy to show up and never be known. iPerspective gives every
-                member a small, regular place to be known by name.</p>
-            <div class="grid-3" style="text-align:left">
-                <div class="card reveal">
-                    <div class="ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
-                    <h3>Newcomers meet people in week one</h3>
-                    <p>A new student, member or volunteer is seated with a few people who share their
-                        place in your community, instead of waiting months to find their people.</p>
-                </div>
-                <div class="card reveal">
-                    <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-                    <h3>Real conversations, not another feed</h3>
-                    <p>No posts to scroll. Members answer a short question, then talk with a small
-                        table about it. Every introduction says why they were matched.</p>
-                </div>
-                <div class="card reveal">
-                    <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg></div>
-                    <h3>Members show up for each other</h3>
-                    <p>Tables become weekly crews, and crews can become lasting clubs that meet in
-                        person. Your community grows from the inside.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- How members meet -->
-    <section id="how">
-        <div class="wrap center">
-            <span class="eyebrow">How members meet</span>
-            <h2>One question about who they are here</h2>
-            <div class="rule"></div>
-            <p class="lede">You choose the question and the answers. Members answer it when they join, and
-                that answer is how they're introduced. Then the app takes them from a first
-                conversation to a regular group.</p>
-            <div class="path" style="text-align:left">
-                <div class="card reveal">
-                    <div class="when">Day one</div>
-                    <h3>They join</h3>
-                    <p>From your poster or a link. They find your organization and answer your question.</p>
-                </div>
-                <div class="card reveal">
-                    <div class="when">That week</div>
-                    <h3>A small table</h3>
-                    <p>Three to five members, seated for one reason everyone can see.</p>
-                </div>
-                <div class="card reveal">
-                    <div class="when">Week two</div>
-                    <h3>A weekly crew</h3>
-                    <p>A crew of five that checks in together and takes on a small challenge.</p>
-                </div>
-                <div class="card reveal">
-                    <div class="when">After that</div>
-                    <h3>A lasting club</h3>
-                    <p>Crews that click can keep going as a club and meet up in person.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Made for -->
-    <section class="white">
-        <div class="wrap center">
-            <span class="eyebrow">Made for your kind of community</span>
-            <h2>Shape how your community sees itself</h2>
-            <div class="rule"></div>
-            <p class="lede">Every organization starts with a question that fits it. You can change any of it.</p>
-            <div class="kinds" style="text-align:left">
-                <div class="kind reveal">
-                    <h3>Colleges and universities</h3>
-                    <p class="ask">Who are you at your college?</p>
-                    <div class="tags"><span>Student</span><span>Faculty</span><span>Staff</span><span>Alumni</span></div>
-                </div>
-                <div class="kind reveal">
-                    <h3>Churches and faith communities</h3>
-                    <p class="ask">How are you part of your church?</p>
-                    <div class="tags"><span>Member</span><span>Volunteer</span><span>Ministry leader</span><span>New here</span></div>
-                </div>
-                <div class="kind reveal">
-                    <h3>Sports teams and leagues</h3>
-                    <p class="ask">How are you part of your team?</p>
-                    <div class="tags"><span>Player</span><span>Coach</span><span>Parent</span><span>Supporter</span></div>
-                </div>
-                <div class="kind reveal">
-                    <h3>Gyms and studios</h3>
-                    <p class="ask">How are you part of your gym?</p>
-                    <div class="tags"><span>Member</span><span>Coach or trainer</span><span>Staff</span></div>
-                </div>
-                <div class="kind reveal">
-                    <h3>Workplaces</h3>
-                    <p class="ask">Which team are you on?</p>
-                    <div class="tags"><span>Leadership</span><span>Operations</span><span>Sales</span><span>Product</span></div>
-                </div>
-                <div class="kind reveal">
-                    <h3>Schools, clubs and nonprofits</h3>
-                    <p class="ask">How are you part of your organization?</p>
-                    <div class="tags"><span>Parent</span><span>Teacher</span><span>Volunteer</span><span>Organizer</span></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- What you see -->
-    <section id="see" class="ios-band">
-        <div class="wrap">
-            <div class="grid-2">
-                <div>
-                    <span class="eyebrow">What you see</span>
-                    <h2>Know it's working, without reading anyone's messages</h2>
-                    <p class="lede">Your dashboard shows how your community is connecting, in totals.</p>
-                    <ul class="checks">
-                        <li>How many members joined, and how many are active</li>
-                        <li>Connections formed between members</li>
-                        <li>Totals for each answer to your question</li>
-                        <li>A printable poster with your QR code for the front desk, lobby or classroom</li>
-                        <li>Conversations stay private between members, always</li>
-                    </ul>
-                </div>
-                <div class="dash reveal" aria-label="Example dashboard">
-                    <div class="top"><b>Grace Community Church</b><span class="example">Example</span></div>
-                    <div class="kpis">
-                        <div class="kpi"><b>186</b><span>Members</span></div>
-                        <div class="kpi"><b>112</b><span>Active this week</span></div>
-                        <div class="kpi"><b>47</b><span>Connections formed</span></div>
+            <div class="hero-art" aria-label="What a new member sees on their Today">
+                <div class="phone"><div class="phone-screen">
+                    <div class="ph-title">Today</div>
+                    <div class="ph-dots"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+                    <div class="ph-card">
+                        <div class="ph-k">Retro Fitness Glendale</div>
+                        <div class="ph-q">When do you usually train?</div>
+                        <div class="ph-opt">Early morning</div>
+                        <div class="ph-opt">Midday</div>
+                        <div class="ph-opt on">Evening</div>
+                        <div class="ph-opt">It changes</div>
+                        <div class="ph-note">Your answer is your group. You meet the people who train when you do.</div>
                     </div>
-                    <div class="bar"><span>Member</span><i style="width:100%"></i><em>94</em></div>
-                    <div class="bar"><span>Volunteer</span><i style="width:44%"></i><em>41</em></div>
-                    <div class="bar"><span>New here</span><i style="width:33%"></i><em>31</em></div>
-                    <div class="bar"><span>Ministry leader</span><i style="width:21%"></i><em>20</em></div>
-                    <p class="note">Example numbers. Groups smaller than 5 are hidden.</p>
-                </div>
+                </div></div>
+                <div class="hero-pill p1">You're in Evening<small>14 others train then</small></div>
+                <div class="hero-pill p2">Saturday run club<small>18 going</small></div>
             </div>
         </div>
     </section>
 
-    <!-- Coming next -->
-    <section>
+    <div class="trust">
         <div class="wrap">
-            <div class="next">
-                <div>
-                    <span class="soon">Coming next</span>
-                    <h2>Your community in the bigger picture</h2>
-                    <p class="lede">See how your members answered this week's question next to other
-                        organizations like yours: your church beside churches across your city, your
-                        school beside other schools, your gym beside other gyms.</p>
-                    <p style="color:var(--muted)">Totals only, never names. Members share their answers,
-                        not their identity.</p>
+            <span><b>Groups of 5 or more</b> in every count</span>
+            <span><b>Never</b> your members' messages</span>
+            <span><b>No ads</b> to your members, from anyone</span>
+            <span><b>Free</b> for members</span>
+        </div>
+    </div>
+
+    <!-- The member's journey -->
+    <section id="journey">
+        <div class="wrap center">
+            <span class="o-eyebrow">How members meet</span>
+            <h2>From a name in the app to people they know</h2>
+            <p class="lede">Three steps, all inside the app your members already use. You design each one from your dashboard.</p>
+            <div class="journey">
+                <div class="jcard">
+                    <span class="n">1 · Found</span>
+                    <h3>They find your page</h3>
+                    <p>Members search your name, see your photos, who's here and what you're up to, and join with one tap.</p>
+                    <div class="mini">
+                        <div class="row"><b>Retro Fitness Glendale</b><span class="muted">Glendale, NY</span></div>
+                        <div class="row"><span>142 members</span><span class="muted">5 groups</span></div>
+                    </div>
                 </div>
-                <div class="compare reveal" aria-label="Example comparison">
-                    <div class="qq">Is it easy to make friends as an adult?</div>
-                    <div class="row you"><div><span>Grace Community Church</span><b>38% yes</b></div><div class="track"><i style="width:38%"></i></div></div>
-                    <div class="row them"><div><span>Churches across New York</span><b>27% yes</b></div><div class="track"><i style="width:27%"></i></div></div>
-                    <div class="row them"><div><span>Everyone in New York</span><b>22% yes</b></div><div class="track"><i style="width:22%"></i></div></div>
-                    <p class="note" style="font-size:.8rem;color:var(--muted);margin:10px 0 0">Example numbers.</p>
+                <div class="jcard">
+                    <span class="n">2 · Introduced</span>
+                    <h3>They answer your questions</h3>
+                    <p>A welcome from you, then your questions on their Today. Each answer can lead to another, and the last one is their group.</p>
+                    <div class="mini">
+                        <div class="chipline"><span>Early morning</span><span class="on">Evening</span><span>It changes</span></div>
+                    </div>
+                </div>
+                <div class="jcard">
+                    <span class="n">3 · Belonging</span>
+                    <h3>They meet the people like them</h3>
+                    <p>Small tables with members who answered alike, your challenge, your posts and events. Every introduction says why.</p>
+                    <div class="mini">
+                        <div class="row"><b>Your table tonight</b><span class="muted">4 people</span></div>
+                        <div class="row"><span>You all train evenings</span><span class="muted">8 PM</span></div>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- How it starts -->
+    <!-- Dashboard -->
+    <section id="see" class="band">
+        <div class="wrap">
+            <div>
+                <span class="o-eyebrow" style="color:var(--baby)">Your dashboard</span>
+                <h2>Run it from one place, built around your members' journey</h2>
+                <p class="lede">On the web and in the app. Every setting sits next to what your members see.</p>
+                <ul class="checks">
+                    <li><b>Design the introduction:</b> your welcome, your questions, the groups they lead to</li>
+                    <li><b>Post news, photos and events</b>, and see how many are going</li>
+                    <li><b>Ask your members</b> a question, by group or by earlier answers</li>
+                    <li><b>See who's joining and connecting</b>, in groups of 5 or more</li>
+                </ul>
+            </div>
+            <div class="dash" aria-label="Example dashboard">
+                <div class="dash-top">Retro Fitness Glendale <span>Example</span></div>
+                <div class="dash-body">
+                    <div class="dash-nav">
+                        <i class="on">Overview</i>
+                        <small>Members' journey</small>
+                        <i>1 · Found</i><i>2 · Introduced</i><i>3 · On your page</i>
+                        <small>Running it</small>
+                        <i>Members</i><i>Insights</i>
+                    </div>
+                    <div class="dash-main">
+                        <div class="dash-tiles">
+                            <div><span>Members</span><b>142</b></div>
+                            <div><span>New this week</span><b>11</b></div>
+                            <div><span>At tables</span><b>38</b></div>
+                        </div>
+                        <div class="dash-panel">
+                            <h4>Members by group</h4>
+                            <div class="dbar"><span>Evening</span><i style="width:100%"></i><em>51</em></div>
+                            <div class="dbar"><span>Early morning</span><i style="width:66%"></i><em>34</em></div>
+                            <div class="dbar"><span>It changes</span><i style="width:47%"></i><em>24</em></div>
+                            <div class="dbar"><span>Midday</span><i style="width:35%"></i><em>18</em></div>
+                            <div class="dash-note">Example numbers. Groups smaller than 5 are hidden.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Promises -->
     <section class="white">
         <div class="wrap center">
-            <span class="eyebrow">How it starts</span>
-            <h2>Set up in about 5 minutes</h2>
-            <div class="rule"></div>
-            <div class="grid-4 start" style="text-align:left">
-                <div class="card"><h3>Tell us about you</h3><p>Your organization's name, kind and city.</p></div>
-                <div class="card"><h3>Choose your question</h3><p>The question members answer when they join, about who they are in your community.</p></div>
-                <div class="card"><h3>Pay and go live</h3><p>Your details and one yearly membership, paid by card through Stripe. You're live right away.</p></div>
-                <div class="card"><h3>Invite your people</h3><p>Share your link from your dashboard, on the web or in the app.</p></div>
+            <span class="o-eyebrow">Built so members trust it</span>
+            <h2>The rules don't change for anyone, you included</h2>
+            <div class="promises">
+                <div class="promise">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/></svg>
+                    <h3>Counts, never answers</h3>
+                    <p>How members answer shows only in groups of 5 or more. No one can be singled out.</p>
+                </div>
+                <div class="promise">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H8l-4 4z"/></svg>
+                    <h3>Conversations stay private</h3>
+                    <p>What members say to each other is theirs. You never read it.</p>
+                </div>
+                <div class="promise">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                    <h3>They choose what counts</h3>
+                    <p>Members decide whether they're counted in your numbers. Gender, nationality and religion are never used.</p>
+                </div>
+                <div class="promise">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
+                    <h3>No ads, ever</h3>
+                    <p>Posts are news, not promotions, and members' data is never sold or used for marketing.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kinds -->
+    <section>
+        <div class="wrap center">
+            <span class="o-eyebrow">Made for your kind of community</span>
+            <h2>Start with a question that fits</h2>
+            <p class="lede">Every organization starts from a template. Change any of it, and add follow-up questions to split groups further.</p>
+            <div class="kinds">
+                <div class="kind"><h3>Gyms and studios</h3><p class="ask">When do you usually train?</p>
+                    <div class="chipline"><span>Early morning</span><span>Evening</span><span>It changes</span></div></div>
+                <div class="kind"><h3>Colleges and universities</h3><p class="ask">Who are you at your college?</p>
+                    <div class="chipline"><span>Student</span><span>Faculty</span><span>Staff</span><span>Alumni</span></div></div>
+                <div class="kind"><h3>Churches and faith communities</h3><p class="ask">How are you part of your church?</p>
+                    <div class="chipline"><span>Member</span><span>Volunteer</span><span>Ministry leader</span><span>New here</span></div></div>
+                <div class="kind"><h3>Sports teams and leagues</h3><p class="ask">How are you part of your team?</p>
+                    <div class="chipline"><span>Player</span><span>Coach</span><span>Parent</span><span>Supporter</span></div></div>
+                <div class="kind"><h3>Workplaces</h3><p class="ask">Which team are you on?</p>
+                    <div class="chipline"><span>Operations</span><span>Sales</span><span>Product</span><span>Leadership</span></div></div>
+                <div class="kind"><h3>Schools, clubs and nonprofits</h3><p class="ask">How are you part of your organization?</p>
+                    <div class="chipline"><span>Parent</span><span>Teacher</span><span>Volunteer</span><span>Organizer</span></div></div>
             </div>
         </div>
     </section>
 
     <!-- Pricing -->
-    <section id="pricing">
+    <section id="pricing" class="white">
         <div class="wrap center">
-            <span class="eyebrow">Pricing</span>
+            <span class="o-eyebrow">Pricing</span>
             <h2>One membership for your whole organization</h2>
             <div class="price">
                 <div class="amount">$99.99</div>
                 <div class="per">a year, for your whole organization</div>
                 <ul>
                     <li>Unlimited members, free for them on iPhone and Android</li>
-                    <li>Your own question and answers</li>
-                    <li>Tables, weekly crews and clubs for your members</li>
-                    <li>Your dashboard and printable poster</li>
+                    <li>Your page in the app: photos, posts and events</li>
+                    <li>Your introduction: questions, follow-ups and groups</li>
+                    <li>Questions to your members, by group</li>
+                    <li>Your dashboard on the web and in the app</li>
                     <li>Cancel any time</li>
                 </ul>
-                <a href="organizations-join.html" class="btn btn-orange" data-track="org_pricing_start">Get started</a>
+                <a href="organizations-join.html" class="btn" data-track="org_pricing_start">Start your organization</a>
             </div>
         </div>
     </section>
 
     <!-- FAQ -->
-    <section class="white">
+    <section>
         <div class="wrap">
             <div class="center">
-                <span class="eyebrow">Questions</span>
+                <span class="o-eyebrow">Questions</span>
                 <h2>What leaders ask us</h2>
             </div>
             <div class="faq">
                 <details>
                     <summary>Who manages our organization's account?</summary>
                     <p>The person who signs up. They sign in to the dashboard here on the website, or in the
-                        app, with the same email and password. If that should change later, for example when a staff member moves on,
-                        email us and we'll move it to the right person.</p>
+                        app, with the same email and password. If that should change later, email us and we'll
+                        move it to the right person.</p>
                 </details>
                 <details>
                     <summary>Can we see what our members say to each other?</summary>
-                    <p>No. Conversations are private between members, and that's part of why people open
-                        up. You see totals: how many joined, how many are active, connections formed,
-                        and totals for each answer to your question.</p>
+                    <p>No. Conversations are private between members, and that's part of why people open up.
+                        You see totals: who's joining, how members answer your questions by group, and how
+                        many are going to your events, always in groups of 5 or more.</p>
+                </details>
+                <details>
+                    <summary>Can we post promotions or ads?</summary>
+                    <p>No. Posts are for news and your community, and members never get ads from anyone. It's
+                        a big part of why they trust your page.</p>
                 </details>
                 <details>
                     <summary>What about members under 18?</summary>
@@ -380,30 +405,25 @@
                 </details>
                 <details>
                     <summary>Do our members have to pay?</summary>
-                    <p>No. The app is free for members. Your organization's membership covers your
-                        organization, your question and your dashboard.</p>
-                </details>
-                <details>
-                    <summary>How soon can we start?</summary>
-                    <p>Right away. Your organization goes live as soon as your payment goes through:
-                        members can find it in the app, and you can share your link and print your poster.</p>
+                    <p>No. The app is free for members. Your membership covers your organization's page,
+                        introduction and dashboard.</p>
                 </details>
                 <details>
                     <summary>How do we cancel?</summary>
-                    <p>Email <a href="mailto:swynne@iPerspective.app">swynne@iPerspective.app</a> any time and
-                        your membership won't renew.</p>
+                    <p>From your dashboard under Billing, or email <a href="mailto:swynne@iPerspective.app">swynne@iPerspective.app</a>
+                        any time and your membership won't renew.</p>
                 </details>
             </div>
         </div>
     </section>
 
     <!-- Final call -->
-    <section class="cta">
+    <section class="final">
         <div class="wrap">
             <div class="box">
                 <h2>Help your people find each other</h2>
                 <p>Set up your organization in about 5 minutes.</p>
-                <a href="organizations-join.html" class="btn btn-orange" style="margin-top:1rem" data-track="org_footer_start">Bring iPerspective to your organization</a>
+                <a href="organizations-join.html" class="btn" data-track="org_footer_start">Start your organization</a>
             </div>
         </div>
     </section>

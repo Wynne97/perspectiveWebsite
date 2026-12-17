@@ -39,11 +39,11 @@
 
     function renderTree() {
         if (!join.answers.length) {
-            $('introJoinHint').textContent = 'Write your join question in Settings first. Its answers are the groups members pick.';
+            $('introJoinHint').textContent = 'Write your join question above first. Its answers are the groups members pick.';
             $('introTree').innerHTML = '';
             return;
         }
-        $('introJoinHint').textContent = 'First question (from Settings): "' + join.prompt + '". Add a follow-up under any answer to split it into smaller groups.';
+        $('introJoinHint').textContent = 'After "' + join.prompt + '", add a follow-up under any answer to split it into smaller groups.';
         $('introTree').innerHTML = join.answers.map(a => {
             const qid = st.rootNext[a.deptId];
             return '<div class="tree-a"><span class="lbl">' + esc(a.label) + '</span>' +

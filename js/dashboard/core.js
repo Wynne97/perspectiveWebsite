@@ -148,11 +148,27 @@
             Dash.showOk(msg);
         });
         $('navSignOut').addEventListener('click', () => data.signOut());
+        // Account menu in the top bar (Dec 16).
+        const pop = $('acctPop'), btn = $('acctBtn');
+        const close = () => { pop.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const open = !pop.classList.contains('open');
+            pop.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', (e) => { if (!pop.contains(e.target)) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        pop.addEventListener('click', (e) => { if (e.target.closest('a,button')) close(); });
         sections.forEach(s => s.init && s.init(ctx));
 
         data.onUser(async user => {
             ctx.user = user;
-            $('navSignOut').style.display = user ? 'inline' : 'none';
+            $('acctMenu').style.display = user ? '' : 'none';
+            if (user) {
+                $('acctEmail').textContent = user.email || '';
+                $('acctDot').textContent = ((user.email || '?')[0] || '?').toUpperCase();
+            }
             if (!user) { ctx.org = null; show('signInView'); return; }
             try {
                 ctx.org = await data.getOwnedOrg(user.uid);

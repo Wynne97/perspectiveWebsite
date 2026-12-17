@@ -10,20 +10,31 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="assets/images/logo-mark.png">
-    <link rel="stylesheet" href="css/chrome.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/dashboard-app.css">
     <script src="js/track.js"></script>
 </head>
-<body>
-<header class="ipx-nav">
-    <div class="ipx-wrap">
-        <a href="index.html" class="ipx-logo" aria-label="iPerspective home"><img src="assets/images/logo-wordmark.png" alt="iPerspective" width="166" height="26"></a>
-        <button class="ipx-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
-        <nav class="ipx-links">
-            <a href="organizations.html">For organizations</a>
-            <a href="index.html">The app</a>
-            <span class="muted-link" id="navSignOut" style="display:none">Sign out</span>
-        </nav>
+<body class="app">
+<header class="app-bar">
+    <a href="organizations-dashboard.html" class="app-brand" aria-label="iPerspective for organizations">
+        <img src="assets/images/logo-mark.png" alt="" width="28" height="28">
+        <span>iPerspective</span><em>Organizations</em>
+    </a>
+    <div class="app-bar-right">
+        <a class="app-link" href="index.html" target="_blank" rel="noopener">The app</a>
+        <div class="acct" id="acctMenu" style="display:none">
+            <button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false">
+                <span class="acct-dot" id="acctDot" aria-hidden="true"></span><span class="acct-label">Account</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <div class="acct-pop" id="acctPop" role="menu">
+                <div class="acct-email" id="acctEmail"></div>
+                <a href="#billing" role="menuitem">Billing</a>
+                <a href="#settings/account" role="menuitem">Account settings</a>
+                <a href="organizations.html" role="menuitem">For organizations</a>
+                <button type="button" id="navSignOut" role="menuitem">Sign out</button>
+            </div>
+        </div>
     </div>
 </header>
 
@@ -113,8 +124,8 @@
                     </div>
                     <section class="panel" id="happeningPanel">
                         <h2>Happening here</h2>
-                        <p class="hint">What your members see on your page in the app. It fills in as they check in, sit at
-                           tables and finish challenges. Small groups aren't counted.</p>
+                        <p class="hint">Counts from your page in the app. They fill in as members check in, sit at tables and
+                           finish challenges. Small groups aren't counted, and milestones members share stay in the app.</p>
                         <ul class="happening" id="happeningList"></ul>
                     </section>
                     <section class="panel" id="nbPanel">
@@ -124,8 +135,8 @@
                            them straight in.</p>
                         <div id="nbBody"><p class="hint" style="margin:0">Loading...</p></div>
                     </section>
-                    <section class="panel values" id="valuesPanel">
-                        <h2 id="valuesTitle">What iPerspective does for your members</h2>
+                    <details class="panel values" id="valuesPanel">
+                        <summary><h2 id="valuesTitle">What iPerspective does for your members</h2><span class="sum-hint">How it works, what you see, what we never do</span></summary>
                         <div class="values-grid">
                             <div><b>They meet the people who train when they do</b>
                                 <span>Members answer when they train and a few questions about themselves. Each night,
@@ -154,9 +165,9 @@
                                     <li>Use members' data to sell ads or target them with marketing</li></ul></div>
                         </div>
                         <p class="values-foot">Grow your community correctly.</p>
-                    </section>
+                    </details>
                     <section class="panel">
-                        <h2>Members by place</h2>
+                        <h2>Members by group</h2>
                         <p class="hint">Groups smaller than 5 aren't shown, so no one can be singled out.</p>
                         <div id="placeBars"></div>
                         <p class="form-note" id="placeTotal"></p>
@@ -233,7 +244,6 @@
                         <h2>Your polls</h2>
                         <div id="pollsList"><p class="hint" style="margin:0">Your polls and their results show here.</p></div>
                     </section>
-                    <p class="soon-intro" id="soonIntro">We're building these now. They'll show up here on their own, with nothing to set up.</p>
                     <section class="panel" id="connectInsight" style="display:none">
                         <h2>Connections across your gym</h2>
                         <div class="kpis" id="ciConnect" style="margin-bottom:0"></div>
@@ -243,18 +253,13 @@
                         <p class="hint" id="ciDates" style="margin-top:0"></p>
                         <div class="kpis" id="ciTiles" style="margin-bottom:0"></div>
                     </section>
-                    <div class="soon-list">
-                        <section class="panel">
-                            <h2>What your members think <span class="soon">Coming next</span></h2>
-                            <p class="hint" style="margin:0">How your members answer the daily questions, by department or role.
-                               Groups smaller than 5 stay hidden.</p>
-                        </section>
-                        <section class="panel">
-                            <h2>Connections across your organization <span class="soon">Coming next</span></h2>
-                            <p class="hint" style="margin:0">Who meets whom at tables, by department, so you can see your
-                               people getting to know each other.</p>
-                        </section>
-                    </div>
+                    <section class="panel soon-panel">
+                        <h2>Coming next <span class="soon">On its way</span></h2>
+                        <ul class="soon-items">
+                            <li><b>What your members think.</b> How they answer the daily questions, by group, in groups of 5 or more.</li>
+                            <li><b>Connections across your organization.</b> How often your groups meet each other at tables.</li>
+                        </ul>
+                    </section>
                 </div>
 
                 <!-- Introduced (Dec 15): how a new member meets you, card by card -->
@@ -267,21 +272,50 @@
                                    earlier see them on Today. Each answer leads to another question or puts them in a group.
                                    Up to 3 questions deep, 6 answers each.</p>
                             </section>
+                            <section class="panel" id="questionPanel">
+                                <h2>1. Your join question</h2>
+                                <p class="hint">Every new member answers it. Its answers are your groups, and it's why members are introduced. Two to six answers.
+                                   An answer people already picked can be renamed but not removed.</p>
+                                <div class="form-row"><label for="ePrompt">The question</label><input id="ePrompt" maxlength="80"></div>
+                                <div id="answerEdit"></div>
+                                <div class="answer-edit">
+                                    <input id="newAnswer" maxlength="40" placeholder="Add an answer">
+                                    <span class="count"></span>
+                                    <button class="btn btn-secondary" id="addAnswer" style="color:inherit">Add</button>
+                                </div>
+                                <div class="actions"><button class="btn btn-primary" id="saveQuestion">Save question</button></div>
+                            </section>
+                            <section class="panel" id="itemsPanel" style="display:none">
+                                <h2>What members choose from</h2>
+                                <p class="hint">Hide choices that don't fit, or add your own. People already placed stay where they are.</p>
+                                <div id="itemsList"></div>
+                            </section>
+                            <section class="panel" id="childPanel" style="display:none">
+                                <h2 id="childTitle">Sub-departments</h2>
+                                <p class="hint">Add your own, or hide ones that don't fit. Hiding one doesn't move anyone.</p>
+                                <div class="form-row"><label for="childPick" id="childPickLabel"></label><select id="childPick"></select></div>
+                                <div id="childList"></div>
+                            </section>
                             <section class="panel">
-                                <h2>1. Welcome</h2>
+                                <h2>2. Your welcome</h2>
                                 <div class="form-row"><label for="introWelcome">Your note (up to 200 characters)</label>
-                                    <textarea id="introWelcome" rows="2" maxlength="200" placeholder="Welcome to Retro. Two quick questions and you're in."></textarea></div>
+                                    <textarea id="introWelcome" rows="2" maxlength="200" placeholder="Welcome! Two quick questions and you're in."></textarea></div>
                                 <div class="photo-row" id="introPhoto"></div>
                                 <input type="file" id="introPhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
                                 <button type="button" class="btn btn-secondary" id="introAddPhoto" style="color:inherit">Choose a photo</button>
                             </section>
                             <section class="panel">
-                                <h2>2. Where they belong</h2>
+                                <h2>3. Follow-up questions</h2>
                                 <p class="hint" id="introJoinHint"></p>
                                 <div id="introTree"></div>
                             </section>
+                            <section class="panel" id="laterPanel" style="display:none">
+                                <h2>4. Questions they answer later</h2>
+                                <p class="hint">Members get these in the app over the following days. Answering is up to them, and you only ever see how many answered.</p>
+                                <div id="laterList"></div>
+                            </section>
                             <section class="panel">
-                                <h2>3. Sharing</h2>
+                                <h2>5. Sharing</h2>
                                 <div class="later-row"><div class="q"><span>Ask "Count me in your numbers?"</span>
                                     <small>Members who say no are left out of your insights and poll targeting. You only ever see groups of 5 or more.</small></div>
                                     <button type="button" class="switch" role="switch" id="introSharing" aria-checked="true"
@@ -387,25 +421,12 @@
                             <button type="button" class="switch" role="switch" id="listedSwitch" aria-checked="true"
                                     aria-label="Show in search in the app"></button></div>
                     </section>
-                    <p class="form-note">Suggesting questions is on the way.</p>
                 </div>
 
                 <!-- Settings: joining, billing, account -->
                 <div class="sec" id="sec-settings">
                     <h3 class="grp-title" id="grp-joining">Joining</h3>
-                    <section class="panel" id="questionPanel">
-                        <h2>Your question</h2>
-                        <p class="hint">Members answer it when they join, and it's why they're introduced. Two to six answers.
-                           An answer people already picked can be renamed but not removed.</p>
-                        <div class="form-row"><label for="ePrompt">The question</label><input id="ePrompt" maxlength="80"></div>
-                        <div id="answerEdit"></div>
-                        <div class="answer-edit">
-                            <input id="newAnswer" maxlength="40" placeholder="Add an answer">
-                            <span class="count"></span>
-                            <button class="btn btn-secondary" id="addAnswer" style="color:inherit">Add</button>
-                        </div>
-                        <div class="actions"><button class="btn btn-primary" id="saveQuestion">Save question</button></div>
-                    </section>
+                    <p class="hint grp-hint">Your join question and the questions after it are in <a href="#intro">2 · Introduced</a>.</p>
                     <section class="panel">
                         <h2>How members are approved</h2>
                         <p class="hint">This applies to new requests. Requests already waiting stay as they are.</p>
@@ -422,22 +443,6 @@
                         <div class="form-row"><label for="workDomains">Domains</label>
                             <input id="workDomains" maxlength="300" placeholder="stmarys.org, stmarys.edu"></div>
                         <div class="actions"><button class="btn btn-primary" id="saveDomains">Save domains</button></div>
-                    </section>
-                    <section class="panel" id="itemsPanel" style="display:none">
-                        <h2>What members choose from</h2>
-                        <p class="hint">Hide choices that don't fit, or add your own. People already placed stay where they are.</p>
-                        <div id="itemsList"></div>
-                    </section>
-                    <section class="panel" id="childPanel" style="display:none">
-                        <h2 id="childTitle">Sub-departments</h2>
-                        <p class="hint">Add your own, or hide ones that don't fit. Hiding one doesn't move anyone.</p>
-                        <div class="form-row"><label for="childPick" id="childPickLabel"></label><select id="childPick"></select></div>
-                        <div id="childList"></div>
-                    </section>
-                    <section class="panel" id="laterPanel" style="display:none">
-                        <h2>Questions members answer later</h2>
-                        <p class="hint">Members get these in the app over the following days. Answering is up to them, and you only ever see how many answered.</p>
-                        <div id="laterList"></div>
                     </section>
                     <h3 class="grp-title" id="grp-community">Your community</h3>
                     <section class="panel" id="challengePanel">
@@ -545,12 +550,5 @@
 <script src="js/dashboard/page.js"></script>
 <script src="js/dashboard/settings.js"></script>
 <script src="js/dashboard/billing.js"></script>
-<script>
-    (function () {
-        var t = document.querySelector('.ipx-toggle'), l = document.querySelector('.ipx-links');
-        if (!t || !l) return;
-        t.addEventListener('click', function () { var o = l.classList.toggle('ipx-open'); t.setAttribute('aria-expanded', o); });
-    })();
-</script>
 </body>
 </html>
