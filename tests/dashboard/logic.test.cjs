@@ -41,7 +41,9 @@ test('memberTiles counts new this week and waiting', () => {
 test('resolveHash maps sections and old links', () => {
   eq(resolveHash('#billing', false), { section: 'settings', group: 'billing' });
   eq(resolveHash('#question', true), { section: 'overview', group: null });
-  eq(resolveHash('#question', false), { section: 'settings', group: 'joining' });
+  eq(resolveHash('#question', false), { section: 'intro', group: null });
+  eq(resolveHash('#ask', false), { section: 'ask', group: null });
+  eq(resolveHash('#challenge', false), { section: 'posts', group: null });
   eq(resolveHash('#details', false), { section: 'page', group: null });
   eq(resolveHash('#network', false), { section: 'overview', group: null });
   eq(resolveHash('#settings/account', false), { section: 'settings', group: 'account' });
@@ -70,7 +72,7 @@ test('setupSteps lists what an owner still has to do, in order', () => {
   const s = setupSteps(base);
   eq(s.map(x => x.id), ['pay', 'email', 'question', 'page', 'invite']);
   eq(s.map(x => x.done), [true, false, false, false, false]);
-  eq(s[2].href, '#settings/joining'); eq(s[3].href, '#page');
+  eq(s[2].href, '#intro'); eq(s[3].href, '#page');
   const done = setupSteps(Object.assign({}, base, { emailVerified: true, memberCount: 3,
     org: { status: 'approved', description: 'A gym.', joinQuestion: { answers: [{}, {}] } } }));
   ok(done.every(x => x.done));

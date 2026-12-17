@@ -85,14 +85,17 @@
 
         <div class="dash-grid">
             <nav class="side" id="sideNav" aria-label="Dashboard sections">
-                <a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Overview</span></a>
-                <div class="side-h" aria-hidden="true">Your members' journey</div>
+                <a href="#overview" data-sec="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>This week</span></a>
+                <div class="side-h" aria-hidden="true">Members' journey</div>
                 <a href="#page" data-sec="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>1 · Found</span></a>
                 <a href="#intro" data-sec="intro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg><span>2 · Introduced</span></a>
-                <a href="#posts" data-sec="posts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 16h7"/></svg><span>3 · On your page</span></a>
-                <div class="side-h" aria-hidden="true">Running it</div>
-                <a href="#members" data-sec="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 4.9"/></svg><span>Members</span></a>
+                <a href="#posts" data-sec="posts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>3 · Belonging</span></a>
+                <div class="side-h" aria-hidden="true">Listen</div>
+                <a href="#ask" data-sec="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg><span>Ask your members</span></a>
                 <a href="#insights" data-sec="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></a>
+                <div class="side-h" aria-hidden="true">People</div>
+                <a href="#members" data-sec="members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 2 5 4.9"/></svg><span>Members</span></a>
+                <div class="side-h" aria-hidden="true">Your account</div>
                 <a href="#settings" data-sec="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span></a>
             </nav>
 
@@ -128,13 +131,6 @@
                            finish challenges. Small groups aren't counted, and milestones members share stay in the app.</p>
                         <ul class="happening" id="happeningList"></ul>
                     </section>
-                    <section class="panel" id="nbPanel">
-                        <h2>Your neighborhood on iPerspective</h2>
-                        <p class="hint"><span id="nbWhere"></span>Real people near you who use iPerspective. Counts only,
-                           adults only, groups of 5 or more. They can find you in search, and your invite link brings
-                           them straight in.</p>
-                        <div id="nbBody"><p class="hint" style="margin:0">Loading...</p></div>
-                    </section>
                     <details class="panel values" id="valuesPanel">
                         <summary><h2 id="valuesTitle">What iPerspective does for your members</h2><span class="sum-hint">How it works, what you see, what we never do</span></summary>
                         <div class="values-grid">
@@ -166,12 +162,6 @@
                         </div>
                         <p class="values-foot">Grow your community correctly.</p>
                     </details>
-                    <section class="panel">
-                        <h2>Members by group</h2>
-                        <p class="hint">Groups smaller than 5 aren't shown, so no one can be singled out.</p>
-                        <div id="placeBars"></div>
-                        <p class="form-note" id="placeTotal"></p>
-                    </section>
                     <section class="panel" id="invitePanel" style="display:none">
                         <h2>Invite your members</h2>
                         <p class="hint" id="inviteHint">Share this link or put it on a poster. Members open it, answer your question and they're in.</p>
@@ -180,16 +170,11 @@
                             <button class="btn btn-secondary" id="copyInvite">Copy</button>
                         </div>
                     </section>
-                    <section class="panel">
-                        <h2>Other organizations <span class="soon">Connecting coming next</span></h2>
-                        <p class="hint">Organizations on iPerspective near you and like you. Soon you'll be able to see how
-                           your members answer next to theirs, and connect your communities.</p>
-                        <div class="orgs" id="otherOrgs"></div>
-                    </section>
                 </div>
 
                 <!-- Members -->
                 <div class="sec" id="sec-members">
+                    <header class="sec-head"><h1>Members</h1><p>Requests to join, and the people in your organization.</p></header>
                     <section class="panel" id="requestPanel">
                         <h2>Requests</h2>
                         <p class="hint">People who would like to join or move. Approve or decline.</p>
@@ -211,6 +196,13 @@
 
                 <!-- Insights: empty until the server keeps these numbers. -->
                 <div class="sec" id="sec-insights">
+                    <header class="sec-head"><h1>Insights</h1><p>Who your members are and how they connect, always in groups of 5 or more.</p></header>
+                    <section class="panel">
+                        <h2>Members by group</h2>
+                        <p class="hint">Groups smaller than 5 aren't shown, so no one can be singled out.</p>
+                        <div id="placeBars"></div>
+                        <p class="form-note" id="placeTotal"></p>
+                    </section>
                     <section class="panel" id="makeupPanel">
                         <h2>Your members</h2>
                         <p class="hint" style="margin-top:0">Who your members are, by when they train: age, occupation,
@@ -219,12 +211,85 @@
                         <div class="pick-row" id="makeupGroups"></div>
                         <div id="makeupBody"><p class="hint">Loading...</p></div>
                     </section>
+                    <section class="panel" id="connectInsight" style="display:none">
+                        <h2>Connections across your gym</h2>
+                        <div class="kpis" id="ciConnect" style="margin-bottom:0"></div>
+                    </section>
+                    <section class="panel soon-panel">
+                        <h2>Coming next <span class="soon">On its way</span></h2>
+                        <ul class="soon-items">
+                            <li><b>What your members think.</b> How they answer the daily questions, by group, in groups of 5 or more.</li>
+                            <li><b>Connections across your organization.</b> How often your groups meet each other at tables.</li>
+                        </ul>
+                    </section>
+
+                    <section class="panel" id="nbPanel">
+                        <h2>Your neighborhood on iPerspective</h2>
+                        <p class="hint"><span id="nbWhere"></span>Real people near you who use iPerspective. Counts only,
+                           adults only, groups of 5 or more. They can find you in search, and your invite link brings
+                           them straight in.</p>
+                        <div id="nbBody"><p class="hint" style="margin:0">Loading...</p></div>
+                    </section>
+                    <section class="panel">
+                        <h2>Other organizations <span class="soon">Connecting coming next</span></h2>
+                        <p class="hint">Organizations on iPerspective near you and like you. Soon you'll be able to see how
+                           your members answer next to theirs, and connect your communities.</p>
+                        <div class="orgs" id="otherOrgs"></div>
+                    </section>
+                </div>
+
+                <!-- Ask (Listen) -->
+                <div class="sec" id="sec-ask">
+                    <header class="sec-head"><h1>Ask your members</h1><p>A question from you, answered in the app. Members see the results too, so it starts conversations, not just data.</p></header>
                     <section class="panel" id="askPanel">
-                        <h2>Ask your members</h2>
-                        <p class="hint" style="margin-top:0">Ask everyone, or the part of your gym you pick: by when they
-                           train, their communities, or how they answered one of your earlier polls. It goes out right away
-                           and shows in their app as a question from you, and they see the results too. Each member gets at
-                           most 3 of your polls a week, and a poll needs at least 20 people so no one is singled out.</p>
+                        <h2>New question</h2>
+                        <p class="hint" style="margin-top:0">Every question shows in their app as from you, and they see the
+                           results too. Each member gets at most 3 a week from you, and each needs at least 20 people so no
+                           one is singled out.</p>
+                        <div class="form-row"><label>How they play it</label>
+                            <div class="seg fmt-seg" id="askFormat">
+                                <button type="button" data-format="question" class="on"><b>Question</b>
+                                    <span>They answer, then see how your members answered.</span></button>
+                                <button type="button" data-format="guess"><b>Guess the gym</b>
+                                    <span>They answer, then guess what % answered like them. Scored when it closes.</span></button>
+                                <button type="button" data-format="game_night" id="fmtNightBtn"><b>Game night</b>
+                                    <span>Live for 2 hours at a time you pick, with the guess, then a table with other players.</span></button>
+                            </div>
+                        </div>
+                        <div class="fmt-opts" id="fmtGuess" hidden>
+                            <div class="form-row"><label for="askDays">Results after</label>
+                                <select id="askDays"><option value="1">1 day</option><option value="2" selected>2 days</option><option value="3">3 days</option></select></div>
+                        </div>
+                        <div class="fmt-opts" id="fmtNight" hidden>
+                            <p class="lock-note" id="nightLock" hidden></p>
+                            <div class="fmt-grid">
+                                <div class="form-row"><label for="nightDate">Day</label><input type="date" id="nightDate"></div>
+                                <div class="form-row"><label for="nightHour">Starts</label><select id="nightHour"></select></div>
+                                <div class="form-row"><label for="nightTable">Afterward</label>
+                                    <select id="nightTable">
+                                        <option value="same">A table with people who answered the same</option>
+                                        <option value="different">A table with people who answered differently</option>
+                                        <option value="none">No table</option>
+                                    </select></div>
+                            </div>
+                            <div class="who-said" id="whoSaidBox">
+                                <label class="check"><input type="checkbox" id="whoSaidOn"> Play Who Said What at the table</label>
+                                <p class="form-note" style="margin-top:0">Players answer one more question to get a seat. At the table,
+                                   they all said the same thing to your first question, and each guesses how the others answered this one.</p>
+                                <div id="whoSaidFields" hidden>
+                                    <div class="form-row"><label for="whoSaidPrompt">Second question</label>
+                                        <input id="whoSaidPrompt" maxlength="140" placeholder="e.g. What got you into climbing?"></div>
+                                    <div class="who-opts">
+                                        <input class="who-opt" maxlength="40" placeholder="Answer 1">
+                                        <input class="who-opt" maxlength="40" placeholder="Answer 2">
+                                        <input class="who-opt" maxlength="40" placeholder="Answer 3 (optional)">
+                                        <input class="who-opt" maxlength="40" placeholder="Answer 4 (optional)">
+                                    </div>
+                                </div>
+                            </div>
+                            <label class="check"><input type="checkbox" id="nightWeekly"> Every week at this time, until you stop it</label>
+                            <p class="form-note">Players who want a table are seated when it ends. Tables are adults only.</p>
+                        </div>
                         <div class="form-row"><label for="askPrompt">Your question</label>
                             <input id="askPrompt" maxlength="140" placeholder="e.g. Which class should we add next?"></div>
                         <div class="form-row"><label>Answers</label><div id="askOptions"></div>
@@ -238,32 +303,17 @@
                             <div class="target-group"><small>Neighborhood</small><div class="pick-row" data-target="cities" id="tCities"></div></div>
                         </div>
                         <p class="reach" id="askReach"></p>
-                        <div class="actions"><button class="btn btn-primary" id="askSend">Send poll</button></div>
+                        <div class="actions"><button class="btn btn-primary" id="askSend">Send question</button></div>
                     </section>
                     <section class="panel" id="pollsPanel">
                         <h2>Your polls</h2>
                         <div id="pollsList"><p class="hint" style="margin:0">Your polls and their results show here.</p></div>
                     </section>
-                    <section class="panel" id="connectInsight" style="display:none">
-                        <h2>Connections across your gym</h2>
-                        <div class="kpis" id="ciConnect" style="margin-bottom:0"></div>
-                    </section>
-                    <section class="panel" id="challengeInsight" style="display:none">
-                        <h2 id="ciTitle">Your challenge</h2>
-                        <p class="hint" id="ciDates" style="margin-top:0"></p>
-                        <div class="kpis" id="ciTiles" style="margin-bottom:0"></div>
-                    </section>
-                    <section class="panel soon-panel">
-                        <h2>Coming next <span class="soon">On its way</span></h2>
-                        <ul class="soon-items">
-                            <li><b>What your members think.</b> How they answer the daily questions, by group, in groups of 5 or more.</li>
-                            <li><b>Connections across your organization.</b> How often your groups meet each other at tables.</li>
-                        </ul>
-                    </section>
                 </div>
 
                 <!-- Introduced (Dec 15): how a new member meets you, card by card -->
                 <div class="sec" id="sec-intro">
+                    <header class="sec-head"><h1>2 · Introduced</h1><p>The questions a new member answers. Their answers decide who they meet.</p></header>
                     <div class="intro-grid">
                         <div class="intro-main">
                             <section class="panel">
@@ -334,6 +384,32 @@
 
                 <!-- Posts & events: what members see on your page in the app -->
                 <div class="sec" id="sec-posts">
+                    <header class="sec-head"><h1>3 · Belonging</h1><p>What keeps members meeting each other: a challenge to do together, tables for newcomers, and your posts and events.</p></header>
+                    <section class="panel" id="challengePanel">
+                        <h2>Challenge</h2>
+                        <p class="hint">Pick one for your members to do together. Their usual check-ins count, one per day.
+                           You see how many joined and finished, never who.</p>
+                        <div id="challengeNow"></div>
+                        <div id="challengeStart">
+                            <div class="form-row"><label for="challengePick">Challenge</label><select id="challengePick"></select></div>
+                            <p class="hint" id="challengeBlurb"></p>
+                            <div class="form-row"><label for="challengeDate">Starts</label><input id="challengeDate" type="date"></div>
+                            <div class="actions"><button class="btn btn-primary" id="startChallenge">Start challenge</button></div>
+                        </div>
+                    </section>
+                    <section class="panel" id="challengeInsight" style="display:none">
+                        <h2 id="ciTitle">Your challenge</h2>
+                        <p class="hint" id="ciDates" style="margin-top:0"></p>
+                        <div class="kpis" id="ciTiles" style="margin-bottom:0"></div>
+                    </section>
+                    <section class="panel">
+                        <h2>Welcome tables</h2>
+                        <div class="later-row"><div class="q"><span>Seat new members with regulars</span>
+                            <small>In their first two weeks, a new member who asks to be seated meets people who have been here
+                                longer and answered like them. Once each.</small></div>
+                            <button type="button" class="switch" role="switch" id="welcomeSwitch" aria-checked="true"
+                                    aria-label="Seat new members with regulars"></button></div>
+                    </section>
                     <section class="panel">
                         <h2>New post</h2>
                         <p class="hint">Members see posts on your page in the app. No links or promotions.</p>
@@ -386,6 +462,7 @@
 
                 <!-- Your page: what members see in the app -->
                 <div class="sec" id="sec-page">
+                    <header class="sec-head"><h1>1 · Found</h1><p>How people find you in the app and what they see before they join.</p></header>
                     <section class="panel">
                         <h2>Your details</h2>
                         <p class="hint">This is how members see you in the app.</p>
@@ -425,6 +502,7 @@
 
                 <!-- Settings: joining, billing, account -->
                 <div class="sec" id="sec-settings">
+                    <header class="sec-head"><h1>Settings</h1><p>How people join, your membership and your account.</p></header>
                     <h3 class="grp-title" id="grp-joining">Joining</h3>
                     <p class="hint grp-hint">Your join question and the questions after it are in <a href="#intro">2 · Introduced</a>.</p>
                     <section class="panel">
@@ -443,27 +521,6 @@
                         <div class="form-row"><label for="workDomains">Domains</label>
                             <input id="workDomains" maxlength="300" placeholder="stmarys.org, stmarys.edu"></div>
                         <div class="actions"><button class="btn btn-primary" id="saveDomains">Save domains</button></div>
-                    </section>
-                    <h3 class="grp-title" id="grp-community">Your community</h3>
-                    <section class="panel" id="challengePanel">
-                        <h2>Challenge</h2>
-                        <p class="hint">Pick one for your members to do together. Their usual check-ins count, one per day.
-                           You see how many joined and finished, never who.</p>
-                        <div id="challengeNow"></div>
-                        <div id="challengeStart">
-                            <div class="form-row"><label for="challengePick">Challenge</label><select id="challengePick"></select></div>
-                            <p class="hint" id="challengeBlurb"></p>
-                            <div class="form-row"><label for="challengeDate">Starts</label><input id="challengeDate" type="date"></div>
-                            <div class="actions"><button class="btn btn-primary" id="startChallenge">Start challenge</button></div>
-                        </div>
-                    </section>
-                    <section class="panel">
-                        <h2>Welcome tables</h2>
-                        <div class="later-row"><div class="q"><span>Seat new members with regulars</span>
-                            <small>In their first two weeks, a new member who asks to be seated meets people who have been here
-                                longer and answered like them. Once each.</small></div>
-                            <button type="button" class="switch" role="switch" id="welcomeSwitch" aria-checked="true"
-                                    aria-label="Seat new members with regulars"></button></div>
                     </section>
                     <h3 class="grp-title" id="grp-billing">Billing</h3>
                     <section class="panel pay-panel" id="payPanel" style="display:none">

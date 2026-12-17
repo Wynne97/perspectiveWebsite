@@ -11,6 +11,79 @@
     let makeup = null, group = 'all', target = {}, reachTimer = null, polls = [];
     const MAX_OPTIONS = 5;
 
+    // ── Formats (Dec 16): Question, Guess the gym, Game night ──────
+    // Rules live on the server (functions/organizations/games_logic.py).
+    const NIGHT_PLAYERS = 30;
+    let format = 'question';
+    const SEND_LABEL = { question: 'Send question', guess: 'Send Guess the gym', game_night: 'Schedule game night' };
+    const nightOpen = (ctx) => ctx.org.gameNightOpen === true || (ctx.org.gamePlayers || 0) >= NIGHT_PLAYERS;
+    function renderFormat(ctx) {
+        document.querySelectorAll('#askFormat button').forEach(b => b.classList.toggle('on', b.dataset.format === format));
+        $('fmtGuess').hidden = format !== 'guess';
+        $('fmtNight').hidden = format !== 'game_night';
+        const open = nightOpen(ctx), n = ctx.org.gamePlayers || 0;
+        $('nightLock').hidden = open;
+        $('nightLock').innerHTML = '<b>Opens at ' + NIGHT_PLAYERS + ' players.</b> ' + n + ' of your members have played ' +
+            'Guess the gym so far. Game night needs a crowd, so it unlocks once enough people play.';
+        $('fmtNight').querySelectorAll('input, select').forEach(el => { el.disabled = !open; });
+        $('whoSaidBox').hidden = $('nightTable').value !== 'same';
+        $('whoSaidFields').hidden = !$('whoSaidOn').checked;
+        $('askSend').textContent = SEND_LABEL[format];
+    }
+    function nightDefaults() {
+        const hours = [];
+        for (let h = 6; h <= 22; h++) hours.push('<option value="' + h + '"' + (h === 19 ? ' selected' : '') + '>' +
+            ((h % 12) || 12) + ' ' + (h < 12 ? 'AM' : 'PM') + '</option>');
+        $('nightHour').innerHTML = hours.join('');
+        const d = new Date(Date.now() + 2 * 86400000), two = (x) => String(x).padStart(2, '0');
+        $('nightDate').value = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+    }
+    // What submit_poll gets as `game`, or an error to show.
+    function gameInput(ctx) {
+        if (format === 'question') return { game: { format } };
+        if (format === 'guess') return { game: { format, days: Number($('askDays').value) } };
+        if (!nightOpen(ctx)) return { error: 'Game night opens once ' + NIGHT_PLAYERS + ' members have played Guess the gym.' };
+        const date = $('nightDate').value, hour = Number($('nightHour').value);
+        if (!date) return { error: 'Pick a day for game night.' };
+        const [y, m, d] = date.split('-').map(Number);
+        const start = new Date(y, m - 1, d, hour, 0, 0);
+        if (start.getTime() < Date.now() + 3600000) return { error: 'Game night has to start at least an hour from now.' };
+        const game = { format, startsAt: start.toISOString(), table: $('nightTable').value, weekly: $('nightWeekly').checked };
+        if (game.table === 'same' && $('whoSaidOn').checked) {
+            const prompt = $('whoSaidPrompt').value.trim();
+            const options = Array.from(document.querySelectorAll('#whoSaidFields .who-opt')).map(i => i.value.trim()).filter(Boolean);
+            if (prompt.length < 10) return { error: 'Write the Who Said What question (at least 10 characters).' };
+            if (options.length < 2) return { error: 'Give Who Said What at least 2 answers.' };
+            game.whoSaid = { prompt, options };
+        }
+        return { game };
+    }
+    const toMs = (t) => !t ? null : t.toMillis ? t.toMillis() : t.seconds ? t.seconds * 1000 : new Date(t).getTime();
+    const when = (ms) => new Date(ms).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric' });
+    function gameLine(p) {
+        const g = p.game || {}, st = p.gameStats || {};
+        if (!g.format || g.format === 'question') return '';
+        const closes = toMs(g.closesAt), closed = g.closed || (closes && closes < Date.now());
+        const parts = [];
+        if (g.format === 'game_night') {
+            parts.push(when(toMs(g.startsAt)) + ' for 2 hours');
+            parts.push(g.table === 'different' ? 'then a table with different answers'
+                : g.table === 'none' ? 'no table' : 'then a table with the same answer');
+        } else if (!closed) parts.push('Closes ' + when(closes));
+        if (closed && g.closed) {
+            parts.push(st.players ? st.players + ' played' : 'Fewer than 5 played');
+            if (st.avgScore != null) parts.push('average guess score ' + st.avgScore);
+        } else if (closed) parts.push('Scoring within the hour');
+        const stop = g.format === 'game_night' && g.weekly && !g.closed
+            ? ' <button type="button" class="link-btn" data-stop="' + esc(p.id) + '">Stop repeating</button>' : '';
+        return '<p class="meta game-line">' + esc(parts.join(' · ')) + stop + '</p>';
+    }
+    const fmtChip = (p) => {
+        const f = (p.game || {}).format;
+        return f === 'guess' ? '<span class="chip fmt">Guess the gym</span> '
+            : f === 'game_night' ? '<span class="chip fmt">Game night' + ((p.game || {}).weekly ? ' · weekly' : '') + '</span> ' : '';
+    };
+
     // The org's groups, labelled: join answers, or a hospital's sectors.
     function groupsOf(ctx) {
         const org = ctx.org;
@@ -102,13 +175,17 @@
         const options = Array.from(document.querySelectorAll('#askOptions input')).map(i => i.value.trim());
         if (prompt.length < 10) { Dash.showError('Write a question of at least 10 characters.'); return; }
         if (options.some(o => !o)) { Dash.showError('Fill in every answer, or remove the empty one.'); return; }
+        const gi = gameInput(ctx);
+        if (gi.error) { Dash.showError(gi.error); return; }
         $('askSend').disabled = true;
         try {
-            const r = await ctx.data.callOwner(ctx.org.id, 'submit_poll', { prompt, options, target });
+            const r = await ctx.data.callOwner(ctx.org.id, 'submit_poll', { prompt, options, target, game: gi.game });
             $('askPrompt').value = ''; renderOptions(['', '']); target = {};
-            Dash.showOk(r.status === 'review'
-                ? 'Sent for review. It goes out once it\'s approved, usually within a day.'
-                : 'Sent to ' + (r.sentTo || 0) + ' members. Results show here at 5 answers.');
+            const what = format === 'game_night' ? 'Game night is on the calendar. ' + (r.sentTo || 0) + ' members were invited.'
+                : format === 'guess' ? 'Guess the gym went to ' + (r.sentTo || 0) + ' members.'
+                : 'Sent to ' + (r.sentTo || 0) + ' members. Results show here at 5 answers.';
+            Dash.showOk(r.status === 'review' ? 'Sent for review. It goes out once it\'s approved, usually within a day.' : what);
+            format = 'question'; renderFormat(ctx);
             await loadPolls(ctx);
             renderTargets(ctx); scheduleReach(ctx);
         } catch (e) { Dash.showError(e.message || 'Could not send it.'); }
@@ -151,8 +228,8 @@
             ? Object.entries(p.target).map(([k, v]) => k === 'groups' ? v.map(g => labelOf(ctx, g)).join(', ')
                 : k === 'answers' ? v.map(answerLabel).join(' or ') : v.join(', ')).join(' · ')
             : 'Everyone';
-        return '<div class="poll"><div class="poll-head"><b>' + esc(p.prompt) + '</b>' + status + '</div>' +
-            '<p class="meta">For: ' + esc(who) + '</p>' + body + '</div>';
+        return '<div class="poll"><div class="poll-head"><b>' + esc(p.prompt) + '</b><span>' + fmtChip(p) + status + '</span></div>' +
+            '<p class="meta">For: ' + esc(who) + '</p>' + gameLine(p) + body + '</div>';
     }
     async function loadPolls(ctx) {
         try {
@@ -169,6 +246,23 @@
         id: 'insights-ask',
         init(ctx) {
             renderOptions(['', '']);
+            nightDefaults();
+            $('nightTable').addEventListener('change', () => renderFormat(ctx));
+            $('whoSaidOn').addEventListener('change', () => renderFormat(ctx));
+            $('askFormat').addEventListener('click', e => {
+                const b = e.target.closest && e.target.closest('button[data-format]');
+                if (b) { format = b.dataset.format; renderFormat(ctx); }
+            });
+            $('pollsList').addEventListener('click', async e => {
+                const b = e.target.closest && e.target.closest('button[data-stop]');
+                if (!b) return;
+                b.disabled = true;
+                try {
+                    await ctx.data.callOwner(ctx.org.id, 'stop_weekly', { pollId: b.dataset.stop });
+                    Dash.showOk('This game night won\'t repeat. The one already scheduled still happens.');
+                    await loadPolls(ctx);
+                } catch (err) { Dash.showError(err.message || 'Could not stop it.'); b.disabled = false; }
+            });
             $('makeupGroups').addEventListener('click', e => {
                 const b = e.target.closest && e.target.closest('button[data-g]');
                 if (b) { group = b.dataset.g; renderMakeup(ctx); }
@@ -196,6 +290,7 @@
             $('askSend').addEventListener('click', () => send(ctx));
         },
         async load(ctx) {
+            renderFormat(ctx);
             renderTargets(ctx);
             scheduleReach(ctx);
             await Promise.all([loadMakeup(ctx), loadPolls(ctx)]);

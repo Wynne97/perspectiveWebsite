@@ -17,7 +17,7 @@
     let org, depts = {}, places = { counts: {}, total: 0 }, later = { counts: {} };
     if (kind === 'gym') {
         org = { id: 'demo-gym', organizationName: 'Northside Climbing', kind: 'gym', template: 'gym', city: 'Portland',
-            status: 'approved', approval: 'open', ownerUID: 'owner1', communityId: 'c-gym', subscription: { status: 'active' },
+            gamePlayers: 18, status: 'approved', approval: 'open', ownerUID: 'owner1', communityId: 'c-gym', subscription: { status: 'active' },
             stripeCustomerId: 'cus_demo', description: 'A bouldering gym.', contactEmail: 'hi@example.com',
             joinQuestion: { prompt: 'How do you climb with us?', answers: [
                 { label: 'Member', deptId: 'd1' }, { label: 'Coach', deptId: 'd2' }, { label: 'Staff', deptId: 'd3' }] } };
@@ -81,7 +81,21 @@
         callOwner: (id, action) => wait(action === 'makeup' ? { total: 0, all: { total: 0, small: true, ages: [], interests: [], cities: [] }, groups: {} }
             : action === 'audience' ? { count: 0, enough: false, min: 20 }
             : action === 'neighborhood' ? { total: 0, small: true, cities: [org.city] } : { pollId: 'p' + Date.now() }),
-        listPolls: () => wait([]),
+        // A few games, so every format shows (Dec 16).
+        listPolls: () => wait(kind !== 'gym' ? [] : [
+            { id: 'pg1', prompt: 'How many days a week do you climb?', status: 'sent', sentTo: 41, target: {},
+              options: [{ id: 'o1', text: '1 or 2' }, { id: 'o2', text: '3 or 4' }, { id: 'o3', text: '5 or more' }],
+              game: { format: 'guess', closesAt: Date.now() + 36 * 3600000 } },
+            { id: 'pg2', prompt: 'Top rope or bouldering?', status: 'sent', sentTo: 38, target: {},
+              options: [{ id: 'o1', text: 'Top rope' }, { id: 'o2', text: 'Bouldering' }],
+              game: { format: 'guess', closesAt: Date.now() - 86400000, closed: true },
+              gameStats: { players: 18, avgScore: 81 },
+              results: { enough: true, total: 26, options: { o1: 9, o2: 17 }, groups: {} } },
+            { id: 'pq1', prompt: 'Which class should we add next?', status: 'sent', sentTo: 44, target: {},
+              options: [{ id: 'o1', text: 'Yoga for climbers' }, { id: 'o2', text: 'Lead climbing' }],
+              game: { format: 'question' },
+              results: { enough: true, total: 31, options: { o1: 12, o2: 19 }, groups: {} } },
+        ]),
         listPosts: () => wait([]),
         listEvents: () => wait([]),
         getEventStats: () => wait({ going: 0 }),

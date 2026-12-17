@@ -137,7 +137,7 @@
         $('placeBars').innerHTML = answers.length ? answers.map((a, i) => {
             const n = counts[i];
             return bar(a.label, n < L.MIN_SHOWN ? 0 : Math.round(100 * n / max), L.countLabel(n));
-        }).join('') : '<p class="empty">Add your question in <a href="#settings/joining">Settings</a> to see where members fit.</p>';
+        }).join('') : '<p class="empty">Add your join question in <a href="#intro">2 · Introduced</a> to see where members fit.</p>';
         $('placeTotal').textContent = answers.length ? 'Answered your question: ' + L.answerTotals(counts) + ' members' : '';
     }
 
@@ -193,7 +193,7 @@
             const lines = ctx.logic.happeningLines(counts, (ctx.org.joinQuestion || {}).answers);
             $('happeningList').innerHTML = lines.length
                 ? lines.map(l => '<li>' + esc(l) + '</li>').join('')
-                : '<li class="empty">Nothing yet this week. Starting a challenge (Settings) gives members a reason to check in.</li>';
+                : '<li class="empty">Nothing yet this week. A challenge in 3 · Belonging gives members a reason to check in.</li>';
         } catch (_) {
             $('happeningList').innerHTML = '<li class="empty">Could not load this. Reload to try again.</li>';
         }

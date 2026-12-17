@@ -53,12 +53,14 @@
         return { newThisWeek, waiting };
     }
 
-    const SECTIONS = ['overview', 'members', 'insights', 'intro', 'posts', 'page', 'settings'];
+    const SECTIONS = ['overview', 'page', 'intro', 'posts', 'ask', 'insights', 'members', 'settings'];
     const GROUPS = ['joining', 'billing', 'account'];
     // Old links (emails, pay buttons) keep landing in the right place.
     function resolveHash(hash, isMulti) {
         const h = String(hash || '').replace(/^#/, '');
-        if (h === 'question') return isMulti ? { section: 'overview', group: null } : { section: 'settings', group: 'joining' };
+        if (h === 'question') return isMulti ? { section: 'overview', group: null } : { section: 'intro', group: null };
+        if (h === 'belonging' || h === 'challenge') return { section: 'posts', group: null };
+        if (h === 'week') return { section: 'overview', group: null };
         if (h === 'billing') return { section: 'settings', group: 'billing' };
         if (h === 'details') return { section: 'page', group: null };
         const [section, group] = h.split('/');
@@ -94,7 +96,7 @@
             { id: 'email', label: 'Confirm your email', href: '#settings/account', done: !!s.emailVerified },
         ];
         if (!s.isMulti) steps.push({ id: 'question', label: 'Write the question members answer when they join',
-            href: '#settings/joining', done: answers >= 2 });
+            href: '#intro', done: answers >= 2 });
         steps.push({ id: 'page', label: 'Tell members about you in a short description', href: '#page',
             done: !!String(org.description || '').trim() });
         steps.push({ id: 'invite', label: 'Share your invite link with your first members', href: '#overview',

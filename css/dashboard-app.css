@@ -217,3 +217,28 @@ body.app .photo-empty span { color: var(--muted); font-size: .85rem; }
   body.app .answer-edit input { grid-column: 1 / -1; width: 100%; min-width: 0; }
   body.app .answer-edit .count { justify-self: start; }
 }
+/* Section headers: what each page is for, in one line */
+body.app .sec-head { margin: 2px 0 16px; }
+body.app .sec-head h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; margin: 0 0 4px; color: var(--ink); }
+body.app .sec-head p { margin: 0; color: var(--muted); font-size: .95rem; max-width: 46rem; }
+@media (max-width: 640px) { body.app .sec-head h1 { font-size: 1.2rem; } }
+/* Ask your members: formats (Dec 16) */
+body.app .fmt-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+body.app .fmt-seg button { height: 100%; }
+body.app .fmt-opts { background: var(--bg, #f7f9fc); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 6px; margin: 0 0 14px; }
+body.app .fmt-grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; }
+body.app .fmt-grid .form-row { margin-bottom: 8px; }
+body.app .lock-note { background: #fff; border: 1px dashed #cfd8e3; border-radius: 10px; padding: 10px 12px; font-size: .88rem; color: var(--muted); margin: 0 0 12px; }
+body.app .lock-note b { color: var(--ink); }
+body.app label.check { display: flex; gap: 8px; align-items: center; font-size: .9rem; font-weight: 500; margin: 2px 0 8px; }
+body.app .chip.fmt { background: #EEF6FC; color: var(--navy, #1B2A4E); }
+body.app .poll-head > span { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+body.app .game-line { color: var(--ink); }
+body.app .link-btn { background: none; border: 0; padding: 0; color: var(--blue, #1565C0); font: inherit; cursor: pointer; text-decoration: underline; }
+@media (max-width: 640px) {
+  body.app .fmt-seg, body.app .fmt-grid { grid-template-columns: 1fr; }
+}
+body.app .who-said { border-top: 1px solid var(--line); padding-top: 10px; margin: 4px 0 8px; }
+body.app .who-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+body.app .who-opts input { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; min-width: 0; }
+@media (max-width: 640px) { body.app .who-opts { grid-template-columns: 1fr; } }
