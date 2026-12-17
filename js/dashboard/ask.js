@@ -78,8 +78,44 @@
             ? ' <button type="button" class="link-btn" data-stop="' + esc(p.id) + '">Stop repeating</button>' : '';
         return '<p class="meta game-line">' + esc(parts.join(' · ')) + stop + '</p>';
     }
+    // ── Autopilot (Dec 17): the weekly question we send for the org ───
+    let auto = null;
+    function weekDay(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d, 14)).toLocaleString([], { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric' });
+    }
+    function renderAuto() {
+        const on = !!(auto && auto.on);
+        $('autoSwitch').setAttribute('aria-checked', String(on));
+        if (!auto) { $('autoWeeks').innerHTML = '<p class="hint" style="margin:0">Could not load the weekly questions. Reload to try again.</p>'; return; }
+        if (!on) { $('autoWeeks').innerHTML = '<p class="hint" style="margin:0">Off. Your members only get the questions you send.</p>'; return; }
+        $('autoWeeks').innerHTML = auto.weeks.map((w, i) => {
+            const label = i === 0 ? 'This week' : 'Next week';
+            const q = w.question;
+            const state = w.status === 'sent' ? '<span class="chip live">Sent</span>'
+                : w.status === 'few' ? '<span class="chip wait">Waiting for 20 members</span>'
+                : w.status === 'skipped' ? '<span class="chip no">Skipped</span>'
+                : '<span class="chip wait">' + esc(weekDay(w.weekKey)) + '</span>';
+            const acts = w.status === 'planned'
+                ? '<button type="button" class="link-btn" data-auto-swap="' + esc(w.weekKey) + '">Swap</button>' +
+                  '<button type="button" class="link-btn" data-auto-skip="' + esc(w.weekKey) + '">Skip this week</button>'
+                : w.status === 'skipped'
+                ? '<button type="button" class="link-btn" data-auto-unskip="' + esc(w.weekKey) + '">Send it after all</button>' : '';
+            return '<div class="auto-week"><div class="auto-top"><small>' + label + '</small>' + state + '</div>' +
+                (q ? '<b>' + esc(q.prompt) + '</b><p class="meta">' + q.options.map(esc).join(' · ') + '</p>'
+                   : '<p class="meta">No question left to send yet.</p>') +
+                (acts ? '<div class="auto-acts">' + acts + '</div>' : '') + '</div>';
+        }).join('');
+    }
+    async function autoCall(ctx, action, extra) {
+        try { auto = await ctx.data.callOwner(ctx.org.id, action, extra || {}); }
+        catch (e) { Dash.showError(e.message || 'Could not change it.'); if (!auto) auto = null; }
+        renderAuto();
+    }
+
     const fmtChip = (p) => {
         const f = (p.game || {}).format;
+        if (p.autopilot) return '<span class="chip fmt">From iPerspective</span> ';
         return f === 'guess' ? '<span class="chip fmt">Guess the gym</span> '
             : f === 'game_night' ? '<span class="chip fmt">Game night' + ((p.game || {}).weekly ? ' · weekly' : '') + '</span> ' : '';
     };
@@ -253,6 +289,14 @@
                 const b = e.target.closest && e.target.closest('button[data-format]');
                 if (b) { format = b.dataset.format; renderFormat(ctx); }
             });
+            $('autoSwitch').addEventListener('click', () => autoCall(ctx, 'autopilot_set', { on: !(auto && auto.on) }));
+            $('autoWeeks').addEventListener('click', e => {
+                const b = e.target.closest && e.target.closest('button');
+                if (!b) return;
+                if (b.dataset.autoSwap) autoCall(ctx, 'autopilot_swap', { weekKey: b.dataset.autoSwap });
+                if (b.dataset.autoSkip) autoCall(ctx, 'autopilot_skip', { weekKey: b.dataset.autoSkip });
+                if (b.dataset.autoUnskip) autoCall(ctx, 'autopilot_skip', { weekKey: b.dataset.autoUnskip, skip: false });
+            });
             $('pollsList').addEventListener('click', async e => {
                 const b = e.target.closest && e.target.closest('button[data-stop]');
                 if (!b) return;
@@ -290,6 +334,7 @@
             $('askSend').addEventListener('click', () => send(ctx));
         },
         async load(ctx) {
+            autoCall(ctx, 'autopilot');
             renderFormat(ctx);
             renderTargets(ctx);
             scheduleReach(ctx);

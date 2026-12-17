@@ -242,3 +242,11 @@ body.app .who-said { border-top: 1px solid var(--line); padding-top: 10px; margi
 body.app .who-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 body.app .who-opts input { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; min-width: 0; }
 @media (max-width: 640px) { body.app .who-opts { grid-template-columns: 1fr; } }
+/* Autopilot panel (Dec 17) */
+body.app .auto-head { margin-bottom: 12px; }
+body.app .auto-week { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 8px; }
+body.app .auto-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+body.app .auto-top small { font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; }
+body.app .auto-week b { display: block; color: var(--ink); }
+body.app .auto-acts { display: flex; gap: 16px; margin-top: 6px; }
+body.app .auto-week .meta { font-size: .86rem; color: var(--muted); margin: 2px 0 0; }

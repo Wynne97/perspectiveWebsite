@@ -56,6 +56,25 @@
 
     let memberReads = 0;
     const wait = (v) => new Promise(r => setTimeout(() => r(v), 60));
+    const monday = (add) => {
+        const d = new Date(); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + add);
+        return d.toISOString().slice(0, 10);
+    };
+    const demoQs = [
+        { id: 'gym_days', prompt: 'How many days a week do you train at ' + (kind === 'gym' ? 'Northside Climbing' : "St. Mary's") + '?', options: ['1 or 2', '3 or 4', '5 or more'] },
+        { id: 'gym_why', prompt: 'What keeps you coming back?', options: ['How it makes me feel', 'A goal I\'m chasing', 'The people', 'Habit at this point'] },
+        { id: 'gym_music', prompt: 'Headphones on or off when you train?', options: ['Always on', 'On, but I\'d chat', 'Off, I like the room'] },
+    ];
+    const autoState = { on: true, weeks: [
+        { weekKey: monday(0), status: 'sent', question: demoQs[0] },
+        { weekKey: monday(7), status: 'planned', question: demoQs[1] }] };
+    function demoAuto(action, extra) {
+        if (action === 'autopilot_set') autoState.on = extra.on !== false;
+        const w = autoState.weeks.find(x => x.weekKey === extra.weekKey);
+        if (w && action === 'autopilot_skip') w.status = extra.skip === false ? 'planned' : 'skipped';
+        if (w && action === 'autopilot_swap') w.question = demoQs.find(q => q.id !== w.question.id && q.id !== autoState.weeks[0].question.id);
+        return JSON.parse(JSON.stringify(autoState));
+    }
     window.Dash.demo = { get memberReads() { return memberReads; }, org: () => org, user };
     window.Dash.data = {
         init() {},
@@ -78,7 +97,8 @@
         getPulse: () => wait({ todayAll: 14, todayByGroup: {}, weekTables: 4, weekSeated: 13, weekWelcome: 1,
             milestones: ['Marcus finished Train 3 times a week.'] }),
         saveLaterQuestions: (id, ids) => { org.laterQuestions = ids.slice(); return wait(); },
-        callOwner: (id, action) => wait(action === 'makeup' ? { total: 0, all: { total: 0, small: true, ages: [], interests: [], cities: [] }, groups: {} }
+        // Autopilot (Dec 17): a sample plan, so the panel shows what it does.
+        callOwner: (id, action, extra) => action && action.startsWith('autopilot') ? wait(demoAuto(action, extra || {})) : wait(action === 'makeup' ? { total: 0, all: { total: 0, small: true, ages: [], interests: [], cities: [] }, groups: {} }
             : action === 'audience' ? { count: 0, enough: false, min: 20 }
             : action === 'neighborhood' ? { total: 0, small: true, cities: [org.city] } : { pollId: 'p' + Date.now() }),
         // A few games, so every format shows (Dec 16).

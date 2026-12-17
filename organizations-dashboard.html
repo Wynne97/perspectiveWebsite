@@ -241,8 +241,16 @@
                 <!-- Ask (Listen) -->
                 <div class="sec" id="sec-ask">
                     <header class="sec-head"><h1>Ask your members</h1><p>A question from you, answered in the app. Members see the results too, so it starts conversations, not just data.</p></header>
+                    <section class="panel" id="autoPanel">
+                        <div class="later-row auto-head"><div class="q"><span>Every week, we ask for you</span>
+                            <small>Each Monday at 9 AM, iPerspective sends your members a Guess the gym question picked for your kind of
+                               place. You don't have to do anything. Skip or swap any week.</small></div>
+                            <button type="button" class="switch" role="switch" id="autoSwitch" aria-checked="true"
+                                    aria-label="Weekly questions from iPerspective"></button></div>
+                        <div id="autoWeeks"><p class="hint" style="margin:0">Loading the next questions...</p></div>
+                    </section>
                     <section class="panel" id="askPanel">
-                        <h2>New question</h2>
+                        <h2>Ask your own question</h2>
                         <p class="hint" style="margin-top:0">Every question shows in their app as from you, and they see the
                            results too. Each member gets at most 3 a week from you, and each needs at least 20 people so no
                            one is singled out.</p>
