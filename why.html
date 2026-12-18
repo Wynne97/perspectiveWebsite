@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Guess why · iPerspective</title>
+<meta name="description" content="One choice, two possible reasons. Could you tell which one your friend picked?">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f8;color:#172b45;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100% - 32px,570px);margin:clamp(18px,6vh,64px) auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header img{display:block;width:142px}
+header{font-weight:700}
+article{overflow:hidden;position:relative;background:white;border-radius:26px;margin:20px 0;padding:clamp(20px,5vw,38px);box-shadow:0 12px 42px #14375a0d}
+.mark{position:absolute;right:18px;top:16px;display:flex;pointer-events:none}
+.mark i{border-radius:50%;width:45px;height:45px;border:1px solid #258ac3;background:#87d7fc66}
+.mark i+i{margin-left:-19px;background:#ffb06b70;border-color:#eb7b2b}
+#topic{color:#226287;font-size:.79rem;text-transform:uppercase;letter-spacing:.12em;font-weight:750;padding-right:84px}
+h1{line-height:1.16;font-size:clamp(1.55rem,5vw,2rem);letter-spacing:-.035em;margin:26px 0}
+h2{font-size:1.05rem;margin:18px 0 10px}
+button{color:inherit;font:inherit;cursor:pointer;border:1px solid #d3dfe9;padding:14px 16px;border-radius:14px;display:block;width:100%;text-align:left;background:white;margin:8px 0;font-weight:600}
+button:hover,button:focus-visible{background:#ecf8ff;border-color:#2377a6}
+.primary,.primary:hover{background:#153451;color:white;text-align:center}
+.back{border:none;background:transparent;font-size:.93rem;text-align:center}
+.reply{background:#e9f6ff;padding:18px;border-radius:16px;white-space:pre-wrap;user-select:all}
+footer,p{font-size:.94rem;color:#465d73}
+a{color:#175e8c}
+#message{font-size:.92rem}
+</style>
+<script defer src="js/why.js"></script>
+</head>
+<body>
+<main>
+<header><a href="/"><img src="assets/images/logo-wordmark.png" alt="iPerspective"></a> Guess why</header>
+<article>
+<div class="mark" aria-hidden="true"><i></i><i></i></div>
+<div id="topic">A shared question</div>
+<h1 id="prompt">What would you do?</h1>
+<div id="game" aria-live="polite"><p>Loading the question…</p></div>
+<div id="message" role="status"></div>
+</article>
+<footer>Only you see your picks until you share.<a href="/">Explore iPerspective</a></footer>
+</main>
+</body>
+</html>
