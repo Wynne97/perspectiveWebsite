@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess why · Table card for iPerspective</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f8;color:#112940;font:1rem/1.45 system-ui,sans-serif}
+main{margin:24px auto;width:min(100% - 28px,400px);text-align:center}
+article{background:white;border-radius:24px;padding:28px;box-shadow:0 10px 30px #142c4815}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header img{width:42%}
+header strong{font-size:.88rem;color:#24628a}
+h1{font-size:clamp(1.9rem,7vw,2.3rem);line-height:1.07;letter-spacing:-.035em;margin:28px 0 14px}
+p{margin:8px 0;font-size:1.025rem}
+small{display:block;color:#465d73}
+.qr{display:block;width:min(100%,205px);margin:8px auto}
+footer{border-top:1px solid #d5e0e9;margin-top:20px;padding-top:16px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button,nav a{flex:1;padding:14px 12px;border:0;background:#112940;color:white;cursor:pointer;font:inherit;font-weight:600;border-radius:14px;text-decoration:none}
+nav a{background:#9ddbfc;color:#112940}
+@media print{body{background:white}nav,aside{display:none}article{box-shadow:none;border:1px dashed #a1acb9}main{break-inside:avoid;width:95mm;margin:0 auto}h1{font-size:22pt}.qr{width:43mm}}
+</style>
+</head>
+<body>
+<main>
+<article>
+<header><img src="assets/images/logo-wordmark.png" alt="iPerspective"><strong>GUESS WHY</strong></header>
+<h1>Same choice.<br>Same reason?</h1>
+<p>Scan for today’s question.<br>Keep your answer to yourself.</p>
+<a href="why.html#today"><img class="qr" src="assets/guess-today.svg" alt="Play today's question"></a>
+<small>iperspective.app/why.html#today</small>
+<footer>Playing together? Guess each other’s reason before you show your screens.</footer>
+<p><small>No sign-up. No download. No check-in.</small></p>
+</article>
+<nav><a href="why.html#today">Try it now</a><button onclick="window.print()">Print table card</button></nav>
+<aside><small>The same code opens a new question each day. Put a copy on each table. Guests can play privately or invite someone to join.</small></aside>
+</main>
+</body>
+</html>
