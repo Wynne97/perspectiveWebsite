@@ -166,6 +166,7 @@
             font-size: 12px; overflow-x: auto; white-space: pre-wrap; }
 </style>
 <link rel="stylesheet" href="organizations.css">
+<link rel="stylesheet" href="questions.css">
 </head>
 <body>
 
@@ -173,6 +174,7 @@
   <h1>iPerspective <span id="tabTitle">· Daily plans</span></h1>
   <nav class="tabs hidden" id="tabs" aria-label="Sections">
     <button id="tabPlans" class="on">Plans</button>
+    <button id="tabQuestions">Questions</button>
     <button id="tabOrgs">Organizations</button>
     <button id="tabSystem">System</button>
   </nav>
@@ -182,7 +184,7 @@
 
 <section class="signin hidden" id="signin">
   <h2>Admin sign in</h2>
-  <p>Use the account you use in the app. Only admin accounts can see or change plans.</p>
+  <p>Use the account you use in the app. Only admin accounts can access the dashboard.</p>
   <button class="btn primary" id="google">Continue with Google</button>
   <div class="or">or with email</div>
   <form id="emailForm">
@@ -240,6 +242,47 @@
   </div>
 </main>
 
+<section id="questions" class="sys hidden" aria-labelledby="qiTitle">
+  <div class="row">
+    <div class="grow">
+      <p class="kicker">Content library</p>
+      <h2 id="qiTitle">Question intelligence</h2>
+    </div>
+    <button id="qiExport" class="btn ghost" disabled>Export results</button>
+    <button id="qiRefresh" class="btn ghost">Refresh</button>
+  </div>
+  <div id="qiStatus" role="status"></div>
+  <div id="qiBody" class="hidden">
+    <div id="qiTotals"></div>
+    <div class="card">
+      <form id="qiFilters">
+        <label>Search<input type="search" id="qiSearch" placeholder="Prompt, audience or field"></label>
+        <label>Type<select id="qiType"></select></label>
+        <label>Audience<select id="qiAudience"></select></label>
+        <label>Show<select id="qiShow">
+          <option value="">All questions</option><option value="active">Active</option>
+          <option value="inactive">Inactive</option><option value="review">Needs review</option>
+          <option value="ready">Measured splits</option><option value="bond">Bond</option><option value="spread">Spread</option>
+        </select></label>
+        <label>Sort by<select id="qiSort">
+          <option value="balance">Best balance</option><option value="low">Lowest balance</option>
+          <option value="completion">Lowest completion</option><option value="answers">Most answered</option>
+          <option value="sequence">Delivery order</option><option value="name">Question A–Z</option>
+        </select></label>
+      </form>
+      <div class="row"><strong id="qiCount" class="grow" aria-live="polite"></strong>
+        <button class="btn ghost" id="qiClear">Clear filters</button></div>
+      <details class="qiHelp"><summary>How to read these numbers</summary>
+        <p>Completion counts answered assignments in the current queue, including skips. A person can have one assignment per community. Repeats can replace earlier assignments. This is not a lifetime response rate.</p>
+        <p>Balance measures how evenly valid picks are spread across choices. An even split scores 100 and unanimous picks score 0. Rankings use first picks. Check sample size and relevance before changing a question.</p>
+        <p>A bond is a shared experience. A spread is a difference worth discussing. Review flags are prompts for an editor, not automatic decisions.</p>
+      </details>
+      <div id="qiRows"></div>
+      <div class="row" id="qiPager"><button class="btn ghost" id="qiPrev">Previous</button>
+        <span class="grow" id="qiPage"></span><button class="btn ghost" id="qiNext">Next</button></div>
+    </div>
+  </div>
+</section>
 <!-- System: how the app is doing, laid out like Today in the app.
      Served by the admin_stats function. Totals only, never people. -->
 <section class="sys hidden" id="system">
@@ -308,6 +351,7 @@
 <script src="config.js"></script>
 <script src="../js/location-api.js"></script>
 <script src="organizations.js"></script>
+<script src="questions.js"></script>
 <script>
 (function () {
   const CFG = window.ADMIN_CONFIG;
@@ -638,28 +682,35 @@
     interests: 'Interests', work_industries: 'Occupations', ages: 'Ages', genders: 'Genders',
   };
 
+  const questions = window.questionPanel(call, esc);
   let tab = 'plans';
   let loaded = false;
 
   function show(which) {
     tab = which;
+    $('tabQuestions').classList.toggle('on', which === 'questions');
+    $('questions').classList.toggle('hidden', which !== 'questions');
+    if (which === 'questions') questions.open();
     $('tabPlans').classList.toggle('on', which === 'plans');
     $('tabSystem').classList.toggle('on', which === 'system');
     $('tabOrgs').classList.toggle('on', which === 'orgs');
     $('organizations').classList.toggle('hidden', which !== 'orgs');
     if (which === 'orgs') window.orgEditor.open();
-    $('tabTitle').textContent = {plans:'· Daily plans', system:'· System', orgs:'· Organizations'}[which];
+    $('tabTitle').textContent = {plans:'· Daily plans', questions:'· Questions', system:'· System', orgs:'· Organizations'}[which];
     $('system').classList.toggle('hidden', which !== 'system');
     // The plans script shows #app after it loads; hide it while on System.
     $('app').style.display = which !== 'plans' ? 'none' : '';
     if (which === 'system' && !loaded) load();
   }
+  $('tabQuestions').onclick = () => show('questions');
   $('tabPlans').onclick = () => show('plans');
   $('tabOrgs').onclick = () => show('orgs');
   $('tabSystem').onclick = () => show('system');
   $('sysRefresh').onclick = () => load();
 
   auth.onAuthStateChanged((user) => {
+    questions.reset();
+    if (user && tab === "questions") questions.open();
     $('tabs').classList.toggle('hidden', !user);
     if (!user) { loaded = false; window.orgEditor.reset(); show('plans'); }
   });
