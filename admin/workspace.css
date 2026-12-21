@@ -78,3 +78,10 @@
   .workspace .rm .mv {grid-column:3/-1;flex-direction:row}
   .workspace .editor {min-width:0}
 }
+#pilotBody {display:grid;gap:18px}
+#pilotBody .card {padding:22px}
+#pilotBody p {color:var(--muted);font-size:14px}
+#pilotForm label {display:block;flex:1;font-size:13px;font-weight:600;min-width:128px}
+#pilotForm input,#pilotForm select {display:block;width:100%;border:1px solid var(--line);border-radius:9px;background:white;padding:10px;margin:6px 0 12px}
+#pilotForm input:disabled,#pilotForm select:disabled {background:var(--bg);opacity:1}
+#pilotForm .row {margin:0;gap:12px}
