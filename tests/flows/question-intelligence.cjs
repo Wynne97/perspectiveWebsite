@@ -30,6 +30,7 @@ async function test(width) {
       if(req.method()==='POST'){
         const body=req.postDataJSON();
         assert.equal(req.headers().authorization,'Bearer demo');
+        if(body.action==='connection_review')return route.fulfill({status:503,json:{error:'Offline fixture'}});
         if(body.action==='load')return route.fulfill({json:{today:'2026-01-01',topics:[],library:[],rounds:[],plans:[]}});
         if(body.action==='question_report')return route.fulfill({json:{questions:rows,minPeople:10}});
         if(body.action==='question_update'){

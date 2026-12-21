@@ -1,0 +1,80 @@
+.workspace {--rail:224px;padding-left:var(--rail);background:#f5f8fb}
+.workspace header {background:white;color:var(--ink);border-bottom:1px solid var(--line);padding:16px 28px}
+.workspace #tabTitle {font-weight:700;color:var(--ink)}
+.workspace .siteName {display:none}
+.workspace #who {color:var(--muted);overflow-wrap:anywhere}
+.workspace #signout {border-color:#c9d6e2;color:var(--navy)}
+#tabs {position:fixed;inset:0 auto 0 0;width:var(--rail);background:#142743;color:white;
+  padding:26px 15px;overflow:auto;z-index:5;display:flex;flex-direction:column;gap:4px}
+#tabs img {width:164px;max-height:42px;object-fit:contain;margin:2px 12px 26px}
+#tabs button {display:flex;align-items:center;gap:12px;color:#e1ebf7;font:inherit;
+  background:transparent;border:0;text-align:left;border-radius:11px;padding:12px 14px;font-weight:550;font-size:14px}
+#tabs button:hover {background:#243f60}
+#tabs button[aria-current] {background:#c5edff;color:#112642;font-weight:750}
+#tabs svg {width:20px;height:20px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.navLabel {margin:20px 14px 4px;color:#9fb5cf;font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:1.35px}
+.workspace .sys,.workspace main {width:100%;padding:26px;max-width:1210px;min-width:0}
+.workspace .card {box-shadow:0 2px 3px #14274303;min-width:0}
+.workspace .sys h2 {margin:0;line-height:1.25;letter-spacing:-.035em}
+.adminSection,#reviewBody {display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.adminSection .card {overflow:auto}
+#reviewStatus:empty {display:none}
+.reviewDates {font-size:14px;font-weight:700}
+.reviewDates span {font-weight:400;color:var(--muted);margin-left:5px}
+.metricGrid,.reviewGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.reviewGrid {grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+#reviewBody .card {padding:22px}
+#reviewBody .card p:not(.kicker),.reviewLegend,#reviewBody small {color:var(--muted);font-size:13px;margin:6px 0 0}
+#reviewBody .metric:first-child {background:#19365b;color:white;border-color:#19365b}
+#reviewBody .metric:first-child p {color:#d7eaf6}
+.metric strong {display:block;font-size:clamp(32px,3.4vw,48px);letter-spacing:-.045em;line-height:1.25;margin:10px 0}
+.metric:first-child strong {color:#a2e4ff}
+.metric b {white-space:nowrap}
+#reviewBody .metric h3 {font-size:14px;font-weight:650}
+.reviewLegend {display:flex;flex-wrap:wrap;gap:6px 16px}
+.reviewLegend span:before {content:'';display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:#217ba1}
+.reviewLegend span+span:before {background:#dceaf4}
+.reviewChart {display:flex;gap:4px;justify-content:space-around;margin:22px 0 16px}
+.reviewDay {display:grid;gap:6px;text-align:center;font-size:12px;flex:1;font-variant-numeric:tabular-nums}
+.reviewDay span {color:var(--muted)}
+.reviewTrack {height:134px;position:relative;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0 32px,#f0f4f7 32px 33px)}
+.reviewTrack div {position:absolute;bottom:0;left:19%;width:62%;background:#dceaf4;border-radius:6px 6px 0 0}
+.reviewTrack div+div {background:#217ba1}
+.task {margin-top:16px}
+.task+.task {border-top:1px solid var(--line);padding-top:15px}
+.task h4 {margin:0;font-size:17px;line-height:1.3}
+.task button {margin-top:14px;color:#12506e;border-radius:12px;background:#e2f4fc;font-size:14px;font-weight:700;padding:10px 14px;border:0}
+.task button:hover {background:#c5edff}
+.reviewTable {overflow:auto}
+.reviewTable :is(th,td):not(:first-child) {text-align:right;font-variant-numeric:tabular-nums}
+#reviewBody summary {cursor:pointer;font-weight:650;font-size:14px}
+#reviewBody details {margin:18px 0 8px}
+@media(max-width:1120px) {
+  .workspace {--rail:196px}
+  #tabs img {width:140px}
+  .workspace .sys,.workspace main {padding:18px}
+  #qiFilters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #qiFilters label:first-child {grid-column:1/-1}
+}
+@media(max-width:960px) {
+  .workspace {padding:0}
+  .workspace header {padding:10px 16px}
+  #tabs {position:static;flex-direction:row;overflow:auto;width:100%;padding:8px;scrollbar-width:thin}
+  #tabs img,.navLabel {display:none}
+  #tabs button {white-space:nowrap;padding:10px;gap:6px;font-size:13px}
+  #tabs svg {width:16px;height:16px}
+  #tabOrgs {margin-left:16px}
+}
+@media(max-width:720px) {
+  .workspace .sys,.workspace main {padding:13px}
+  .metricGrid,.reviewGrid {grid-template-columns:1fr 1fr;gap:10px}
+  .metric:first-child,.reviewGrid .card {grid-column:1/-1}
+  #reviewBody .card {padding:15px}
+  #overview h2 {font-size:22px}
+  #overview .grow {flex-basis:100%}
+  .reviewDay {font-size:10px}
+  .workspace .cols {grid-template-columns:minmax(0,1fr)}
+  .workspace .rm {grid-template-columns:22px 22px minmax(0,1fr) 60px;min-width:245px}
+  .workspace .rm .mv {grid-column:3/-1;flex-direction:row}
+  .workspace .editor {min-width:0}
+}
