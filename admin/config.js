@@ -13,6 +13,7 @@ window.ADMIN_CONFIG = {
   },
   // gcloud functions describe admin_plans --region=us-central1 --gen2
   //   --format='value(serviceConfig.uri)'   if this one doesn't answer.
+  circlesUrl: "https://us-central1-iperspective-app.cloudfunctions.net/question_circles",
   sharedGoalsUrl: "https://us-central1-iperspective-app.cloudfunctions.net/shared_goals",
   organizationsUrl: "https://us-central1-iperspective-app.cloudfunctions.net/admin_organizations",
   plansUrl: "https://us-central1-iperspective-app.cloudfunctions.net/admin_plans",

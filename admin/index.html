@@ -196,12 +196,25 @@
 </nav>
 
 <section id="experiences" class="sys hidden" aria-label="Experiences">
+  <div class="row" id="formats">
+    <button id="circleMode" class="btn primary" aria-pressed="true">Question Circles</button>
+    <button id="pairMode" class="btn ghost" aria-pressed="false">One-to-one</button>
+  </div>
+  <div id="circlePanel">
+    <div class="row"><div class="grow"><p class="kicker">Group experiment</p>
+      <h2>Question Circles</h2></div>
+      <button id="circleRefresh" class="btn ghost">Refresh</button></div>
+    <p id="circleNotice" role="status"></p>
+    <div id="circleBody"></div>
+  </div>
+  <div id="pairPanel" class="hidden">
   <div class="row"><div class="grow"><p class="kicker">Experiment 01 · One-to-one</p>
     <h2>New Year, Shared Goals</h2></div>
     <a class="btn ghost" target="_blank" rel="noopener" href="../resolutions.html">Try the preview ↗</a>
     <button class="btn primary" id="pilotRefresh">Refresh</button></div>
   <p id="pilotNotice" role="status"></p>
   <div id="pilotBody"></div>
+  </div>
 </section>
 <section id="overview" class="sys hidden" aria-label="Connection overview">
   <div class="row">
@@ -383,6 +396,7 @@
 <script src="../js/location-api.js"></script>
 <script src="organizations.js"></script>
 <script src="questions.js"></script>
+<script src="circles.js"></script>
 <script src="experiences.js"></script>
 <script src="review.js"></script>
 <script>
@@ -720,6 +734,18 @@
 
   const questions = window.questionPanel(call, esc);
   const pilot = window.experiencePanel(auth, CFG.sharedGoalsUrl, esc);
+  const circles = window.circlePanelController(auth, CFG.circlesUrl, esc);
+  function format(group) {
+    for (const name of ['circle','pair']) {
+      const selected = (name === 'circle') === group;
+      $(name+'Panel').classList.toggle('hidden', !selected);
+      $(name+'Mode').className = selected?'btn primary':'btn ghost';
+      $(name+'Mode').setAttribute('aria-pressed',String(selected));
+    }
+    if (auth.currentUser && tab === 'experiences') (group ? circles : pilot).open();
+  }
+  $('circleMode').onclick=()=>format(true);
+  $('pairMode').onclick=()=>format(false);
   const review = window.connectionReview(call, esc, navigate);
   const buttons = [...$('tabs').querySelectorAll('[data-page]')];
   const names = new Map(buttons.map(b=>[b.dataset.page,b.textContent.trim()]));
@@ -744,7 +770,7 @@
     }
     $('system').classList.toggle('hidden', !systemPages.includes(tab));
     if (tab === 'overview') review.open();
-    if (tab === 'experiences') pilot.open();
+    if (tab === 'experiences') format($('circleMode').getAttribute('aria-pressed')==='true');
     if (tab === 'questions') questions.open();
     if (tab === 'orgs') window.orgEditor.open();
     if (systemPages.includes(tab)) {
@@ -782,6 +808,7 @@
     questions.reset();
     review.reset();
     pilot.reset();
+    circles.reset();
     window.orgEditor.reset();
     $('sysBody').replaceChildren();
     $('sysWhen').textContent='';

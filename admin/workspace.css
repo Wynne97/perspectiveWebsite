@@ -85,3 +85,19 @@
 #pilotForm input,#pilotForm select {display:block;width:100%;border:1px solid var(--line);border-radius:9px;background:white;padding:10px;margin:6px 0 12px}
 #pilotForm input:disabled,#pilotForm select:disabled {background:var(--bg);opacity:1}
 #pilotForm .row {margin:0;gap:12px}
+#formats {margin-bottom:22px}
+#circleBody {display:grid;gap:18px}
+#circleBody .card {padding:22px;overflow-wrap:anywhere}
+#circleBody p:not(.kicker) {font-size:14px;color:var(--muted)}
+#circleForm fieldset {border:0;padding:0;margin:0;min-width:0}
+#circleForm label {display:block;font-size:14px;font-weight:600;margin-top:14px}
+#circleForm input:not([type=checkbox]),#circleForm textarea {display:block;width:100%;padding:9px;margin-top:5px;font:inherit;font-weight:400;line-height:1.6;resize:vertical;color:inherit;border:1px solid #c6d4e2;border-radius:10px}
+#circleForm .bounds {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#circlePreview {background:#173557;color:white}
+#circlePreview p,#circlePreview .kicker,#circleBody #circlePreview p:not(.kicker) {color:#c6e6ff}
+#circlePreview h3 {color:white;margin:14px 0}
+#circlePreview ol {padding-left:22px;font-size:14px}
+#circlePreview li {margin:10px 0}
+#sampleChoices {display:flex;gap:6px;flex-wrap:wrap}
+#sampleChoices button {font-size:13px;background:transparent;color:white;border:1px solid #819bb1;border-radius:16px;padding:6px 10px;max-width:100%;white-space:normal}
+#sampleChoices button[aria-pressed=true] {color:#163354;background:#a8e5ff}

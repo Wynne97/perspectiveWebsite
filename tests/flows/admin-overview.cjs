@@ -9,6 +9,7 @@ async function test(width) {
     const errors=[], requests=[];
     page.on('pageerror',err=>errors.push(err.message));
     let mode='normal';
+    let circle={status:'draft',version:0,question:'What is your resolution?',choices:['Fitness','Reading'],minimum:3,capacity:5,days:7,chat:false};
     let pilot={status:'draft',interval:2,duration:30,prompt:'First small step?',version:0};
     page.on('dialog',d=>d.accept());
     const current={start:'2026-01-08',last:'2026-01-14',tables:14,twoPlus:7,solo:3,silent:4,
@@ -31,6 +32,14 @@ async function test(width) {
         const body=req.postDataJSON();
         assert.equal(req.headers().authorization,'Bearer demo');
         if(body.action==='load')return route.fulfill({json:{today:'2026-01-01',topics:[],library:[],rounds:[],plans:[]}});
+        if(url.pathname==='/question_circles'){
+          const input=body.data;
+          if(input.op==='configure'){
+            assert.equal(circle.version,input.version);
+            circle={...input,version:circle.version+1};
+          }
+          return route.fulfill({json:{result:{config:circle,stats:{entries:15,mutual:3}}}});
+        }
         if(url.pathname==='/shared_goals'){
           const input=body.data;
           if(input.op==='configure'){
@@ -69,6 +78,22 @@ async function test(width) {
       assert.equal(await page.locator('.adminSection:visible').count(),1);
     }
     await page.click('#tabExperiences');
+    await page.waitForSelector('#circleForm');
+    await page.click('#sampleChoices button:last-child');
+    assert.equal(await page.innerText('#sampleAnswer'),'Reading');
+    await page.fill('#circleForm textarea','Morning runs\nEvening walks');
+    await page.fill('#circleForm input[name=question]','What would you like to try?');
+    await page.click('#circleForm button[value=draft]');
+    await page.getByText('Circle settings updated.').waitFor();
+    assert.deepEqual(circle.choices,['Morning runs','Evening walks']);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(process.env.CAPTURE)await page.screenshot({path:'../circles-'+width+'.png',fullPage:true});
+    await page.click('#circleForm button[value=live]');
+    await page.waitForSelector('#circleForm button[value=paused]');
+    assert.ok(await page.isDisabled('#circleForm textarea'));
+    await page.click('#circleForm button[value=paused]');
+    await page.getByText('Resume circles').waitFor();
+    await page.click('#pairMode');
     await page.waitForSelector('#pilotForm');
     await page.fill('#pilotForm input','How do you want to get started?');
     await page.click('#pilotForm button[value=draft]');
