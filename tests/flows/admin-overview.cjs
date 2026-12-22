@@ -92,6 +92,14 @@ async function test(width) {
     await page.waitForSelector('#circleForm');
     await page.click('#sampleChoices button:last-child');
     assert.equal(await page.innerText('#sampleAnswer'),'Reading');
+    for(const [index,name] of ['Match day','A table in London','Behind the choice'].entries()){
+      await page.selectOption('#circleTemplates',String(index+3));
+      assert.equal(await page.inputValue('#circleForm input[name=title]'),name);
+      assert.equal(await page.inputValue('#circleForm select[name=audience]'),'testers');
+      assert.equal(await page.inputValue('#circleForm textarea[name=testers]'),'');
+      assert.ok(!(await page.isChecked('#circleForm input[name=contact]')));
+      assert.ok(!(await page.isChecked('#circleForm input[name=chat]')));
+    }
     await page.selectOption('#circleTemplates','1');
     assert.equal(await page.inputValue('#circleForm select[name=purpose]'),'Discovery');
     assert.ok(!(await page.isChecked('#circleForm input[name=contact]')));

@@ -75,6 +75,21 @@ window.circlePanelController = (auth, url, esc, call) => {
         {prompt:'When do you find time?',first:'Early in the day',second:'Later in the day',clue:'I could make ten minutes by…'},
         {prompt:'What helped you today?',first:'A reminder',second:'A regular time',clue:'One thing I learned from trying…'},
         {prompt:'What would you change next time?',first:'Start smaller',second:'Make it more fun',clue:'The next thing I’ll try…'}
+      ]},
+    {...sample,title:'Match day',purpose:'Discovery',contact:false,question:'Where would you rather experience a World Cup final?',
+      choices:['On the pitch','In the stands'],days:2,sequence:[
+        {prompt:'What makes match day special?',first:'The pressure of the game',second:'Sharing it with people',clue:'One match I’ll never forget…'},
+        {prompt:'Which moment would you choose?',first:'Score the winner',second:'Save a penalty',clue:'If I could play any position…'}
+      ]},
+    {...sample,title:'A table in London',purpose:'Discovery',contact:false,question:'What kind of London dinner are you planning?',
+      choices:['A date','A solo dinner','A meal with friends'],days:2,sequence:[
+        {prompt:'What makes a place worth returning to?',first:'The food',second:'The atmosphere',clue:'A dish I would travel for…'},
+        {prompt:'How would you choose a restaurant?',first:'A personal tip',second:'Try a place on sight',clue:'One thing I wish reviews mentioned…'}
+      ]},
+    {...sample,title:'Behind the choice',purpose:'Discovery',contact:false,question:'Which would you take if your manager offered it?',
+      choices:['A four-day week','A bigger paycheck'],days:2,sequence:[
+        {prompt:'What mattered more in your choice?',first:'Freedom',second:'Security',clue:'A little more freedom would let me…'},
+        {prompt:'What would you do with an unexpected day off?',first:'Make plans',second:'Leave it open',clue:'My perfect Friday starts with…'}
       ]}
   ];
   const purposes={

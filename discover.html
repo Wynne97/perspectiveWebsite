@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5ee">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Discover · iPerspective</title>
+<meta name="description" content="Try three ways to get to know someone through a question. Play solo or pass the phone.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e35;--paper:#f6f5ee;--muted:#506369;--edge:#d4ddd7;--accent:#bdebd6}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,main,footer{max-width:1152px;padding:24px 32px;margin:auto}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{border-bottom:1px solid var(--edge)}
+header a{color:inherit;font-size:24px;font-weight:680;letter-spacing:-1.2px;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid var(--edge);border-radius:16px;padding:14px 18px;font-weight:650;text-align:left;overflow-wrap:anywhere}
+button:hover{border-color:#1f4745;background:#edf9f4}
+button:focus-visible,a:focus-visible{outline:3px solid #2363d2;outline-offset:3px}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--ink)}
+small,.eyebrow{font-size:12px;font-weight:750;letter-spacing:1.4px;text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(46px,5.7vw,78px);font-weight:580;letter-spacing:-.065em;line-height:1.04;margin:16px 0}
+em{font-family:Georgia,serif;font-weight:400;letter-spacing:-.052em}
+.lead{padding:28px 0 34px}
+.lead p,.hint,footer{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.green{--accent:#bdebd6}.peach{--accent:#ffceb0}.lilac{--accent:#dcd3ff}
+.poster{display:flex;flex-direction:column;background:#fff;border-radius:26px;padding:0;overflow:hidden;box-shadow:0 5px 0 #142e3508}
+.art{display:block;width:100%;background:var(--accent);overflow:hidden}
+.art svg{display:block;width:100%;height:auto}
+.poster .copy{display:flex;flex-direction:column;gap:10px;padding:22px;width:100%;flex:1}
+.poster b{font-size:25px;line-height:1.15;letter-spacing:-1px}
+.poster .description{font-size:15px;font-weight:450;color:var(--muted);margin-bottom:12px}
+.poster .row{margin-top:auto}
+.arrow{display:inline-grid;place-items:center;border-radius:50%;width:36px;height:36px;font-size:22px;color:white;background:var(--ink)}
+footer{border-top:1px solid var(--edge);margin-top:22px;font-size:14px;flex-wrap:wrap}
+.pill{font-size:14px;background:transparent;border-radius:28px;padding:9px 15px;text-align:center}
+.quiet{border:0;background:none;text-decoration:underline;font-size:14px;padding:8px}
+#view:focus{outline:none}
+.play{max-width:910px;margin:24px auto;display:grid;grid-template-columns: .78fr 1.22fr;background:white;overflow:hidden;border:1px solid var(--edge);border-radius:30px;box-shadow:0 12px 45px #142e3509}
+aside{background:var(--accent);display:flex;flex-direction:column;justify-content:space-between}
+aside .copy{padding:30px}
+aside h2{font-size:36px;line-height:1.1;letter-spacing:-1.7px;margin:12px 0 16px}
+aside p{font-size:15px}
+section{padding:32px;min-width:0}
+section h1{font-size:clamp(29px,3.2vw,37px);line-height:1.12;letter-spacing:-.045em;margin:14px 0 18px}
+section h3{font-size:17px;margin:16px 0 10px}
+.hint{font-size:14px;margin:10px 0}
+.actions{display:grid;gap:10px;margin:16px 0}
+.actions button{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.primary{background:var(--ink);color:white;border-color:var(--ink);width:100%;text-align:center}
+.primary:hover{background:#27525c}
+.quote,.tile{padding:16px 18px;background:var(--accent);border-radius:18px;margin:12px 0}
+.quote b,.tile b{display:block;font-size:14px;margin-bottom:5px}
+.tile{background:var(--paper)}
+.nums{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.nums button{flex:1;text-align:center;padding:12px 8px}
+#timer{font-variant-numeric:tabular-nums}
+#feedback{font-size:14px;max-width:650px}
+@media(max-width:790px){
+  header,main,footer{max-width:560px;padding:18px}
+  .lead{padding:8px 0 24px}
+  .cards,.play{grid-template-columns:1fr;gap:14px}
+  .poster{display:grid;grid-template-columns:30% 70%;border-radius:20px}
+  .art{align-self:stretch;display:flex;align-items:center;justify-content:center}
+  .art svg{width:152%;flex:none}
+  .poster .copy{padding:16px;gap:7px}
+  .poster b{font-size:21px}
+  .poster .description{margin:0;font-size:14px}
+  .arrow{width:29px;height:29px;font-size:18px}
+  .play{margin:0;gap:0;border-radius:22px}
+  aside{display:grid;grid-template-columns:1fr 100px}
+  aside .copy{padding:18px 6px 18px 18px}
+  aside h2{font-size:25px;margin:7px 0}
+  aside p{font-size:13px}
+  section{padding:20px}
+  header a{font-size:21px}
+  small,.eyebrow{font-size:11px;letter-spacing:1px}
+}
+</style>
+</head>
+<body>
+<header><a href="#home">iperspective</a><button id="home" class="pill">All experiences</button></header>
+<main id="view" tabindex="-1"></main>
+<footer><span>No account or location needed. Answers stay on this page.</span><button class="pill" id="share">Share link</button><p id="feedback" role="status"></p></footer>
+<script>
+const $=id=>document.getElementById(id);
+const experiences=[
+ {id:'match',color:'green',name:'Match day',label:'Around me',mode:'Solo · 1 min',
+  intro:'Would you rather play in a World Cup final or watch it? Predict the crowd and find a fan who agrees.',
+  note:'Practice with four fictional fans. You stay invisible. Ending the demo clears your picks.',
+  art:'<path fill="#398c69" d="M0 114Q110 69 202 110T360 83V210H0Z"/><g stroke="#d4ffdf" fill="none" stroke-width="3"><path d="M0 156L360 120M180 95L200 210"/><ellipse cx="188" cy="137" rx="63" ry="27"/></g><ellipse cx="188" cy="160" rx="52" ry="8" fill="#1f644b"/><g transform="rotate(-15 180 82)" stroke="#142e35" stroke-width="3"><circle cx="180" cy="82" r="57" fill="#ffffef"/><path fill="#142e35" d="M180 60l22 16-8 26h-28l-8-26zM164 28l16 12 16-12q-16-5-32 0M125 71l10 14 7-24-10-5zM235 71l-10 14-7-24 10-5zM140 122l22-5-4 17zM220 122l-22-5 4 17z"/><path fill="none" d="M180 40v20M158 76l-20-10M202 76l20-10M166 102l-6 18M194 102l6 18"/></g><path stroke="#142e35" stroke-linecap="round" stroke-width="4" d="M100 63l-18-8M111 42L99 28M248 46l13-12M256 63l19-4"/>'},
+ {id:'london',color:'peach',name:'A table in London',label:'Ask someone',mode:'Solo · 1 min',
+  intro:'Pick a dinner plan. Compare two private tips, then ask one diner a follow-up.',
+  note:'A fictional London restaurant and scripted replies. Nothing is posted or sent.',
+  art:'<path fill="#ea8354" d="M0 153L360 109V210H0Z"/><ellipse cx="189" cy="169" rx="103" ry="15" fill="#a9442e"/><g stroke="#142e35" stroke-width="3"><path d="M196 116L270 18M210 117l78-84" stroke-width="6" stroke-linecap="round"/><path fill="#fffbde" d="M79 101Q106 171 180 171T281 101Z"/><ellipse cx="180" cy="101" rx="101" ry="30" fill="#fcf7df"/><ellipse cx="180" cy="103" rx="83" ry="21" fill="#dc6c32"/><g fill="none" stroke="#ffd46a" stroke-width="5"><path d="M126 104q20-34 38-5t33-2t33 5M132 113q18-29 34-6t37-6t30 9"/></g><ellipse cx="150" cy="92" rx="26" ry="15" fill="#fff"/><ellipse cx="150" cy="92" rx="10" ry="8" stroke="none" fill="#fd9b25"/><path fill="#59a579" d="M205 102q-35-16-27-38q28 0 27 38q0-32 27-29q-2 26-27 29"/></g><path stroke="#fff8e5" stroke-width="6" stroke-linecap="round" fill="none" d="M140 65c16-20-15-19 0-39M171 55c17-19-15-18 0-40"/>'},
+ {id:'why',color:'lilac',name:'Behind the choice',label:'Beyond my perspective',mode:'Solo or two · 2 min',
+  intro:'Make a tough choice. Can you predict the reason behind someone else’s answer?',
+  note:'Play against a fictional partner or pass one phone between two people. No names required.',
+  art:'<ellipse cx="180" cy="182" rx="98" ry="11" fill="#aa98e2"/><g stroke="#142e35" stroke-width="3" stroke-linejoin="round"><path fill="#ff936d" d="M118 32q-61 10-45 77l9 60h70v-26q20 1 16-14l-3-12h15l-17-32q-5-61-45-53Z"/><path fill="#f7ef99" d="M242 44q56 3 45 66l-9 59h-70v-25q-22 0-15-14l4-12h-16l18-31q6-47 43-43Z"/><path d="M79 123Q33 69 87 34Q144 0 160 56q-53-20-81 67M278 132q47-22 22-67q-10-32-48-33q-31-17-48 23q56-8 74 77" fill="#193946"/><path d="M166 131q-13 5-19-7m47 7q12 6 20-7M133 78q6-7 16-1M212 77q9-5 16 1" fill="none" stroke-linecap="round"/><circle cx="145" cy="94" r="4"/><circle cx="215" cy="94" r="4"/></g><path fill="#fff" d="M180 6q1 19 18 21q-17 2-18 22q-2-20-17-22q16-2 17-21"/>'}
+];
+let exp, state={}, expiry=0, timer;
+function art(e){return '<span class="art"><svg aria-hidden="true" viewBox="0 0 360 210">'+e.art+'</svg></span>'}
+function show(html){
+  $('feedback').textContent='';
+  $('view').innerHTML=html;
+  $('view').focus({preventScroll:true});
+  scrollTo(0,0);
+}
+function page(label,title,content){
+  show('<div class="play '+exp.color+'"><aside><div class="copy"><small>'+exp.label+'</small><h2>'+exp.name+'</h2><p>'+exp.note+'</p></div>'+art(exp)+'</aside><section><div class="row"><small>'+label+'</small>'+(expiry?'<span id="timer"></span>':'')+'</div><h1>'+title+'</h1>'+content+'</section></div>');
+  if(expiry)tick();
+}
+function buttons(rows,fn){
+  const host=document.createElement('div');
+  host.className='actions';
+  rows.forEach((label,i)=>{
+    const b=document.createElement('button');
+    b.textContent=label;
+    if(i===0&&rows.length===1)b.className='primary';
+    b.onclick=()=>{if(!expiry||Date.now()<expiry)fn(i);else tick()};
+    host.append(b);
+  });
+  document.querySelector('section').append(host);
+}
+const box=(name,body,kind='quote')=>'<div class="'+kind+'"><b>'+name+'</b>'+body+'</div>';
+const hint=text=>'<p class="hint">'+text+'</p>';
+function reset(){clearInterval(timer);expiry=0;state={}}
+function route(){
+  reset();
+  exp=experiences.find(e=>'#'+e.id===location.hash);
+  $('home').textContent=exp?'Exit demo':'About these demos';
+  if(exp)return ({match:startMatch,london:startLondon,why:startWhy})[exp.id]();
+  show('<div class="lead"><small>Discover · Three mini experiences</small><h1>Start with <em>a question.</em></h1><p class="leadCopy">Try a round on your own, or pass the phone to someone you know.</p></div><div class="cards">'+experiences.map(e=>
+    '<button class="poster '+e.color+'" data-id="'+e.id+'">'+art(e)+'<span class="copy"><small>'+e.label+'</small><b>'+e.name+'</b><span class="description">'+e.intro+'</span><span class="row">'+e.mode+'<span class="arrow" aria-hidden="true">→</span></span></span></button>').join('')+'</div>');
+  document.querySelectorAll('.poster').forEach(b=>b.onclick=()=>location.hash=b.dataset.id);
+}
+function finish(title,body){
+  reset();
+  page('Your takeaway',title,body);
+  buttons(['Try another experience','Play again'],i=>{if(i)route();else location.hash='home'});
+}
+function tick(){
+  const seconds=Math.ceil((expiry-Date.now())/1000);
+  if(seconds<=0){finish('Time’s up',hint('The five-minute practice session ended. Your answers were cleared.'));return}
+  if($('timer'))$('timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' left';
+}
+function startMatch(){
+  page('Soccer · Practice','Your team made the final.',exp.intro+hint('You have up to five minutes. Skip the introduction or exit at any time.'));
+  buttons(['Start practice'],()=>{
+    expiry=Date.now()+300000;
+    timer=setInterval(tick,1000);
+    page('Your pick','World Cup final. Where are you?',hint('Choose how you’d want to experience it.'));
+    buttons(['Playing on the pitch','Watching from the stands'],pick=>{
+      state.pick=pick;
+      page('Read the Room','How many picked the pitch?',hint('Make a prediction about four sample fans. Your own vote is separate.')+'<div class="nums"></div>');
+      for(let n=0;n<=4;n++){
+        const b=document.createElement('button');b.textContent=n;
+        b.onclick=()=>{if(Date.now()>=expiry)return tick();state.guess=n;fanReveal()};
+        document.querySelector('.nums').append(b);
+      }
+    });
+  });
+}
+const fans=[
+  ['Cedar',0,0,'I want the ball at my feet when the whistle goes.','Which position would you play?'],
+  ['Pine',1,1,'The best part is singing with my dad in the stands.','Which song always reminds you of a game?'],
+  ['Maple',0,1,'I’d love to set up the winning goal.','Who would you want as your strike partner?'],
+  ['Willow',0,0,'I’ve been practising that penalty since I was six.','Would you take the fifth penalty?']
+];
+function fanReveal(){
+  const total=fans.filter(f=>!f[1]).length;
+  const aligned=fans.filter(f=>f[1]===state.pick);
+  page('The reveal',state.guess===total?'You read the room!':'You guessed '+state.guess+'. It was '+total+'.',
+    box('Pitch · '+total,fans.filter(f=>!f[1]).map(f=>f[0]).join(' · '))+
+    box('Stands · '+(4-total),'Pine','tile')+hint(aligned.length+' of 4 picked your answer. What matters more on match day?'));
+  buttons(['The pressure of the game','Sharing it with people'],reason=>{
+    const fan=aligned.find(f=>f[2]===reason)||aligned[0];
+    const shared=fan[2]===reason;
+    page('Compare perspectives',shared?'Two picks in common.':'Same seat, different reasons.',
+      box(fan[0]+' · Sample fan','“'+fan[3]+'”')+hint('Would you want to ask '+fan[0]+' something? This is a private rehearsal.'));
+    buttons(['Show me a conversation starter','Just keep the result'],i=>finish(i?'You know the crowd.':'A question for '+fan[0],
+      box(i?'Shared perspective':'Try asking',i?aligned.length+' of 4 fans chose the same spot as you.':'“'+fan[4]+'”')+hint('You predicted '+state.guess+' of 4 would play. Three chose the pitch. No invitation was sent.')));
+  });
+}
+const dining=[
+ {ask:'Is it quiet enough for a first date?', tips:[
+  ['Juniper','I could hear every word at the window table. The bar was a different story.','Which table would you book?','The little booth by the front window. I’d ask when booking.'],
+  ['Elm','At eight on Friday we had to shout over the music. I’d still go back for the food.','When would you go instead?','Tuesday at six. The room was half full and there was no DJ.']]},
+ {ask:'Can I eat well here on £20?',tips:[
+  ['Ash','My noodles and tea came to £17 before service. The little plates add up fast.','What would you order again?','Sesame noodles with the chilli oil on the side. Tap water leaves room for service.'],
+  ['River','I spent £14 on the weekday lunch set. The evening menu was pricier.','What’s in the lunch set?','Dumplings, a small rice bowl and pickles. We had to ask for the lunch menu.']]},
+ {ask:'Would you go there on your own?',tips:[
+  ['Birch','I sat at the counter and watched them fold dumplings. I never felt awkward.','Did you need a booking?','I walked in just after opening. Three other people were eating solo too.'],
+  ['Fern','The communal table was sociable. A couple beside me recommended the soup.','What if I’d rather read a book?','Ask for the end of the counter by the wall. It was quieter than the shared table.']]}
+];
+function startLondon(){
+  page('A private question','Should I try Lantern Lane?',hint('Imagine a noodle bar in London. What would you ask someone who’s eaten there?'));
+  buttons(dining.map(d=>d.ask),i=>{
+    const d=dining[i];
+    page('Two sample replies',d.ask,d.tips.map(([who,tip],i)=>box(who,tip,i?'tile':'quote')).join('')+hint('Pick the follow-up you’d most like to ask.'));
+    buttons(d.tips.map(t=>t[0]+' · '+t[2]),j=>{
+      const tip=d.tips[j];
+      page('Private follow-up',tip[2],box(tip[0],tip[3])+hint('Do you have enough to decide?'));
+      buttons(['I’d go','I’d pass','I’d ask something else'],k=>{
+        if(k===2)return startLondon();
+        finish(k?'Keep exploring.':'You found your table.',box('What helped you decide',tip[1])+hint('You got a specific answer from '+tip[0]+' without exchanging profiles. No review was posted.'));
+      });
+    });
+  });
+}
+const dilemmas=[
+ ['Your flight is cancelled. You get one unexpected day in London.',[
+  ['Explore without a plan',['I want a surprise','I need a break from decisions','I’d like to meet someone']],
+  ['Book the one thing I can’t miss',['I hate wasting time','I want a memory to take home','I love having something to look forward to']]],'Which part of a trip do you remember best?'],
+ ['Your manager offers you a choice. What do you take?',[
+  ['A four-day week',['More time with people I love','Space for a side project','Time to recharge']],
+  ['A bigger paycheck',['More security','Freedom to travel','I could support someone else']]],'What would you do with your first free Friday or extra paycheck?'],
+ ['You’ve moved somewhere new. Where do you spend your first Saturday?',[
+  ['A pickup game',['An easy way to meet people','I miss competing','A familiar routine']],
+  ['A neighborhood café',['A quiet hour to myself','I want to know the area','I might find a regular spot']]],'What makes a new place feel like home?']
+];
+function startWhy(){
+  page('Choose a mode','Who’s playing?',hint('Two players take turns in private. You’ll each see the other person’s choice before guessing their reason. Exit anytime to clear both picks.'));
+  buttons(['Play solo with a sample partner','Pass the phone to a friend'],mode=>{
+    state.duo=!!mode;
+    page('Pick a question','What will you compare?',hint('Both people get the same question.'));
+    buttons(['An extra day in London','More time or more money','A new neighborhood'],i=>{
+      state.problem=dilemmas[i];
+      state.players=[];
+      takeTurn(0);
+    });
+  });
+}
+function handoff(n,next){
+  page('Private handoff','Pass to Player '+(n+1),hint('Answers are hidden. Take the phone, then continue when you’re ready.'));
+  buttons(['I’m Player '+(n+1)],next);
+}
+function takeTurn(n){
+  const [question,choices]=state.problem, who=state.duo?'Player '+(n+1):'Your choice';
+  page(who,question,hint('Pick the option you’d actually choose.'));
+  buttons(choices.map(c=>c[0]),pick=>{
+    page(who,choices[pick][0],hint('Which reason comes closest? This stays hidden until the reveal.'));
+    buttons(choices[pick][1],reason=>{
+      state.players[n]={pick,reason};
+      if(!state.duo){
+        state.players[1]={pick:Math.floor(Math.random()*2),reason:Math.floor(Math.random()*3)};
+        predict(0);
+      }else if(n===0)handoff(1,()=>takeTurn(1));
+      else predict(1);
+    });
+  });
+}
+function predict(n){
+  const partner=state.players[1-n], choice=state.problem[1][partner.pick];
+  page(state.duo?'Player '+(n+1)+' · Predict':'Predict the sample partner','Why did they choose this?',box(state.duo?'Player '+(2-n):'Sample partner',choice[0]));
+  buttons(choice[1],guess=>{
+    state.players[n].guess=guess;
+    if(n===1)handoff(0,()=>predict(0));else reveal();
+  });
+}
+function reveal(){
+  const [a,b]=state.players;
+  const title=a.pick!==b.pick?'Different choices.':a.reason!==b.reason?'Same choice, different reasons.':'You chose alike!';
+  const results=state.players.map((p,i)=>{
+    const c=state.problem[1][p.pick];
+    const who=state.duo?'Player '+(i+1):i?'Sample partner':'You';
+    const guess=state.players[1-i].guess;
+    const note=guess==null?'':hint(guess===p.reason?'Guessed correctly!':'Predicted “'+c[1][guess]+'”');
+    return box(who+' · '+c[0],c[1][p.reason]+note,i?'tile':'quote');
+  }).join('');
+  finish(title,results+'<h3>Keep talking</h3>'+state.problem[2]+hint('Share the game with someone else. Your answers stay off the link.'));
+}
+$('home').onclick=()=>{
+  if(exp){reset();location.hash='home'}
+  else { $('feedback').textContent='All three demos run on this device. Only pass-the-phone mode uses a real second player. Nothing is saved after you exit.'; $('feedback').scrollIntoView({block:'center'}); }
+};
+$('share').onclick=async()=>{
+  const url='https://iperspective.app/discover.html'+(exp?'#'+exp.id:'');
+  const title=exp?exp.name:'Discover · iPerspective';
+  try{
+    if(navigator.share)await navigator.share({title,url});
+    else{await navigator.clipboard.writeText(url);$('feedback').textContent='Link copied. No answers included.'}
+  }catch(e){if(e.name!=='AbortError')window.prompt('Copy this link',url)}
+};
+window.addEventListener('hashchange',route);
+window.addEventListener('pagehide',()=>{reset();$('view').replaceChildren()});
+window.addEventListener('pageshow',e=>{if(e.persisted)route()});
+route();
+</script>
+</body>
+</html>
