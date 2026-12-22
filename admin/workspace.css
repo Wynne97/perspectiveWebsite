@@ -101,3 +101,23 @@
 #sampleChoices {display:flex;gap:6px;flex-wrap:wrap}
 #sampleChoices button {font-size:13px;background:transparent;color:white;border:1px solid #819bb1;border-radius:16px;padding:6px 10px;max-width:100%;white-space:normal}
 #sampleChoices button[aria-pressed=true] {color:#163354;background:#a8e5ff}
+#circleBody .reviewGrid{align-items:start;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.circleAside{position:sticky;top:16px;display:grid;gap:16px;min-width:0}
+.circleSplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#circleForm .row{flex-wrap:wrap;gap:10px}
+#circleForm .kicker{margin:0}
+#circleForm select{border:1px solid #c6d4e2;color:var(--navy);border-radius:10px;font-size:14px;padding:10px;background:#fff;max-width:100%}
+#circleForm label select{display:block;width:100%;margin-top:5px;height:42px}
+#circleForm #circleOutcome{background:#ecf6ff;padding:12px;color:#194563;border-radius:10px}
+#circleForm .circleLine{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding:20px 0 6px;margin-top:20px}
+#circleForm h3,.circleAside h3{margin:0;font-size:18px;letter-spacing:-.4px}
+#circleForm #circleFile{display:none}
+#circleDays{display:flex;gap:5px;flex-wrap:wrap}
+#circleDays button,#openLibrary,#circleBank button{border:0;border-radius:9px;color:#174368;background:#eff4fa;font-size:13px;font-weight:650;padding:9px}
+#circleBank button{display:block;margin:6px 0;text-align:left;width:100%}
+#circleDays button[aria-pressed=true]{background:#19365b;color:white}
+#circleFeedback:not(:empty){margin:12px 0;padding:10px;border-radius:8px;background:#fff2dc}
+#circleBody .metric:first-child strong{color:#173557}
+@media(max-width:1050px){#circleBody .reviewGrid{grid-template-columns:minmax(0,1fr)}.circleAside{position:static}}
+@media(max-width:520px){#circleBody .card{padding:15px}.circleSplit{grid-template-columns:minmax(0,1fr);gap:0}#circleForm .bounds{gap:6px}#circleForm label{font-size:13px}}
+#circleTemplates{width:174px}

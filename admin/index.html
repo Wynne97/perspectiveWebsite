@@ -167,7 +167,7 @@
 </style>
 <link rel="stylesheet" href="organizations.css">
 <link rel="stylesheet" href="questions.css">
-<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="workspace.css?v=2">
 </head>
 <body>
 
@@ -201,7 +201,7 @@
     <button id="pairMode" class="btn ghost" aria-pressed="false">One-to-one</button>
   </div>
   <div id="circlePanel">
-    <div class="row"><div class="grow"><p class="kicker">Group experiment</p>
+    <div class="row"><div class="grow"><p class="kicker">Experience builder</p>
       <h2>Question Circles</h2></div>
       <button id="circleRefresh" class="btn ghost">Refresh</button></div>
     <p id="circleNotice" role="status"></p>
@@ -396,7 +396,7 @@
 <script src="../js/location-api.js"></script>
 <script src="organizations.js"></script>
 <script src="questions.js"></script>
-<script src="circles.js"></script>
+<script src="circles.js?v=2"></script>
 <script src="experiences.js"></script>
 <script src="review.js"></script>
 <script>
@@ -734,7 +734,7 @@
 
   const questions = window.questionPanel(call, esc);
   const pilot = window.experiencePanel(auth, CFG.sharedGoalsUrl, esc);
-  const circles = window.circlePanelController(auth, CFG.circlesUrl, esc);
+  const circles = window.circlePanelController(auth, CFG.circlesUrl, esc, call);
   function format(group) {
     for (const name of ['circle','pair']) {
       const selected = (name === 'circle') === group;

@@ -32,16 +32,27 @@ async function test(width) {
         const body=req.postDataJSON();
         assert.equal(req.headers().authorization,'Bearer demo');
         if(body.action==='load')return route.fulfill({json:{today:'2026-01-01',topics:[],library:[],rounds:[],plans:[]}});
+        if(body.action==='question_report')return route.fulfill({json:{questions:[{
+          type:'poll',active:true,prompt:'Where do you unwind?',options:[{text:'Home'},{text:'Outside'}]}]}});
         if(url.pathname==='/question_circles'){
+          if(mode==='missing')return route.fulfill({status:404,body:'not deployed'});
           const input=body.data;
+          if(input.op==='template'){
+            assert.ok(!('testers' in input));
+            return route.fulfill({json:{result:{builder:2,templates:[{...input,saved:'2026-12-25'}]}}});
+          }
           if(input.op==='configure'){
             assert.equal(circle.version,input.version);
             circle={...input,version:circle.version+1};
           }
-          return route.fulfill({json:{result:{config:circle,stats:{entries:15,mutual:3}}}});
+          return route.fulfill({json:{result:{builder:2,config:circle,stats:{entries:15,mutual:3}}}});
         }
         if(url.pathname==='/shared_goals'){
           const input=body.data;
+          if(input.op==='template'){
+            assert.ok(!('testers' in input));
+            return route.fulfill({json:{result:{builder:2,templates:[{...input,saved:'2026-12-25'}]}}});
+          }
           if(input.op==='configure'){
             assert.equal(input.version,pilot.version);
             pilot={...input,version:pilot.version+1};
@@ -81,16 +92,40 @@ async function test(width) {
     await page.waitForSelector('#circleForm');
     await page.click('#sampleChoices button:last-child');
     assert.equal(await page.innerText('#sampleAnswer'),'Reading');
-    await page.fill('#circleForm textarea','Morning runs\nEvening walks');
+    await page.selectOption('#circleTemplates','1');
+    assert.equal(await page.inputValue('#circleForm select[name=purpose]'),'Discovery');
+    assert.ok(!(await page.isChecked('#circleForm input[name=contact]')));
+    assert.equal(await page.locator('#circleDays button').count(),2);
+    await page.selectOption('#circleTemplates','0');
+    await page.click('#openLibrary');
+    await page.click('#circleBank button');
+    assert.equal(await page.inputValue('#circleForm input[name=question]'),'Where do you unwind?');
+    await page.fill('#circleForm textarea[name=choices]','Morning runs\nEvening walks');
     await page.fill('#circleForm input[name=question]','What would you like to try?');
+    await page.fill('#circleForm input[name=title]','Find a walking partner');
+    await page.click('#circleDays button:nth-child(2)');
+    await page.fill('#circleForm input[name=prompt]','When do you walk?');
+    await page.fill('#circleForm textarea[name=testers]','a1\na2');
+    await page.click('#circleForm button[value=live]');
+    await page.getByText(/Add at least 3/).waitFor();
+    await page.click('#circleMe');
+    assert.match(await page.inputValue('#circleForm textarea[name=testers]'),/editor/);
+    await page.click('#circleForm button[value=template]');
+    await page.getByText(/Template saved without/).waitFor();
+    const [download]=await Promise.all([page.waitForEvent('download'),page.click('#circleExport')]);
+    const saved=JSON.parse(require('node:fs').readFileSync(await download.path(),'utf8'));
+    assert.ok(!('testers' in saved));
+    assert.equal(saved.sequence[1].prompt,'When do you walk?');
     await page.click('#circleForm button[value=draft]');
     await page.getByText('Circle settings updated.').waitFor();
+    assert.equal(circle.audience,'testers');
+    assert.equal(circle.sequence[1].prompt,'When do you walk?');
     assert.deepEqual(circle.choices,['Morning runs','Evening walks']);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(process.env.CAPTURE)await page.screenshot({path:'../circles-'+width+'.png',fullPage:true});
     await page.click('#circleForm button[value=live]');
     await page.waitForSelector('#circleForm button[value=paused]');
-    assert.ok(await page.isDisabled('#circleForm textarea'));
+    assert.ok(await page.isDisabled('#circleForm textarea[name=choices]'));
     await page.click('#circleForm button[value=paused]');
     await page.getByText('Resume circles').waitFor();
     await page.click('#pairMode');
@@ -119,7 +154,17 @@ async function test(width) {
     report.formats=[];
     await page.click('#reviewRefresh');
     await page.getByText(/No tables to measure/).waitFor();
+    mode='missing';
+    await page.reload();
+    await page.click('#tabExperiences');
+    await page.waitForSelector('#circleForm');
+    assert.equal(await page.locator('#circleForm button[value=live]').count(),0);
+    await page.setInputFiles('#circleFile',{name:'circle.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
+    await page.getByText(/Local preview. Export/).waitFor();
+    assert.equal(await page.inputValue('#circleForm textarea[name=testers]'),'');
+    assert.equal(await page.inputValue('#circleForm input[name=title]'),'Find a walking partner');
     await page.click('#signout');
+    assert.equal(await page.textContent('#circleBody'),'');
     assert.equal(await page.textContent('#reviewBody'),'');
     assert.deepEqual(errors,[]);
     console.log(width,'overview, export, navigation, retry and sign out passed');
