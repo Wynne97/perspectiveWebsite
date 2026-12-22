@@ -102,7 +102,7 @@ window.circlePanelController = (auth, url, esc, call) => {
   let dirty=false, library;
   const lines=value=>value.split('\n').map(v=>v.trim()).filter(Boolean);
   const tell=message=>{notice.textContent=message;};
-  function render({config:c, stats={}, defaults=fallbackDays, builder, templates=[]}) {
+  function render({config:c, stats={}, defaults=fallbackDays, builder, invitations=false, templates=[]}) {
     const draft=c.status==='draft', preview=c.status==='preview'||(draft&&builder!==2);
     const editable=draft||preview, live=c.status==='live';
     const plan={...sample,...c};
@@ -113,6 +113,7 @@ window.circlePanelController = (auth, url, esc, call) => {
     const [metric,result]=purposes[plan.purpose];
     dirty=false;
     body.innerHTML=`
+      <details class="card" id="testerPanel" open></details>
       <div class="reviewGrid">
         <form id="circleForm" class="card">
           <div class="row"><p class="kicker grow">${preview?'Local preview':esc(c.status)} · Question Circles</p>
@@ -142,8 +143,8 @@ window.circlePanelController = (auth, url, esc, call) => {
             <div class="circleLine"><h3>03 · Audience and privacy</h3></div>
             <label>Who can join?<select name="audience"><option value="testers">Invited adult testers only</option><option value="adults">All eligible adults</option></select></label>
             <div id="circleRoster">
-              <label>Firebase user IDs · one per line, up to 30<textarea name="testers" autocomplete="off" spellcheck="false" rows="3">${esc((c.testers||[]).join('\n'))}</textarea></label>
-              <button type="button" class="btn ghost" id="circleMe">Add my account</button><p>Find IDs in Firebase Authentication → Users. Include yourself to play. Invitations control access on Today and do not send messages.</p>
+              <details id="manualIDs"><summary>Advanced · paste account IDs</summary><label>Firebase user IDs · one per line, up to 30<textarea name="testers" autocomplete="off" spellcheck="false" rows="3">${esc((c.testers||[]).join('\n'))}</textarea></label>
+              </details><button id="manageFriends" type="button" class="btn ghost">Manage testers ↑</button>
             </div>
             <label><input name="contact" type="checkbox" ${plan.contact?'checked':''}> Allow mutual connections</label>
             <label><input name="chat" type="checkbox" ${plan.chat?'checked':''}> Allow optional group chat</label>
@@ -188,10 +189,15 @@ window.circlePanelController = (auth, url, esc, call) => {
     const form=byId('circleForm'), f=form.elements, feedback=byId('circleFeedback');
     const say=msg=>{feedback.textContent=msg;};
     f.audience.value=plan.audience;
-    byId('circleMe').onclick=()=>{
-      f.testers.value=[...new Set([...lines(f.testers.value),auth.currentUser.uid])].join('\n');
-      dirty=true;say('');draw();
-    };
+    const panel=byId('testerPanel');
+    const manage=()=>{panel.open=true;panel.scrollIntoView({block:'start'})};
+    byId('manageFriends').onclick=manage;
+    const syncTesters=window.testerPanel({
+      host:panel,account:auth.currentUser.uid,cfg:c,enabled:invitations,
+      call:payload=>rpc(payload),
+      change:ids=>{f.testers.value=ids.join('\n');dirty=true;say('');draw()},
+      reload:msg=>load({op:'review'},msg)
+    });
     let day=0, selected=0;
     const count=()=>Math.min(7,Math.max(1,Math.trunc(+f.days.value)||1));
     const keys=['prompt','first','second','clue'];
@@ -209,6 +215,7 @@ window.circlePanelController = (auth, url, esc, call) => {
       f.choices.setCustomValidity(s.choices.length<2||s.choices.length>10||s.choices.some(v=>v.length>48)||
         new Set(s.choices.map(v=>v.toLowerCase())).size!==s.choices.length?'Enter 2–10 different answers, up to 48 characters each.':'');
       byId('circleRoster').hidden=!test;
+      syncTesters(s);
       byId('circleOutcome').textContent='Measure the share of entries that '+purposes[s.purpose][1]+'.';
       byId('circleDays').replaceChildren(...rounds.slice(0,count()).map((_,i)=>{
         const b=document.createElement('button');
@@ -233,7 +240,7 @@ window.circlePanelController = (auth, url, esc, call) => {
       byId('samplePrediction').textContent='How many others chose “'+row.first+'”?';
       byId('sampleClue').textContent=row.clue;
       byId('samplePrivacy').textContent=(s.chat?'Group chat optional. ':'Group chat off. ')+(s.contact?'Messages require mutual interest.':'No private introductions.');
-      byId('testHeading').textContent=test?s.testers.length+' of '+s.minimum+' required IDs added':'All eligible adults';
+      byId('testHeading').textContent=test?s.testers.length+' of '+s.minimum+' required accounts added':'All eligible adults';
       byId('testAudience').textContent=preview?'Preview only. Export your plan before leaving.':
         test?'Only the listed adult accounts can join after launch.':'This is a public rollout to eligible adults.';
     }
@@ -341,7 +348,7 @@ window.circlePanelController = (auth, url, esc, call) => {
         if(out&&form.isConnected){menu(out.templates);say('Template saved without tester IDs. Your draft has not changed.')}
         return;
       }
-      if(status==='live'&&s.audience==='testers'&&s.testers.length<s.minimum){
+      if(draft&&status==='live'&&s.audience==='testers'&&s.testers.length<s.minimum){
         say('Add at least '+s.minimum+' different eligible accounts for a test.');return;
       }
       const audience=s.audience==='testers'?s.testers.length+' invited adult accounts':'ALL eligible adult users';
@@ -351,22 +358,32 @@ window.circlePanelController = (auth, url, esc, call) => {
     };
   }
 
-  async function load(data={op:'review'}){
+  async function rpc(data){
+    const user=auth.currentUser;
+    const token=await user.getIdToken();
+    if(auth.currentUser!==user)throw Error('Sign in again.');
+    const res=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({data})});
+    const out=await res.json();
+    if(!res.ok||!out.result)throw Error(out.error?.message||'Could not load Circles.');
+    return out.result;
+  }
+  async function load(data={op:'review'},message=''){
     if(refresh.disabled)return;
     const id=++generation;
     refresh.disabled=body.inert=true;
     tell('Checking circle status…');
     try{
       if(!url)throw new TypeError();
-      const token=await auth.currentUser.getIdToken();
+      const out={result:await rpc(data)};
       if(id!==generation)return;
-      const res=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({data})});
-      const out=await res.json();
-      if(id!==generation)return;
-      if(!res.ok||!out.result)throw Error(out.error?.message||'Could not load Circles.');
       if(data.op==='template'){tell('Template saved.');return out.result}
       render(out.result);
       loaded=true;
+      if(message || (data.status==='live'&&out.result.config.audience==='testers')){
+        byId('circleNotice').scrollIntoView({block:'start'});
+        tell(message||'Private test is live. Select friends below to notify them.');
+        return;
+      }
       tell(out.result.builder!==2?'Update question_circles to enable the new builder. No new pilots can launch here until then.':
         data.op==='configure'?'Circle settings updated.':'');
     }catch(e){

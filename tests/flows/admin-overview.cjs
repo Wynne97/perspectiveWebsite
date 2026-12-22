@@ -8,10 +8,10 @@ async function test(width) {
     page.setDefaultTimeout(4000);
     const errors=[], requests=[];
     page.on('pageerror',err=>errors.push(err.message));
-    let mode='normal';
+    let mode='normal'; const sent=[];
     let circle={status:'draft',version:0,question:'What is your resolution?',choices:['Fitness','Reading'],minimum:3,capacity:5,days:7,chat:false};
     let pilot={status:'draft',interval:2,duration:30,prompt:'First small step?',version:0};
-    page.on('dialog',d=>d.accept());
+    page.on('dialog',d=>mode==='cancel'?d.dismiss():d.accept());
     const current={start:'2026-01-08',last:'2026-01-14',tables:14,twoPlus:7,solo:3,silent:4,
       participation:50,activePairs:7,eligiblePairs:10,returningPairs:2,returnRate:20};
     const report={schema:1,rulesVersion:1,generatedAt:'2026-01-16T12:00Z',current,
@@ -37,6 +37,13 @@ async function test(width) {
         if(url.pathname==='/question_circles'){
           if(mode==='missing')return route.fulfill({status:404,body:'not deployed'});
           const input=body.data;
+          if(input.op==='lookup_tester')return route.fulfill({json:{result:{account:{uid:input.query,name:'Member '+input.query}}}});
+          if(input.op==='tester_list')return route.fulfill({json:{result:{accounts:circle.testers.map(uid=>({uid,name:'Member '+uid,status:sent.includes(uid)?'Invited':'Ready'}))}}});
+          if(input.op==='invite_testers'){
+            sent.push(...input.recipients);
+            circle.testers=[...new Set([...circle.testers,...sent])];
+            return route.fulfill({json:{result:{sent:input.recipients.length}}});
+          }
           if(input.op==='template'){
             assert.ok(!('testers' in input));
             return route.fulfill({json:{result:{builder:2,templates:[{...input,saved:'2026-12-25'}]}}});
@@ -45,7 +52,7 @@ async function test(width) {
             assert.equal(circle.version,input.version);
             circle={...input,version:circle.version+1};
           }
-          return route.fulfill({json:{result:{builder:2,config:circle,stats:{entries:15,mutual:3}}}});
+          return route.fulfill({json:{result:{builder:2,invitations:true,config:circle,stats:{entries:15,mutual:3}}}});
         }
         if(url.pathname==='/shared_goals'){
           const input=body.data;
@@ -113,9 +120,16 @@ async function test(width) {
     await page.fill('#circleForm input[name=title]','Find a walking partner');
     await page.click('#circleDays button:nth-child(2)');
     await page.fill('#circleForm input[name=prompt]','When do you walk?');
-    await page.fill('#circleForm textarea[name=testers]','a1\na2');
+    async function addTester(name){
+      await page.fill('#testerQuery',name);
+      await page.click('#testerSearch button');
+      await page.click('#testerResult button');
+    }
+    await addTester('a1');
+    await addTester('a2');
+    assert.equal(await page.locator('#testerList strong').count(),2);
     await page.click('#circleForm button[value=live]');
-    await page.getByText(/Add at least 3/).waitFor();
+    await page.getByText(/Add at least 3 different/).waitFor();
     await page.click('#circleMe');
     assert.match(await page.inputValue('#circleForm textarea[name=testers]'),/editor/);
     await page.click('#circleForm button[value=template]');
@@ -134,6 +148,20 @@ async function test(width) {
     await page.click('#circleForm button[value=live]');
     await page.waitForSelector('#circleForm button[value=paused]');
     assert.ok(await page.isDisabled('#circleForm textarea[name=choices]'));
+    assert.deepEqual(sent,[]);
+    await page.check('#testerList input[aria-label*="a1"]');
+    mode='cancel';
+    await page.click('#testerActions button');
+    assert.deepEqual(sent,[]);
+    mode='normal';
+    await addTester('a3');
+    await page.click('#testerActions button');
+    await page.getByText(/in-app invitation.*sent/).waitFor();
+    assert.deepEqual(sent,['a1','a3']);
+    await page.getByText('Invited',{exact:true}).first().waitFor();
+    assert.equal(await page.locator('#testerList input').count(),2);
+    if(process.env.CAPTURE)await page.screenshot({path:'../invite-'+width+'.png'});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.click('#circleForm button[value=paused]');
     await page.getByText('Resume circles').waitFor();
     await page.click('#pairMode');

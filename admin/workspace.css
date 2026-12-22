@@ -121,3 +121,18 @@
 @media(max-width:1050px){#circleBody .reviewGrid{grid-template-columns:minmax(0,1fr)}.circleAside{position:static}}
 @media(max-width:520px){#circleBody .card{padding:15px}.circleSplit{grid-template-columns:minmax(0,1fr);gap:0}#circleForm .bounds{gap:6px}#circleForm label{font-size:13px}}
 #circleTemplates{width:174px}
+#testerPanel {border-top:4px solid #74cdaf;scroll-margin-top:65px}
+#testerPanel summary {cursor:pointer;font-size:18px;font-weight:750}
+#testerCount,#testerList span {font-weight:600;font-size:13px;border-radius:18px;padding:5px 10px;color:#154561;background:#e8f5fc}
+#testerCount {float:right}
+#testerPanel .row {display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+#testerPanel [hidden],#circleBody [hidden]{display:none!important}
+#testerPanel input[type=checkbox]{width:20px;height:20px;accent-color:#19365b}
+#testerQuery {min-width:150px;width:170px;padding:11px;border-radius:12px;border:1px solid #c6d4e2}
+#testerList .row {border-top:1px solid var(--line);padding-top:8px}
+#testerResult .row {padding:12px;background:#ecf8f4;border-radius:10px}
+#testerList .btn {font-size:13px;height:34px;padding:0 12px}
+#manualIDs {margin:12px 0}
+#manualIDs summary {font-size:14px;cursor:pointer}
+#testerStatus:empty {display:none}
+@media(max-width:540px){#testerQuery,#testerSearch button{width:100%}#testerList strong{overflow-wrap:anywhere}}
