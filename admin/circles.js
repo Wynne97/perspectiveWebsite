@@ -119,6 +119,18 @@ window.circlePanelController = (auth, url, esc, call) => {
           <div class="row"><p class="kicker grow">${preview?'Local preview':esc(c.status)} · Question Circles</p>
             ${editable?'<select id="circleTemplates" aria-label="Load template"></select>':''}
           </div>
+          ${editable&&window.perspectivePairs?`<details id="pairBuilder">
+            <summary>Two sides · 50 question pairs</summary>
+            <p>Start with a belief and see how it plays out in a decision. Local app answers stay on the phone.</p>
+            <label>Theme and topic<select id="twoSidesTopic"></select></label>
+            <label>Group people by<select id="twoSidesMode">
+              <option value="intent">Shared goal · Explore different views</option>
+              <option value="belief">Shared belief · Find common ground</option>
+            </select></label>
+            <p id="twoSidesPreview" aria-live="polite"></p>
+            <button type="button" class="btn ghost" id="usePair">Load private draft</button>
+            <p>Replaces this plan and clears the tester list. Choose testers after loading.</p>
+          </details>`:''}
           <fieldset ${editable?'':'disabled'}>
             <div class="circleSplit">
               <label>Experience name<input name="title" required minlength="3" maxlength="80" value="${esc(plan.title)}"></label>
@@ -245,7 +257,7 @@ window.circlePanelController = (auth, url, esc, call) => {
         test?'Only the listed adult accounts can join after launch.':'This is a public rollout to eligible adults.';
     }
     form.oninput=event=>{
-      if(!editable||event.target.closest('#circleBank')||event.target.id==='circleTemplates')return;
+      if(!editable||event.target.closest('#circleBank,#pairBuilder')||event.target.id==='circleTemplates')return;
       keys.forEach(k=>rounds[day][k]=f[k].value.trim());
       if(day>=count()){day=count()-1;writeDay()}
       dirty=true;say('');draw();
@@ -274,6 +286,29 @@ window.circlePanelController = (auth, url, esc, call) => {
       sel.onchange=()=>{if(sel.value!=='')fill(plans[+sel.value]);sel.value=''};
     }
     menu(templates);
+    if(byId('pairBuilder')){
+      const topic=byId('twoSidesTopic'), mode=byId('twoSidesMode');
+      window.perspectivePairs.forEach((p,i)=>topic.add(new Option(p.theme+' · '+p.topic,i)));
+      function pairPlan(){
+        const p=window.perspectivePairs[Number(topic.value)];
+        const intent=mode.value==='intent';
+        const round=([prompt,first,second],clue)=>({prompt,first,second,clue});
+        const sequence=[
+          ...(intent?[round(p.belief,'Something that shaped my view on this…')]:[]),
+          round(p.decision,'One detail that could change my decision…')
+        ];
+        const question=intent?'What would you like to get out of this circle?':p.belief[0];
+        const choices=intent?['Hear another point of view','Understand my own choices']:p.belief.slice(1);
+        byId('twoSidesPreview').textContent=p.dimension+' · '+sequence.length+(intent?' days':' day')+
+          ' · '+p.belief[0]+' → '+p.decision[0]+
+          (intent?' Matching on goals leaves room for disagreement.':' Everyone starts with the same belief.');
+        return {...sample,title:'Two sides · '+p.theme+' · '+p.topic,purpose:intent?'Discovery':'Identity',
+          contact:false,question,choices,days:sequence.length,sequence};
+      }
+      topic.onchange=mode.onchange=pairPlan;
+      pairPlan();
+      byId('usePair').onclick=()=>fill(pairPlan());
+    }
     if(editable){
       byId('circleImport').onclick=()=>byId('circleFile').click();
       byId('circleFile').onchange=async e=>{

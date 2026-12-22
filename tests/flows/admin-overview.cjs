@@ -99,6 +99,17 @@ async function test(width) {
     await page.waitForSelector('#circleForm');
     await page.click('#sampleChoices button:last-child');
     assert.equal(await page.innerText('#sampleAnswer'),'Reading');
+    await page.click('#pairBuilder summary');
+    assert.equal(await page.locator('#twoSidesTopic option').count(),50);
+    await page.click('#usePair');
+    assert.equal(await page.inputValue('#circleForm [name=prompt]'),'How does trust begin?');
+    assert.equal(await page.locator('#circleDays button').count(),2);
+    await page.selectOption('#twoSidesMode','belief');
+    await page.click('#usePair');
+    assert.equal(await page.inputValue('#circleForm [name=question]'),'How does trust begin?');
+    assert.match(await page.inputValue('#circleForm [name=prompt]'),/new teammate/);
+    assert.equal(await page.inputValue('#circleForm [name=audience]'),'testers');
+    await page.click('#pairBuilder summary');
     for(const [index,name] of ['Match day','A table in London','Behind the choice'].entries()){
       await page.selectOption('#circleTemplates',String(index+3));
       assert.equal(await page.inputValue('#circleForm input[name=title]'),name);
