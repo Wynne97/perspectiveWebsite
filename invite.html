@@ -74,6 +74,14 @@
         document.getElementById('get-app').href =
           'https://play.google.com/store/apps/details?id=com.wynne.iperspective';
       }
+      // A book club: nothing joins on its own, the host lets people in.
+      if (new URLSearchParams(location.search).get('type') === 'club') {
+        document.title = 'Read with me on iPerspective';
+        document.querySelector('h1').textContent = 'Join a book club';
+        document.querySelector('.card p').textContent =
+          'Open this link on your phone with iPerspective installed, then ' +
+          'ask to join. The host lets people in. Book clubs are for 18 and older.';
+      }
       // Gentle auto-attempt after a moment.
       setTimeout(function () { location.href = target; }, 600);
     })();
