@@ -1,3 +1,7 @@
+# Book club links: the same address, with a preview of their own. Forced, or
+# invite.html answers first. With anything added to the link, invite.html does.
+/invite type=club id=:id  /club-invite.html  200!
+
 # Serve the invite page for all short links (SPA-style rewrite)
 /i/*  /invite.html  200
 /invite  /invite.html  200
